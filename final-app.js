@@ -419,7 +419,8 @@ function renderQuiz(){
  $('button-next').hidden=true;
  $('button-grade').disabled=false;$('button-reveal').disabled=false;
  $('translation').hidden=true;$('translation').textContent=item.translation;
- $('question-prior').disabled=manual||items.length<2;$('question-next').disabled=manual||items.length<2;
+ const navDisabled=manual?(state.orderMode!=='ordered'||NUMBERS.length<2):items.length<2;
+ $('question-prior').disabled=navDisabled;$('question-next').disabled=navDisabled;
  if(writing)$('writing-tip').textContent='종이에 한자로 써 본 다음 정답 보기를 눌러 스스로 채점하세요.';
 }
 function showFeedback(item,correct,revealed,drafts){
@@ -540,12 +541,20 @@ function gradeWritten(correct){
 function go(delta){
  if(!state)return;
  if(manualClauseNum!==null){
-  manualClauseNum=null;
-  if(!state.finished)selectFirstUnanswered();
+  if(state.orderMode==='ordered'){
+   const index=NUMBERS.indexOf(manualClauseNum);
+   manualClauseNum=NUMBERS[(index+delta+NUMBERS.length)%NUMBERS.length];
+  }else{
+   manualClauseNum=null;
+   if(!state.finished)selectFirstUnanswered();
+  }
  }else{
   const items=getList();if(!items.length||state.finished)return;
   if(delta>0&&state.roundNumbers.every(num=>state.setHistory[num]===true)){
    advanceRound();
+  }else if(state.orderMode==='ordered'){
+   // Follow the displayed clause, including previously attempted clauses.
+   state.pos=(Math.min(state.pos,items.length-1)+delta+items.length)%items.length;
   }else if(delta>0){
    const index=Math.min(state.pos,items.length-1);
    let target=index;
@@ -560,7 +569,7 @@ function go(delta){
  }
  resetQuestion();queueSave();renderQuiz();
  $('quiz-view').scrollIntoView({behavior:'smooth',block:'start'});
- if(state.mode==='typing'&&!state.finished){
+ if(state.mode==='typing'&&(!state.finished||manualClauseNum!==null)){
   const first=$('answer-0');
   if(appleTouchKeyboard)setTimeout(()=>{if(first?.isConnected&&!graded&&!$('sanghan-area').hidden&&!$('quiz-view').hidden&&(document.activeElement===document.body||document.activeElement===$('button-next')))first.focus({preventScroll:true});},60);
   else requestAnimationFrame(()=>first?.focus({preventScroll:true}));
@@ -575,7 +584,14 @@ function shuffle(){
  resetQuestion();queueSave();renderQuiz();
 }
 function goToClause(num){
- manualClauseNum=num;
+ const index=getList().indexOf(num);
+ if(state.orderMode==='ordered'&&!state.finished&&index>=0){
+  manualClauseNum=null;
+  state.pos=index;
+  queueSave();
+ }else{
+  manualClauseNum=num;
+ }
  resetQuestion();selectSubject('sanghan');setView('quiz');
 }
 function renderList(){
