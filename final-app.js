@@ -33,7 +33,7 @@ function friendly(error){
  return '요청에 실패했습니다. 연결 상태와 Firebase 설정을 확인해 주세요.';
 }
 function localKey(){return 'final-2026:pending:v1:'+uid;}
-function defaultState(){return {schema:2,updatedAt:0,order:[...NUMBERS],orderMode:'ordered',pos:0,version:1,mode:'typing',history:{},summaryHistory:{},roundNumbers:[...NUMBERS],setHistory:{},setResults:{},setIndex:1,finished:false,blankCoverage:{},blankRounds:{},blankSelections:{}};}
+function defaultState(){return {schema:2,updatedAt:0,order:[...NUMBERS],orderMode:'ordered',pos:0,version:1,mode:'typing',history:{},summaryHistory:{},roundNumbers:[...NUMBERS],setHistory:{},setResults:{},setIndex:1,finished:false,blankCoverage:{},blankRounds:{},blankSelections:{},lastBlankSelections:{}};}
 function safeState(data){
  const s=defaultState();
  if(!data||typeof data!=='object')return s;
@@ -57,6 +57,7 @@ function safeState(data){
  s.blankCoverage=data.blankCoverage&&typeof data.blankCoverage==='object'&&!Array.isArray(data.blankCoverage)?data.blankCoverage:{};
  s.blankRounds=data.blankRounds&&typeof data.blankRounds==='object'&&!Array.isArray(data.blankRounds)?data.blankRounds:{};
  s.blankSelections=data.blankSelections&&typeof data.blankSelections==='object'&&!Array.isArray(data.blankSelections)?data.blankSelections:{};
+ s.lastBlankSelections=data.lastBlankSelections&&typeof data.lastBlankSelections==='object'&&!Array.isArray(data.lastBlankSelections)?data.lastBlankSelections:{};
  s.updatedAt=Number(data.updatedAt)||0;
  return s;
 }
@@ -131,13 +132,6 @@ function shuffleOrder(){
  }
  if(state.order.length>1&&state.order.join(',')===old)[state.order[0],state.order[1]]=[state.order[1],state.order[0]];
 }
-function refreshBlankPositions(){
- if(state.version===5)return;
- for(const num of state.roundNumbers){
-  const key=num+':'+state.version;
-  state.blankRounds[key]=(Number(state.blankRounds[key])||0)+1;
- }
-}
 function advanceRound(){
  const wrong=state.roundNumbers.filter(num=>state.setResults[num]!==true);
  if(!wrong.length){
@@ -149,13 +143,11 @@ function advanceRound(){
  state.setResults={};
  state.setIndex+=1;
  if(state.orderMode==='random')shuffleOrder();
- refreshBlankPositions();
  state.pos=0;
 }
 
 // 기말고사 21학번 족보: 실제 빈칸 구간이 명확히 복기된 4문항만 표기.
 const PAST_EXAM_BLANKS=Object.freeze({105:[{text:'調胃承氣湯',year:'21학번'}],118:[{text:'因燒鍼煩躁',year:'21학번'}],136:[{text:'但頭微汗出',year:'21학번'}]});
-function seedHash(text){let h=2166136261;for(const ch of text){h^=ch.codePointAt(0);h=Math.imul(h,16777619);}return h>>>0;}
 // 쉼표·마침표 등 구두점으로 끊긴 한자 구간을 빈칸 후보 하나로 취급합니다.
 // 처방명 + 主之 및 구두점 없는 문장은 임의의 글자 수로 분할하지 않습니다.
 function getBlankCandidates(clause){
@@ -176,43 +168,51 @@ function getBlankCandidates(clause){
  }
  return result;
 }
+function sameBlankSelection(a,b){
+ if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length)return false;
+ const ids=new Set(a);
+ return b.every(id=>ids.has(id));
+}
+// 모든 후보에 동일한 확률을 부여하고, 가능한 경우 직전과 동일한 조합만 제외합니다.
+function randomBlankSelection(candidates,target,previous=[],wrongIds=[]){
+ const locked=new Set(wrongIds);
+ const kept=candidates.filter(blank=>locked.has(blank.id));
+ const free=candidates.filter(blank=>!locked.has(blank.id));
+ const remaining=Math.max(0,target-kept.length);
+ const sample=()=>{
+  const pool=[...free];
+  for(let i=pool.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  return [...kept,...pool.slice(0,remaining)].sort((a,b)=>a.start-b.start);
+ };
+ const canChange=remaining>0&&remaining<free.length;
+ let chosen=sample();
+ if(canChange){
+  while(sameBlankSelection(previous,chosen.map(blank=>blank.id)))chosen=sample();
+ }
+ return chosen;
+}
 function makeBlanks(clause,version,progress=state){
  const candidates=getBlankCandidates(clause);
  if(version===5)return candidates;
- const target=[0,3,5,7,9][version]||3;
- // 오답 복습용 빈칸 조합은 페이지 이동/새로고침 후에도 동일하게 유지합니다.
- const stored=progress?.blankSelections?.[clause.num+':'+version];
+ const target=Math.min([0,3,5,7,9][version]||3,candidates.length);
+ const key=clause.num+':'+version;
+ // 오답 복습용 조합은 페이지 이동 및 새로고침 후에도 유지합니다.
+ const stored=progress?.blankSelections?.[key];
  if(Array.isArray(stored)){
   const ids=new Set(stored);
   const selected=candidates.filter(candidate=>ids.has(candidate.id));
-  if(selected.length===Math.min(target,candidates.length))return selected;
+  if(selected.length===target)return selected;
  }
- const rounds=Number(progress?.blankRounds?.[clause.num+':'+version])||0;
- // 기출 여부에 관계없이 모든 덩어리를 같은 우선순위로 배치합니다.
- // 한 번 변경할 때마다 target칸씩 순환하므로, 후보가 더 많으면 반드시 조합이 달라집니다.
- const pool=[...candidates].sort((a,b)=>seedHash(clause.num+':'+version+':'+a.id)-seedHash(clause.num+':'+version+':'+b.id));
- const at=pool.length?((rounds*target)%pool.length+pool.length)%pool.length:0;
- const selected=Array.from({length:Math.min(target,pool.length)},(_,i)=>pool[(at+i)%pool.length]);
- return selected.sort((a,b)=>a.start-b.start);
+ return randomBlankSelection(candidates,target,progress?.lastBlankSelections?.[key]||[]);
 }
-// 이전에 틀린 빈칸은 고정하고, 맞힌 빈칸 자리에는 다른 후보를 무작위로 채웁니다.
-// 새 후보가 부족한 경우에만 기존 정답 빈칸을 다시 사용합니다.
+// 틀린 빈칸만 고정하고, 나머지 칸은 전체 비고정 후보에서 균등 무작위 추출합니다.
 function makeRetryBlanks(clause,version,previous,wrongIds){
  const candidates=getBlankCandidates(clause);
  const target=version===5?candidates.length:Math.min([0,3,5,7,9][version]||3,candidates.length);
- const locked=new Set(wrongIds);
- const previousIds=new Set(previous.map(blank=>blank.id));
- const kept=candidates.filter(blank=>locked.has(blank.id));
- const randomize=items=>{
-  for(let i=items.length-1;i>0;i--){
-   const j=Math.floor(Math.random()*(i+1));
-   [items[i],items[j]]=[items[j],items[i]];
-  }
-  return items;
- };
- const fresh=randomize(candidates.filter(blank=>!previousIds.has(blank.id)));
- const fallback=randomize(candidates.filter(blank=>previousIds.has(blank.id)&&!locked.has(blank.id)));
- return [...kept,...fresh,...fallback].slice(0,target).map(blank=>blank.id);
+ return randomBlankSelection(candidates,target,previous.map(blank=>blank.id),wrongIds).map(blank=>blank.id);
 }
 function normalizeAnswer(value){
  return String(value||'').normalize('NFKC').replace(/[\s,.，。．、;；:：!?！？'"‘’“”\-·]/g,'').replace(/[爲为]/g,'為').replace(/不/g,'不').toLowerCase();
@@ -345,6 +345,14 @@ function renderQuiz(){
  }
  renderNumberStrip(item);
  currentBlanks=makeBlanks(item,state.version,state);
+ if(state.version!==5){
+  const key=item.num+':'+state.version,ids=currentBlanks.map(blank=>blank.id);
+  if(!sameBlankSelection(state.blankSelections[key],ids)||!sameBlankSelection(state.lastBlankSelections[key],ids)){
+   state.blankSelections[key]=ids;
+   state.lastBlankSelections[key]=ids;
+   queueSave();
+  }
+ }
  const chunks=getBlankCandidates(item);
  const practiced=chunks.filter(c=>(state.blankCoverage[item.num]?.[c.id]?.tries||0)>0).length;
  $('question-position').textContent=manual?'개별 복습':(items.indexOf(item.num)+1)+' / '+items.length;
