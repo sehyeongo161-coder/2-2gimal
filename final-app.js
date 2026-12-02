@@ -15,7 +15,7 @@ const NUMBERS = CLAUSES.map(item => item.num);
 const CLAUSE_MAP = new Map(CLAUSES.map(item => [item.num,item]));
 let auth,db,uid='',state=null,currentBlanks=[],graded=false,currentRevealed=false,manualClauseNum=null;
 let authenticated=false,registering=false,syncTimer=null,syncChain=Promise.resolve(),syncFailed=false;
-let currentView='quiz',selectedSubject='sanghan';
+let currentView='quiz',lastDajaView='quiz',selectedSubject='sanghan';
 let trainingController=null,trainingUid='',trainingLoading=null,trainingEpoch=0;
 async function ensureTraining(){
  if(!authenticated||!uid)return;
@@ -274,11 +274,14 @@ function correctReading(value){
 }
 function textNode(tag,className,value){const el=document.createElement(tag);if(className)el.className=className;el.textContent=value;return el;}
 function setView(view){
+ if(!['quiz','list','stats','training'].includes(view))return;
  currentView=view;
+ if(view!=='training')lastDajaView=view;
+ $('daja-area').hidden=view==='training';
+ document.querySelectorAll('[data-sanghan-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sanghanMode===(view==='training'?'training':'daja'))));
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===view)));
  $('quiz-view').hidden=view!=='quiz';$('list-view').hidden=view!=='list';$('stats-view').hidden=view!=='stats';
  $('training-view').hidden=view!=='training';
- $('sanghan-area').querySelector('.summary-card').hidden=view==='training';
  if(view==='training')ensureTraining();
  if(view==='quiz')renderQuiz();
  if(view==='list')renderList();
@@ -722,6 +725,7 @@ function initEvents(){
  $('reset-study-progress').onclick=()=>restartStudy(true);
  document.querySelectorAll('[data-subject]').forEach(button=>button.onclick=()=>selectSubject(button.dataset.subject));
  document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>setView(button.dataset.view));
+ document.querySelectorAll('[data-sanghan-mode]').forEach(button=>button.onclick=()=>setView(button.dataset.sanghanMode==='training'?'training':lastDajaView));
  $('version').onchange=event=>{state.version=Number(event.target.value);resetQuestion();queueSave();renderQuiz();};
  // 셔플은 조문 순서만, 빈칸 변경은 현재 조문의 빈칸 위치만 갱신합니다.
  $('mode-typing').onclick=()=>{state.mode='typing';resetQuestion();queueSave();renderQuiz();};
