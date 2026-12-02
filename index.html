@@ -170,6 +170,7 @@ textarea.apple-ime-answer:focus-visible{outline:3px solid #8cb7ed;outline-offset
 #pwa-help h2{font-size:21px;margin:0 0 12px}
 #pwa-help p{font-size:14px;margin:10px 0}
 #pwa-help button{margin-top:8px}
+.section-nav{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -208,7 +209,7 @@ textarea.apple-ime-answer:focus-visible{outline:3px solid #8cb7ed;outline-offset
     <div id="sanghan-area">
      <div class="summary-card"><div class="summary-title"><strong>상한론 · 문장 전체 통암기</strong><div class="summary-metrics"><span id="set-text">1세트</span><span id="progress-text">완료 0 / 20조</span><span id="attempts-text">누적 0회</span></div></div><div class="track"><div id="progress-bar" class="track-fill"></div></div></div>
      <div class="content-card">
-      <nav class="section-nav" aria-label="학습 화면"><button data-view="quiz" aria-current="true" type="button">퀴즈</button><button data-view="list" aria-current="false" type="button">전체 목록</button><button data-view="stats" aria-current="false" type="button">내 오답 통계</button></nav>
+      <nav class="section-nav" aria-label="학습 화면"><button data-view="quiz" aria-current="true" type="button">퀴즈</button><button data-view="list" aria-current="false" type="button">전체 목록</button><button data-view="stats" aria-current="false" type="button">내 오답 통계</button><button data-view="training" aria-current="false" type="button">진희식 문제</button></nav>
       <section id="quiz-view">
        <div class="study-head"><div><h2>통암기</h2><p class="muted" style="font-size:13px">기말고사 조문 20개 · 빈칸 자동 생성</p></div></div>
        <div class="controls">
@@ -233,6 +234,7 @@ textarea.apple-ime-answer:focus-visible{outline:3px solid #8cb7ed;outline-offset
        
       </section>
       <section id="list-view" hidden><div class="list-top"><h2>전체 조문</h2><span id="list-count" class="muted"></span></div><div id="clauses-list" class="clauses-list"></div></section>
+      <section id="training-view" hidden><div id="sanghan-training-host"></div></section>
       <section id="stats-view" hidden><h2>내 오답 통계</h2><div id="stats-summary" class="stats-summary"></div><div id="stats-list" class="stats-list"></div></section>
      </div>
     </div>
@@ -250,7 +252,7 @@ textarea.apple-ime-answer:focus-visible{outline:3px solid #8cb7ed;outline-offset
  <p class="muted">설치 없이도 기존 웹사이트에서 학습할 수 있습니다. 학습 및 동기화에는 인터넷 연결이 필요합니다.</p>
  <form method="dialog"><button class="primary" type="submit">닫기</button></form>
 </dialog>
-<script type="module" src="./final-app.js?v=20261130-sanghan-random-blanks-v3"></script>
+<script type="module" src="./final-app.js?v=20261202-sanghan-training-v1"></script>
 <script type="module" src="./bangjae-final-quiz.js?v=20261127-ipad-ime-v3"></script>
 </body>
 </html>

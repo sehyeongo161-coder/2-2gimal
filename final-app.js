@@ -16,6 +16,29 @@ const CLAUSE_MAP = new Map(CLAUSES.map(item => [item.num,item]));
 let auth,db,uid='',state=null,currentBlanks=[],graded=false,currentRevealed=false,manualClauseNum=null;
 let authenticated=false,registering=false,syncTimer=null,syncChain=Promise.resolve(),syncFailed=false;
 let currentView='quiz',selectedSubject='sanghan';
+let trainingController=null,trainingUid='',trainingLoading=null,trainingEpoch=0;
+async function ensureTraining(){
+ if(!authenticated||!uid)return;
+ if(trainingController&&trainingUid===uid)return;
+ if(trainingLoading)return trainingLoading;
+ const targetUid=uid,epoch=trainingEpoch;
+ const host=$('sanghan-training-host');
+ host.textContent='문제은행을 불러오는 중…';
+ trainingLoading=(async()=>{
+  const {mountTraining}=await import('./sanghan-training.js?v=20261202-v1');
+  if(!authenticated||uid!==targetUid||epoch!==trainingEpoch)return;
+  host.textContent='';
+  const controller=await mountTraining(host,{
+   uid:targetUid,
+   async load(){const snap=await getDoc(doc(db,'users',targetUid,'progress','final-2026-sanghan-training-v1'));return snap.exists()?snap.data().payload:null;},
+   async save(payload){if(auth.currentUser?.uid!==targetUid)throw new Error('ACCOUNT_CHANGED');await setDoc(doc(db,'users',targetUid,'progress','final-2026-sanghan-training-v1'),{payload,updatedAt:serverTimestamp()});}
+  });
+  if(!authenticated||uid!==targetUid||epoch!==trainingEpoch){controller.dispose();return;}
+  trainingController=controller;trainingUid=targetUid;
+ })().catch(error=>{console.error('선지 훈련 로드:',error);host.textContent='문제은행을 불러오지 못했습니다. 다른 탭을 선택한 뒤 다시 열어 주세요.';}).finally(()=>{if(epoch===trainingEpoch)trainingLoading=null;});
+ return trainingLoading;
+}
+function clearTraining(){trainingEpoch++;trainingController?.dispose();trainingController=null;trainingUid='';trainingLoading=null;const host=$('sanghan-training-host');if(host){host.shadowRoot?.replaceChildren();host.replaceChildren();}}
 
 function normalizeName(value){return String(value||'').normalize('NFC').trim().replace(/\s/g,'');}
 function nameUid(name){return 'student-'+[...new TextEncoder().encode(normalizeName(name))].map(b=>b.toString(16).padStart(2,'0')).join('');}
@@ -254,6 +277,9 @@ function setView(view){
  currentView=view;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===view)));
  $('quiz-view').hidden=view!=='quiz';$('list-view').hidden=view!=='list';$('stats-view').hidden=view!=='stats';
+ $('training-view').hidden=view!=='training';
+ $('sanghan-area').querySelector('.summary-card').hidden=view==='training';
+ if(view==='training')ensureTraining();
  if(view==='quiz')renderQuiz();
  if(view==='list')renderList();
  if(view==='stats')renderStats();
@@ -663,9 +689,9 @@ function initEvents(){
   finally{busy(form,false);}
  };
  $('sign-out').onclick=async()=>{
-  await flushSave();await signOut(auth);location.reload();
+  await flushSave();await trainingController?.flush();await signOut(auth);location.reload();
  };
- $('sync-status').onclick=()=>{flushSave();};
+ $('sync-status').onclick=()=>{flushSave();trainingController?.flush();};
  $('shuffle-study-order').onclick=()=>{
   if(!state||!uid)return;
   shuffle();
@@ -720,7 +746,7 @@ function initEvents(){
  $('empty-show-all').onclick=()=>restartStudy(false);
  $('back-from-pending').onclick=()=>selectSubject('sanghan');
  window.addEventListener('online',()=>{if(uid&&syncFailed)flushSave();});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid)flushSave();});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();trainingController?.flush();}});
 }
 async function activate(user){
  if(authenticated&&uid===user.uid)return;
@@ -755,8 +781,9 @@ if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('YOUR_')||firebaseCo
   await setPersistence(auth,browserSessionPersistence);
   onAuthStateChanged(auth,async user=>{
    if(registering)return;
-   if(!user){authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
+   if(!user){clearTraining();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
    await activate(user);
   });
  }catch(error){console.error(error);message('Firebase를 시작할 수 없습니다. 연결 상태를 확인해 주세요.');}
 }
+
