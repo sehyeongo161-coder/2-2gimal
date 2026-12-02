@@ -25,7 +25,7 @@ async function ensureTraining(){
  const host=$('sanghan-training-host');
  host.textContent='문제은행을 불러오는 중…';
  trainingLoading=(async()=>{
-  const {mountTraining}=await import('./sanghan-training.js?v=20261202-answer-v4');
+  const {mountTraining}=await import('./sanghan-training.js?v=20261202-all-v5');
   if(!authenticated||uid!==targetUid||epoch!==trainingEpoch)return;
   host.textContent='';
   const controller=await mountTraining(host,{
