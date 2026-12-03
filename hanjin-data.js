@@ -63,7 +63,33 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "희고·맑고·묽고·양 많음 → 허·한 / 노랗고·진하고·탁하고·양 적음 → 실·열. 생리적 배설물은 대변·소변·월경혈, 병리적 배설물은 가래·구토물이다.",
-      "summaryPage": 2
+      "summaryPage": 2,
+      "summaryHighlights": [
+        [
+          10.54,
+          35.394,
+          27.677,
+          2.222
+        ],
+        [
+          13.324,
+          38.667,
+          17.103,
+          2.222
+        ],
+        [
+          9.618,
+          42.0,
+          38.363,
+          2.222
+        ],
+        [
+          9.618,
+          45.091,
+          43.01,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-002",
@@ -81,7 +107,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "술 관련 담은 주담(酒痰). 식담은 식적으로 생겨 명치 아래가 더부룩하고 막힌 것. 병인별 4 종(기·식·주·경), 변증별 5 종(풍·한·습·열·울).",
-      "summaryPage": 3
+      "summaryPage": 3,
+      "summaryHighlights": [
+        [
+          10.311,
+          38.793,
+          79.383,
+          3.854
+        ],
+        [
+          10.311,
+          42.142,
+          79.383,
+          3.372
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-003",
@@ -99,7 +139,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "현음 = 옆구리, 기침·침 뱉을 때 땅기며 아픔(금궤요략 현음, 문진의 수음정체 협통과 연결). 벽음 = 양 옆구리에서 움직이면 물소리, 유음(留) = 가슴·명치 밑, 일음 = 팔다리(무한·신중), 지음 = 기침·숨참으로 눕지 못함.",
-      "summaryPage": 3
+      "summaryPage": 3,
+      "summaryHighlights": [
+        [
+          10.311,
+          70.327,
+          79.383,
+          3.367
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-004",
@@ -117,7 +165,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "청포담 = 담탁이 상승해 간풍을 동요시킨 풍담. 백청담 = 한담, 황조담 = 열담(폐화), 백활담 = 비허 습담, 조담(소량·고점도) = 폐음허·조사, 담중대혈 = 폐음허·간화범폐.",
-      "summaryPage": 4
+      "summaryPage": 4,
+      "summaryHighlights": [
+        [
+          10.31,
+          30.078,
+          79.385,
+          5.88
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-005",
@@ -135,7 +191,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "비구 = 맑은 콧물 다량·재채기(풍한속폐위), 비연 = 장기간 탁한 농성·악취 콧물(습열 정체, 축농증). 체이 = 비허·위열충적. 타말 = 위허랭·신양부족. 맑은 침 다량 = 비위허한(氣不化津).",
-      "summaryPage": 4
+      "summaryPage": 4,
+      "summaryHighlights": [
+        [
+          10.54,
+          83.658,
+          19.319,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-006",
@@ -153,7 +217,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "황록색 쓴 물 = 간담습열·습열범위로 담즙이 역상. 맑은 물 = 위내수음, 맑고 신내 없음 = 한증, 탁하고 시큼 = 열증·식상, 미소화 음식 = 식상, 농혈 = 위옹(위열독).",
-      "summaryPage": 5
+      "summaryPage": 5,
+      "summaryHighlights": [
+        [
+          10.311,
+          30.716,
+          79.383,
+          3.367
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-007",
@@ -171,7 +243,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "성인 정상 배변 = 1 일 3 회~3 일 1 회(바나나 모양). 변비 기준 중 하나 = 주 3 회 미만. 근혈 = 선홍색, 결장부(맹장 이하) 출혈.",
-      "summaryPage": 5
+      "summaryPage": 5,
+      "summaryHighlights": [
+        [
+          10.54,
+          51.533,
+          33.363,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-008",
@@ -189,7 +269,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "모유 = 주 1 회~하루 7~8 회(양상 다양), 분유·이유식 = 1~2 일 1 회~1 일 4 회(규칙적). 3~4 세에 성인과 비슷해진다. 횟수보다 출혈·통증·체중 증가가 중요. 태변 = 분만 후 2~3 일, 점조·무취·암녹색.",
-      "summaryPage": 6
+      "summaryPage": 6,
+      "summaryHighlights": [
+        [
+          10.31,
+          17.847,
+          79.385,
+          6.372
+        ],
+        [
+          9.618,
+          43.227,
+          62.249,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-009",
@@ -207,7 +301,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "명백한 단백뇨 = 1 일 500mg 이상. 운동 직후·발열·기립성·요로감염 시 소량 단백뇨 가능. 짙은 소변·침전도 붉게 보일 수 있고, 현미경적 혈뇨처럼 육안으로 안 보이는 혈뇨도 있다. 일시적 혈뇨는 생리·감염·알레르기·운동·외상으로도 생긴다.",
-      "summaryPage": 7
+      "summaryPage": 7,
+      "summaryHighlights": [
+        [
+          9.618,
+          6.448,
+          42.089,
+          2.222
+        ],
+        [
+          9.618,
+          12.648,
+          49.445,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-010",
@@ -225,7 +333,33 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "설질(神·色·形·態) = 장부 한열허실·경중·예후, 혈병. 설태(色·形·質) = 위기(진액) 허실, 병사의 성질, 병위 천심, 기병. 설하락맥 = 어혈. 설신 = 영설/고설.",
-      "summaryPage": 46
+      "summaryPage": 46,
+      "summaryHighlights": [
+        [
+          10.302,
+          12.983,
+          79.393,
+          6.372
+        ],
+        [
+          10.302,
+          18.85,
+          79.393,
+          5.899
+        ],
+        [
+          10.302,
+          24.244,
+          79.393,
+          8.703
+        ],
+        [
+          9.618,
+          42.061,
+          47.798,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-011",
@@ -243,7 +377,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "설유두의 대부분 = 사상유두(족보 기출 O 선지). 설하락맥 길이 40%가 아니라 60%(3/5) 미만 – 족보 X 선지로 출제됨.",
-      "summaryPage": 45
+      "summaryPage": 45,
+      "summaryHighlights": [
+        [
+          10.31,
+          50.873,
+          79.385,
+          3.883
+        ],
+        [
+          10.31,
+          54.251,
+          79.385,
+          3.372
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-012",
@@ -261,7 +409,33 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "설첨 = 심폐, 설중 = 비위, 설변 = 간담, 설근 = 신. 교수님: 설중-비위 관련성이 높고, 설첨은 폐보다 심과 관련이 높으며, 설변의 간담은 중요도가 상대적으로 낮다.",
-      "summaryPage": 46
+      "summaryPage": 46,
+      "summaryHighlights": [
+        [
+          10.302,
+          53.459,
+          79.393,
+          3.888
+        ],
+        [
+          10.302,
+          56.842,
+          79.393,
+          3.365
+        ],
+        [
+          10.302,
+          59.701,
+          79.393,
+          3.888
+        ],
+        [
+          10.302,
+          63.084,
+          79.393,
+          3.383
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-013",
@@ -279,7 +453,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "담백설 = 허·한·기혈양허, 홍설 = 열증(허·실), 강설(심홍) = 리열이 심함, 자설 = 심한 리열뿐 아니라 심한 한증·어혈, 청설 = 극심한 고열·한증으로 말초순환 장애.",
-      "summaryPage": 47
+      "summaryPage": 47,
+      "summaryHighlights": [
+        [
+          10.311,
+          15.453,
+          79.38,
+          3.888
+        ],
+        [
+          10.311,
+          21.695,
+          79.38,
+          3.888
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-014",
@@ -297,7 +485,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "노설 = 거칠고 단단 → 실증·열증(상대적 燥). 눈설 = 허증·한증(상대적 濕). 반대설 = 비위습열·비신양허.",
-      "summaryPage": 47
+      "summaryPage": 47,
+      "summaryHighlights": [
+        [
+          10.311,
+          39.297,
+          79.38,
+          3.88
+        ],
+        [
+          10.311,
+          42.672,
+          79.38,
+          3.372
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-015",
@@ -315,7 +517,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "풍열표증 초기 → 홍설·박백태(족보 19 번: 39.6 도 발열+오한·갈증·기침 → 홍설·박백태). 병이 아직 표에 있어 태는 얇고 황태·흑태로 진행하지 않았다.",
-      "summaryPage": 49
+      "summaryPage": 49,
+      "summaryHighlights": [
+        [
+          10.54,
+          25.042,
+          43.602,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-016",
@@ -333,7 +543,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "교수님 강조: 태가 많고 적은 것(면적)과 두껍고 얇은 것(두께)을 혼동하지 말 것. 태형 = 위기 존망·사정성쇠, 태질 = 진액 허실·병사 천심.",
-      "summaryPage": 49
+      "summaryPage": 49,
+      "summaryHighlights": [
+        [
+          10.54,
+          13.163,
+          24.618,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-017",
@@ -351,7 +569,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "설첨홍·망자 + 심번·불면 + 전중 압통 → 심화항성/심화울결(족보 20 번 설첨홍·흉민 → 심화). 간화는 협부 작통·면홍목적, 위화는 소곡선기·구취·변비.",
-      "summaryPage": 49
+      "summaryPage": 49,
+      "summaryHighlights": [
+        [
+          10.54,
+          28.405,
+          29.187,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-018",
@@ -369,7 +595,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "족보 21 번 정답 선지 그대로. 수술력 = 기왕력. 현증상은 주소증과 가장 뚜렷한 병리적 관계부터 → 기타 증상 → 마지막에 음식·수면·대소변. 미병 = 검사상 이상 없으나 자각증상 호소. 한계 극복 = 증상보다 징후 위주.",
-      "summaryPage": 34
+      "summaryPage": 34,
+      "summaryHighlights": [
+        [
+          9.618,
+          51.654,
+          59.21,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-019",
@@ -387,7 +621,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "오한 중·발열 경 = 풍한표증. 장열 = 39℃ 이상 고열+한출(이실열, 양명증·기분증), 장기저열 = 38℃ 이하. 소양증 한열왕래는 시간 규칙성이 없고, 학질(삼일열 48h, 사일열 72h)이 규칙적. 한랭자극 제거 후에도 남는 것이 (좁은 의미의) 오한.",
-      "summaryPage": 35
+      "summaryPage": 35,
+      "summaryHighlights": [
+        [
+          10.311,
+          28.927,
+          79.383,
+          3.368
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-020",
@@ -405,7 +647,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "반신한은 대개 땀이 나지 않는 쪽의 신경 이상(중풍·척수손상·자율신경실조). 도한 = 음허(조열·권홍), 전한 = 질병의 전환점, 수족심한 = 음허·중초습열.",
-      "summaryPage": 36
+      "summaryPage": 36,
+      "summaryHighlights": [
+        [
+          10.311,
+          37.581,
+          79.383,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-021",
@@ -423,7 +673,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "두치통 = 소음경 두통(腎主骨生髓 → 신허하면 머리와 치아가 모두 아픔). 측두통이 한쪽에 국한된 편두통과 병명 migraine 은 감별.",
-      "summaryPage": 40
+      "summaryPage": 40,
+      "summaryHighlights": [
+        [
+          10.54,
+          58.806,
+          58.994,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-022",
@@ -441,7 +699,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "맥경(왕숙화) = 현존 최초 맥학 전문서, 24 맥. 빈호맥학(이시진) = 27 맥, 칠언결·사언거요. 진가정안(이사재) = 질맥 추가 → 28 맥. 찰병지남(시발) = 최초 맥상도 33 개. 동의보감 = 27 종. 상한론 = 25 종, 148 조문.",
-      "summaryPage": 11
+      "summaryPage": 11,
+      "summaryHighlights": [
+        [
+          10.311,
+          53.527,
+          79.383,
+          3.88
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-023",
@@ -459,7 +725,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "요골동맥의 용적 변동 폭은 압력 변동의 약 1/250 → 맥진 시 느끼는 것은 압력 효과. 그래서 압력을 변화시키며(부·중·침) 맥을 본다. (족보: \"요골동맥은 압력변화에 비해 용적변화가 크다\" X)",
-      "summaryPage": 11
+      "summaryPage": 11,
+      "summaryHighlights": [
+        [
+          10.54,
+          84.779,
+          74.352,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-024",
@@ -477,7 +751,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "촌구가 1~3 배 = 한사가 리에 있거나 내장 양허. 인영이 1~3 배 = 표사 왕성·표에서 리로 진입. 촌구 4 배 = 내관(內關). 4 배+대삭이면 위험. 출전은 영추 종시.",
-      "summaryPage": 13
+      "summaryPage": 13,
+      "summaryHighlights": [
+        [
+          10.54,
+          38.318,
+          25.657,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-025",
@@ -495,7 +777,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "경악전서: 좌촌 심·심포락 / 우촌 폐·전중 / 좌관 간·담 / 우관 비·위 / 좌척 신·방광·대장(金水相從) / 우척 신·삼초·명문·소장(火居火位). 의종금감은 좌척 소장, 우척 대장, 좌관 간·격담. (족보: 21 에서 경악전서 대장·소장 바꿔 출제)",
-      "summaryPage": 13
+      "summaryPage": 13,
+      "summaryHighlights": [
+        [
+          10.302,
+          75.251,
+          79.39,
+          6.372
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-026",
@@ -513,7 +803,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "평식 = 의사의 고른 호흡으로 환자 맥박 수를 계산. 오십동 = 맥이 50 회 뛰는 시간 이상(한 손 최소 1 분, 3 분 이상적). 진맥 중 문진은 피함. 포지는 중지로 관(고골 안쪽) → 식지 촌 → 약지 척.",
-      "summaryPage": 14
+      "summaryPage": 14,
+      "summaryHighlights": [
+        [
+          10.54,
+          21.269,
+          74.92,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-027",
@@ -531,7 +829,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "거 = 가볍게(부취·경취), 안 = 세게 근골까지(침취·중취), 심 = 중간 힘으로 찾기, 추 = 내외로 옮겨 규·혁·대·소 감별, 경 = 위아래로 옮겨 장·단 감별.",
-      "summaryPage": 14
+      "summaryPage": 14,
+      "summaryHighlights": [
+        [
+          10.31,
+          68.512,
+          79.384,
+          3.759
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-028",
@@ -549,7 +855,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "사비맥·관반맥 = 요골동맥 주행의 해부학적 변이 → 병맥 아님. 마른 사람은 부맥 경향.",
-      "summaryPage": 15
+      "summaryPage": 15,
+      "summaryHighlights": [
+        [
+          9.618,
+          60.639,
+          67.607,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-029",
@@ -567,7 +881,33 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "정상인에서 가능: 실(생리적, 온화함 겸함)·대(大, 건강한 사람)·완(평완)·활(청장년 평맥, 임신맥). 산맥 = 장부의 기가 끊어질 때. (족보: \"정상인의 맥상은 평맥·완맥만 나온다\" X)",
-      "summaryPage": 20
+      "summaryPage": 20,
+      "summaryHighlights": [
+        [
+          10.312,
+          20.063,
+          79.377,
+          5.887
+        ],
+        [
+          10.312,
+          43.763,
+          79.377,
+          5.902
+        ],
+        [
+          10.312,
+          52.501,
+          79.377,
+          5.895
+        ],
+        [
+          10.312,
+          66.618,
+          79.377,
+          3.85
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-030",
@@ -585,7 +925,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "부맥류(6): 부·홍·유·산·규·혁. 침맥류(4): 침·복·뇌·약. 실맥류(6): 실·활·긴·현·장·대(大). 허맥류(5): 허·세·미·대(代)·단. 지맥류(4): 지·완·삽·결. 삭맥류(4): 삭·촉·질·동.",
-      "summaryPage": 19
+      "summaryPage": 19,
+      "summaryHighlights": [
+        [
+          10.311,
+          39.305,
+          79.382,
+          3.888
+        ],
+        [
+          10.311,
+          42.688,
+          79.382,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-031",
@@ -603,7 +957,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "결맥 = 느리면서 불규칙 정지. 촉맥 = 빠르면서 불규칙 정지. 대맥(代) = 규칙적 정지.",
-      "summaryPage": 22
+      "summaryPage": 22,
+      "summaryHighlights": [
+        [
+          10.311,
+          47.909,
+          79.379,
+          8.831
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-032",
@@ -621,7 +983,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "홍맥 = 래성거쇠, 양명·기분열성. 뇌맥 = 음한내실·산기·징적. 규맥 = 실혈·상음. 동맥 = 통증·공포. 완맥 = 습병·비위허약. 긴맥 = 한·통·숙식. 활맥 = 담음·식체·실열·임신. 복맥 = 사폐·궐증·통극.",
-      "summaryPage": 20
+      "summaryPage": 20,
+      "summaryHighlights": [
+        [
+          10.312,
+          49.161,
+          79.377,
+          3.845
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-033",
@@ -639,7 +1009,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "침현맥 = 간기울결증·한체간맥·수음내정(족보 21: 간기울결 → 침현). 부긴 = 표한, 부완 = 표허, 홍삭 = 기분열, 침완 = 비허·수습정체.",
-      "summaryPage": 23
+      "summaryPage": 23,
+      "summaryHighlights": [
+        [
+          10.311,
+          51.388,
+          79.383,
+          3.883
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-034",
@@ -657,7 +1035,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "급성(신병) → 부·홍·삭·실맥이 순. 만성(구병) → 침·미·세·약(허)맥이 순. 표증-부맥, 리증-침맥이 순. 실증에 홍·삭은 순, 세·허는 역.",
-      "summaryPage": 24
+      "summaryPage": 24,
+      "summaryHighlights": [
+        [
+          10.54,
+          13.587,
+          22.618,
+          2.222
+        ],
+        [
+          10.54,
+          16.936,
+          25.363,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-035",
@@ -675,7 +1067,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "소아는 부침지삭·강약 정도로 표리한열·허실을 변별하고 28 맥을 상세히 구하지 못함. 3 세 이하는 식지 락맥(소아지문)을 함께 활용.",
-      "summaryPage": 24
+      "summaryPage": 24,
+      "summaryHighlights": [
+        [
+          10.54,
+          72.097,
+          60.955,
+          2.222
+        ],
+        [
+          10.54,
+          81.173,
+          50.818,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-036",
@@ -693,7 +1099,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "1 회 박출량 약 70mL, 1 분 박출량 약 5L. 체온 1℃ ↑ → 약 8 회 ↑. 체구가 작을수록 빠름. 성인 남자 70~75 회/분. 심장주기 0.8 초(심방수축 0.11 + 심실수축 0.27 + 확장 0.42). (족보 21 객관식 그대로)",
-      "summaryPage": 12
+      "summaryPage": 12,
+      "summaryHighlights": [
+        [
+          10.309,
+          32.248,
+          79.385,
+          3.372
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-037",
@@ -711,7 +1125,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "교수님이 직접 언급한 \"시험 문제 유형\": RAI 가 1 에 가까울수록 건강하다(X). RAI 는 고령일수록 높다. 경화 → 유순도 저하 → 반사파 조기 도달 → 파형이 삼각형에 가까워짐.",
-      "summaryPage": 29
+      "summaryPage": 29,
+      "summaryHighlights": [
+        [
+          9.618,
+          38.212,
+          73.646,
+          2.222
+        ],
+        [
+          9.618,
+          41.303,
+          40.089,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-038",
@@ -729,7 +1157,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "S-P time 은 혈관 상태·수축력과 관련. 심부전·대동맥판협착·동맥경화·고혈압에서 연장, 서맥이면 연장·빈맥이면 단축. (족보 21 \"Sptime 은 서맥이면 감소\" → 강의 기준 X)",
-      "summaryPage": 29
+      "summaryPage": 29,
+      "summaryHighlights": [
+        [
+          10.54,
+          28.375,
+          56.523,
+          2.222
+        ],
+        [
+          12.403,
+          31.364,
+          69.058,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-039",
@@ -747,7 +1189,33 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "1 차 미분 = 속도맥파, 2 차 미분 = 가속도맥파. 연령 ↑ → b/a ↑, c/a·d/a·e/a ↓ → AGI ↑. 남성은 AGI 낮고 b/a 높음. 혈압·총콜레스테롤 ↑ → AGI ↑. 경화로 원파형이 단순해질수록 미분이 유용.",
-      "summaryPage": 29
+      "summaryPage": 29,
+      "summaryHighlights": [
+        [
+          10.54,
+          49.939,
+          72.822,
+          2.222
+        ],
+        [
+          12.403,
+          52.927,
+          14.496,
+          2.222
+        ],
+        [
+          9.618,
+          69.836,
+          61.935,
+          2.252
+        ],
+        [
+          9.618,
+          72.946,
+          23.814,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-040",
@@ -765,7 +1233,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "매질이 딱딱할수록(순응도 ↓, 경화 ↑) 맥파전달속도 ↑ (족보 21: 경화도 증가 → 감소 X, 순응도 감소 → 증가 O). AC 성분 = 동맥에 의한 변화(호흡 0.25Hz, vasomotion 0.1Hz).",
-      "summaryPage": 29
+      "summaryPage": 29,
+      "summaryHighlights": [
+        [
+          10.54,
+          34.727,
+          61.131,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-041",
@@ -783,7 +1259,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "촉(가볍게, 피부 한열·윤조) → 모(약간 힘, 근육층) → 안(세게, 근골·복강 심부). 권장고격 = 복부·요부(요부 통증 → 신장 질환도 고려). 늑간 실음·탁음 → 현음은 지지고격. 종괴·복근 긴장도 검사 시 무릎을 굽혀 복근 이완.",
-      "summaryPage": 54
+      "summaryPage": 54,
+      "summaryHighlights": [
+        [
+          10.308,
+          20.475,
+          79.384,
+          3.727
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-042",
@@ -801,7 +1285,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "이마 = 심(心) → 심양 성쇠. 수심열 > 이마열 = 리열·허열, 이마열 > 수심열 = 표열·실열(족보 50 번). 손바닥 열·전신 발열 없음 = 내상·음허내열. 소아 수족 냉 = 양기허쇠. 설사에 수족 냉 = 비위 양허로 엄중.",
-      "summaryPage": 56
+      "summaryPage": 56,
+      "summaryHighlights": [
+        [
+          10.54,
+          84.355,
+          39.932,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-043",
@@ -819,7 +1311,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "처음 뜨겁다가 감소 = 표열, 처음부터 뜨겁고 점점 심해짐 = 리열, 처음엔 없다가 오래 만지면 열감 = 습열온결, 기름 같은 땀+사지 따뜻+맥 빠르고 무력 = 망음, 몸은 뜨거운데 사지 궐냉 = 진열가한.",
-      "summaryPage": 56
+      "summaryPage": 56,
+      "summaryHighlights": [
+        [
+          10.311,
+          18.85,
+          79.383,
+          5.883
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-044",
@@ -837,7 +1337,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "척부를 눌렀을 때 바로 올라오지 않으면 주로 풍수(風水). 마른 물고기 비늘처럼 거칠면 정혈 부족·어혈내조. 중부 = 비위·간담, 하부 = 허리 이하.",
-      "summaryPage": 55
+      "summaryPage": 55,
+      "summaryHighlights": [
+        [
+          10.311,
+          37.172,
+          79.383,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-045",
@@ -855,7 +1363,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "돌출·발열·극렬통·거안 = 양증, 평탄·무열·경통 = 음증. 단단+통증 심함 = 농 미완성. 즉시 회복 = 기종, 회복 안 됨 = 수종. 신문 돌출 = 간풍내동(경련성 질환 징조), 함몰 = 진액휴손.",
-      "summaryPage": 57
+      "summaryPage": 57,
+      "summaryHighlights": [
+        [
+          10.54,
+          52.836,
+          21.775,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-046",
@@ -873,7 +1389,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "동(動) = 자각·타각 모두 감지, 계(悸) = 자각만(정충은 계의 가벼운 상태). 긴(緊) = 반사성 탄력+압통, 경(硬) = 유형의 것이 만져짐(하복부에서 현저), 불인 = 감각 이상.",
-      "summaryPage": 61
+      "summaryPage": 61,
+      "summaryHighlights": [
+        [
+          10.311,
+          60.997,
+          79.382,
+          3.88
+        ],
+        [
+          10.311,
+          64.372,
+          79.382,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-047",
@@ -891,7 +1421,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "심하지결 = 시호계지탕·사역산류. 영계출감탕 = 심하비 + 진수음 + 위수 압통 + 동계·두훈·목현(심신양허·수습정취). 결흉 = 함흉탕류, 복만+변비 = 승기탕류.",
-      "summaryPage": 63
+      "summaryPage": 63,
+      "summaryHighlights": [
+        [
+          10.31,
+          42.918,
+          79.38,
+          8.697
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-048",
@@ -909,7 +1447,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "위·소장·충수돌기·췌장·비장·방광은 정상일 때 촉진 불가. 촉진 가능: 복부대동맥(배꼽 높이), 3~5 요추체(요부만곡 과도), 간하연(드물게 1cm 전후), 마른 사람의 우신 하단, 기체로 찬 맹장·경련/대변 충만 S 상결장, 소변이 찬 방광.",
-      "summaryPage": 64
+      "summaryPage": 64,
+      "summaryHighlights": [
+        [
+          10.311,
+          27.563,
+          79.383,
+          3.383
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-049",
@@ -927,7 +1473,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "소복불인 = 신원부족 → 신기환(족보 61: 소복부 공허, 긴장도 저하 → 신허). 소복급결 = 도인승기탕, 소복경만(축혈) = 저당탕, 연동불안 = 대건중탕, 소복구급 = 계지가용골모려탕·소건중탕.",
-      "summaryPage": 65
+      "summaryPage": 65,
+      "summaryHighlights": [
+        [
+          10.311,
+          37.948,
+          79.379,
+          6.335
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-050",
@@ -945,7 +1499,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "맥버니점 = 배꼽-우측 ASIS 선의 외측 1/3(ASIS 에서 약 5cm 안쪽). Blumberg = 뗄 때 심해지는 반발통. 복통은 상복부·배꼽 주위에서 우하복부로 이동. 소복종비 = 주로 우측(맹장), 소복급결 = 주로 좌측(S 상결장).",
-      "summaryPage": 65
+      "summaryPage": 65,
+      "summaryHighlights": [
+        [
+          10.54,
+          80.961,
+          54.818,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-051",
@@ -963,7 +1525,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "소복경만: 소변이 잘 통하면(소변자리) 축혈증, 잘 통하지 않으면 축수증. 축혈증 = 열이 속으로 들어가 혈과 엉겨 쌓인 것(저당탕).",
-      "summaryPage": 65
+      "summaryPage": 65,
+      "summaryHighlights": [
+        [
+          10.311,
+          32.566,
+          79.379,
+          5.887
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-052",
@@ -981,7 +1551,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "가·취 = 기체, 이동성·연화 → 이기지제. 징·적 = 단단해지고 고정, 어혈·담·수 → 활혈거어제. 협하~심하의 고정 종괴 = 간비종대. 비만인은 부드럽고 배꼽 돌출이 없으며 다른 병변이 없으면 병태가 아님.",
-      "summaryPage": 64
+      "summaryPage": 64,
+      "summaryHighlights": [
+        [
+          10.54,
+          34.0,
+          59.053,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-053",
@@ -999,7 +1577,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "허리 안진: 환자는 좌위 또는 앙와위, 의사는 환자의 우측에서 오른손바닥이나 손가락으로 진찰. 박동이 너무 강하거나 광범위·불규칙하면 정충·경계를 수반하는 신경쇠약·심장병인 경우가 많다.",
-      "summaryPage": 62
+      "summaryPage": 62,
+      "summaryHighlights": [
+        [
+          10.54,
+          29.667,
+          38.951,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-054",
@@ -1017,7 +1603,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "풍관 = 제1 절(손가락 뿌리), 기관 = 중절, 명관 = 말절. 선홍 = 외감표증, 자홍 = 리열, 청 = 동통·경풍, 자흑 = 혈락울폐·위중, 담백 = 비허·감적. 투관사갑 = 매우 위험. 대개 3 세 이하에 적용.",
-      "summaryPage": 71
+      "summaryPage": 71,
+      "summaryHighlights": [
+        [
+          9.618,
+          40.833,
+          58.876,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-mock-055",
@@ -1035,7 +1629,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "영추 경맥: 청 = 한·통(위중한), 적 = 열, 暴黑 = 久留痹, 청단 = 소기. 테리 조갑 = 간경화(간질환·심부전 등), 반반조갑 = 만성 신부전, 스푼형 = 철결핍성 빈혈, 곤봉형 = 폐·심질환.",
-      "summaryPage": 72
+      "summaryPage": 72,
+      "summaryHighlights": [
+        [
+          10.54,
+          78.385,
+          33.834,
+          2.222
+        ],
+        [
+          13.324,
+          81.658,
+          67.156,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-001",
@@ -1053,7 +1661,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "타(唾)는 다소 끈적한 점액성의 침(병리적, 가래에 가까움). 점도가 낮은 맑은 침은 연(涎).",
-      "summaryPage": 2
+      "summaryPage": 2,
+      "summaryHighlights": [
+        [
+          10.31,
+          57.944,
+          79.385,
+          3.888
+        ],
+        [
+          10.31,
+          61.326,
+          79.385,
+          3.383
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-002",
@@ -1071,7 +1693,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "변증에 따른 5 종 = 풍·한·습·열·울담. 기담은 병인에 따른 4 종(기·식·주·경) 중 하나.",
-      "summaryPage": 2
+      "summaryPage": 2,
+      "summaryHighlights": [
+        [
+          10.54,
+          89.339,
+          43.014,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-003",
@@ -1089,7 +1719,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "留飮 = 가슴·명치 밑, 벽음 = 양 옆구리(물소리), 담음 = 장 속, 일음 = 팔다리, 流飮 = 돌아다님.",
-      "summaryPage": 3
+      "summaryPage": 3,
+      "summaryHighlights": [
+        [
+          10.311,
+          54.459,
+          79.383,
+          3.888
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-004",
@@ -1107,7 +1745,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "비린내 나는 농혈담 = 폐옹(열독이 폐를 막아 농 형성). 흉통 단원에서도 폐옹은 신열·비린 농혈담 동반. 위옹은 구토물에 농혈.",
-      "summaryPage": 4
+      "summaryPage": 4,
+      "summaryHighlights": [
+        [
+          10.31,
+          44.153,
+          79.385,
+          3.767
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-005",
@@ -1125,7 +1771,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "지저분(穢濁)하고 시큼 = 열증·식상. 해석의 일반 원칙(탁함 → 실·열)과 같다.",
-      "summaryPage": 5
+      "summaryPage": 5,
+      "summaryHighlights": [
+        [
+          10.311,
+          24.472,
+          79.383,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-006",
@@ -1143,7 +1797,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "소변청장 = 허한증(단, 수분 섭취가 많아서일 수도 있음). 양이 적고 색이 진하면 병리적일 가능성.",
-      "summaryPage": 6
+      "summaryPage": 6,
+      "summaryHighlights": [
+        [
+          10.54,
+          58.215,
+          17.005,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-007",
@@ -1161,7 +1823,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "앞쪽(상부) 소화기관 출혈은 소화되면서 어두워짐 → 흑색변(원혈). 선홍색 = 근혈(직장 근처, 항문 열상은 출혈 부위가 닿은 곳만 부분적으로 선홍).",
-      "summaryPage": 5
+      "summaryPage": 5,
+      "summaryHighlights": [
+        [
+          10.311,
+          86.481,
+          79.383,
+          3.398
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-008",
@@ -1179,7 +1849,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "촌구진법은 『황제내경』에서 처음 나오고 『난경』에서 상세해졌으며 진대 왕숙화의 『맥경』에 의해 보급되었다(출전 소문 오장별론).",
-      "summaryPage": 12
+      "summaryPage": 12,
+      "summaryHighlights": [
+        [
+          10.309,
+          73.304,
+          79.385,
+          3.775
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-009",
@@ -1197,7 +1875,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "촌구는 수태음폐경. 폐경은 중초(비위)에서 시작하고 폐·비가 모두 태음이라 위기와 상통하지만, 족양명위경의 원혈은 충양. 족보 오답 선지: \"폐경의 원혈이라서\", \"피부가 부드러워서\"는 모두 옳은 근거.",
-      "summaryPage": 13
+      "summaryPage": 13,
+      "summaryHighlights": [
+        [
+          10.54,
+          48.409,
+          77.45,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-010",
@@ -1215,7 +1901,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "인영 = 위기, 촌구 = 장부 병변, 부양 = 위기, 태계 = 신기.",
-      "summaryPage": 13
+      "summaryPage": 13,
+      "summaryHighlights": [
+        [
+          10.302,
+          18.835,
+          79.39,
+          3.377
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-011",
@@ -1233,7 +1927,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "인영 4 배 = 외격, 촌구 4 배 = 내관. 4 배이면서 대삭하면 위험한 증후.",
-      "summaryPage": 13
+      "summaryPage": 13,
+      "summaryHighlights": [
+        [
+          10.54,
+          34.97,
+          11.554,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-012",
@@ -1251,7 +1953,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "빈도(지·삭)와 리듬(촉·결·대)은 맥수(脈數). 맥위 = 깊이·길이, 맥세 = 강약·원활함(실·허·활·삽).",
-      "summaryPage": 14
+      "summaryPage": 14,
+      "summaryHighlights": [
+        [
+          10.54,
+          83.597,
+          63.999,
+          2.222
+        ],
+        [
+          10.54,
+          86.945,
+          34.677,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-013",
@@ -1269,7 +1985,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "봄 = 현, 여름 = 구(홍), 가을 = 모(부), 겨울 = 석(침). 봄여름 맥이 상승(부 경향), 가을겨울 하강(침 경향).",
-      "summaryPage": 15
+      "summaryPage": 15,
+      "summaryHighlights": [
+        [
+          10.54,
+          37.0,
+          73.371,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-014",
@@ -1287,7 +2011,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "아동 부드럽고 노인 현. 식후·음주 후 빠르고 유력, 공복 느리고 무력. 놀라면 동맥(動脈). 저위도 = 가늘고 부드러움, 고위도·고산 = 침·실.",
-      "summaryPage": 15
+      "summaryPage": 15,
+      "summaryHighlights": [
+        [
+          10.54,
+          43.727,
+          41.069,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-015",
@@ -1305,7 +2037,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "사열이 결취된 실열증(양명부실)에서도 지맥이 나타날 수 있으므로 지맥이라고 모두 한증은 아니다.",
-      "summaryPage": 20
+      "summaryPage": 20,
+      "summaryHighlights": [
+        [
+          10.312,
+          9.208,
+          79.377,
+          11.36
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-016",
@@ -1323,7 +2063,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "팽팽한 밧줄 = 긴맥. 혁맥 = 손가락으로 누르는 북(가죽). 그 밖에 침 = 가라앉은 돌, 지 = 거북이, 삭 = 뛰는 토끼, 질 = 달리는 말, 홍 = 용솟음치는 파도, 세 = 실낱, 동 = 굴러가는 콩알, 규 = 파 줄기, 산 = 흩어지는 꽃.",
-      "summaryPage": 21
+      "summaryPage": 21,
+      "summaryHighlights": [
+        [
+          10.309,
+          21.32,
+          79.381,
+          3.365
+        ],
+        [
+          10.309,
+          24.18,
+          79.381,
+          3.765
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-017",
@@ -1341,7 +2095,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "약맥 = 침+세+무력(기혈부족·양허). 유맥은 부+세+무력. 미맥은 극히 가늘고 약해 경취 시 안 보이고 중안해도 불분명.",
-      "summaryPage": 20
+      "summaryPage": 20,
+      "summaryHighlights": [
+        [
+          10.312,
+          79.069,
+          79.377,
+          3.888
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-018",
@@ -1359,7 +2121,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "홍삭맥 = 기분열증, 간열증은 현삭맥. 현맥은 기본적으로 간·담과 관련.",
-      "summaryPage": 23
+      "summaryPage": 23,
+      "summaryHighlights": [
+        [
+          10.311,
+          42.294,
+          79.383,
+          3.365
+        ],
+        [
+          10.311,
+          48.528,
+          79.383,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-019",
@@ -1377,7 +2153,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "무위 = 언도·전두·탄석 / 무신 = 옥루·작탁·해삭 / 무근 = 부비·어상·하유.",
-      "summaryPage": 23
+      "summaryPage": 23,
+      "summaryHighlights": [
+        [
+          10.311,
+          87.72,
+          79.383,
+          3.767
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-020",
@@ -1395,7 +2179,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "증상 대부분이 실열을 가리키므로 증상이 진상, 맥이 가상 → 맥을 버리고 증상을 따른다(舍脈從症).",
-      "summaryPage": 24
+      "summaryPage": 24,
+      "summaryHighlights": [
+        [
+          10.54,
+          23.663,
+          72.94,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-021",
@@ -1413,7 +2205,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "낮잠 직후 활질유력은 임신맥으로 진단하지 않음. 침삽·핍력 = 임신 이상·사태. 적취 = 현긴삽결·침복, 노손 = 허세·현삽. 분만 시 척맥 긴급이삭.",
-      "summaryPage": 24
+      "summaryPage": 24,
+      "summaryHighlights": [
+        [
+          10.54,
+          55.306,
+          68.901,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-022",
@@ -1431,7 +2231,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "대동맥판막이 닫히는 시점은 C(절흔). T 는 말초에서 반사되어 돌아온 파(조랑파)의 영향.",
-      "summaryPage": 28
+      "summaryPage": 28,
+      "summaryHighlights": [
+        [
+          10.311,
+          72.868,
+          79.383,
+          3.876
+        ],
+        [
+          10.311,
+          76.239,
+          79.383,
+          3.372
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-023",
@@ -1449,7 +2263,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "동맥경화처럼 유순도가 떨어지면 절흔이 소실된다. (족보 21: \"대동맥판 폐쇄부전에서는 절흔이 뚜렷해진다\" X)",
-      "summaryPage": 29
+      "summaryPage": 29,
+      "summaryHighlights": [
+        [
+          10.309,
+          12.593,
+          79.385,
+          3.365
+        ],
+        [
+          10.309,
+          18.835,
+          79.385,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-024",
@@ -1467,7 +2295,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "AC = 동맥에 의한 투과량 세기 변화(호흡·vasomotion·일시적 혈관수축). DC = 뼈·피부·피하조직 등 비동맥 성분.",
-      "summaryPage": 28
+      "summaryPage": 28,
+      "summaryHighlights": [
+        [
+          10.54,
+          42.53,
+          66.96,
+          2.222
+        ],
+        [
+          10.54,
+          45.894,
+          30.344,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-025",
@@ -1485,7 +2327,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "강의 자료: 상지 거상·기립 → 파고 증가, 눕기 → 파고 감소. 렘수면·주의집중도 파고 감소.",
-      "summaryPage": 28
+      "summaryPage": 28,
+      "summaryHighlights": [
+        [
+          13.324,
+          55.503,
+          29.951,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-026",
@@ -1503,7 +2353,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "d/a = 말초에서 반사된 파의 강도. 감소 = 반사파 증가(혈관벽 변질·경화), 혈압 증가. 나이 들수록 감소.",
-      "summaryPage": 29
+      "summaryPage": 29,
+      "summaryHighlights": [
+        [
+          10.54,
+          66.366,
+          43.445,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-027",
@@ -1521,7 +2379,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "ECR = 체순환 저항값 → 저항이 크면 삽맥 쪽. 사노 7 유형에서는 A 쪽이 활맥, G 쪽이 현맥.",
-      "summaryPage": 30
+      "summaryPage": 30,
+      "summaryHighlights": [
+        [
+          10.54,
+          30.773,
+          44.327,
+          2.222
+        ],
+        [
+          10.54,
+          43.455,
+          48.21,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-028",
@@ -1539,7 +2411,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "의식불명·치매·정신병·영유아처럼 의사표현이 어려운 경우 → 징후 위주 진찰, 환자 수준에 맞는 질문 방법 개발.",
-      "summaryPage": 34
+      "summaryPage": 34,
+      "summaryHighlights": [
+        [
+          10.54,
+          58.866,
+          73.371,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-029",
@@ -1557,7 +2437,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "구강 36~37℃, 액와 35.5~36.5℃, 직장·고막 36.5~37.5℃.",
-      "summaryPage": 35
+      "summaryPage": 35,
+      "summaryHighlights": [
+        [
+          10.54,
+          10.224,
+          54.014,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-030",
@@ -1575,7 +2463,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "입면 곤란 + 조열·도한·요슬산연 = 심신음허·신음허·심화항성. 잠든 후 쉽게 깸 + 심계·납소 = 심비기혈양허.",
-      "summaryPage": 37
+      "summaryPage": 37,
+      "summaryHighlights": [
+        [
+          10.31,
+          12.983,
+          79.384,
+          6.372
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-031",
@@ -1593,7 +2489,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "소곡선기 + 변당 = 위기 항진, 비기 허약. 위화치성은 소곡선기 + 구갈·구취·변비·홍설황태.",
-      "summaryPage": 37
+      "summaryPage": 37,
+      "summaryHighlights": [
+        [
+          10.54,
+          82.764,
+          24.599,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-032",
@@ -1611,7 +2515,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "담음내정으로 진액의 기화·수송 장애(부족 X) → 더운 물 소량, 위에 정체하면 물 마시면 토함.",
-      "summaryPage": 38
+      "summaryPage": 38,
+      "summaryHighlights": [
+        [
+          10.311,
+          56.735,
+          79.384,
+          6.354
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-033",
@@ -1629,7 +2541,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "한 번도 가린 적 없음 = 일차성. 이차성 = 6 개월 이상 야뇨가 없었다가 재발.",
-      "summaryPage": 39
+      "summaryPage": 39,
+      "summaryHighlights": [
+        [
+          10.311,
+          46.293,
+          79.382,
+          8.396
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-034",
@@ -1647,7 +2567,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "은통 = 참을 만하나 계속되는 통증, 양기부족·정혈휴허. 유형의 실사·한사로 기기가 막혀 칼로 베는 듯한 것은 교통.",
-      "summaryPage": 40
+      "summaryPage": 40,
+      "summaryHighlights": [
+        [
+          10.311,
+          33.824,
+          79.383,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-035",
@@ -1665,7 +2593,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "유곽유두 = 설근부 일렬·최대·테두리. 사상유두 = 대부분, 엽상유두 = 설변(사람은 퇴화), 용상유두 = 드문드문 큰 돌기.",
-      "summaryPage": 45
+      "summaryPage": 45,
+      "summaryHighlights": [
+        [
+          10.31,
+          60.493,
+          79.385,
+          3.39
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-036",
@@ -1683,7 +2619,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "원대 이전엔 간단한 언급뿐, 원대 두본의 『오씨상한금경록』(36 종)이 전문서. 명청대 온병학과 함께 발전. 소아약증직결 = 소아의 혀 질환, 유증활인서 = 상한의 설질건조·백태·흑태.",
-      "summaryPage": 45
+      "summaryPage": 45,
+      "summaryHighlights": [
+        [
+          10.54,
+          35.439,
+          77.304,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-037",
@@ -1701,7 +2645,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "눈설 = 허증·한증(상대적 濕), 노설 = 실증·열증(상대적 燥).",
-      "summaryPage": 47
+      "summaryPage": 47,
+      "summaryHighlights": [
+        [
+          10.311,
+          39.297,
+          79.38,
+          3.88
+        ],
+        [
+          10.311,
+          42.672,
+          79.38,
+          3.372
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-038",
@@ -1719,7 +2677,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "토롱설(吐弄舌). 왜사설 = 한쪽 치우침(중풍), 강경설 = 뻣뻣함(급성), 위연설 = 연약 무력, 단축설 = 길게 못 내밈.",
-      "summaryPage": 48
+      "summaryPage": 48,
+      "summaryHighlights": [
+        [
+          10.311,
+          25.468,
+          79.383,
+          3.888
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-039",
@@ -1737,7 +2703,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "백태 = 표·한·허·습·초기, 황태 = 리·열, 회태 = 리증·담습(한·열 모두), 흑태 = 열극상음·한성·신음휴손. 박백태는 정상.",
-      "summaryPage": 48
+      "summaryPage": 48,
+      "summaryHighlights": [
+        [
+          10.311,
+          49.305,
+          79.383,
+          3.89
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-040",
@@ -1755,7 +2729,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "염태 = 음식·약물로 물든 태. 커피믹스는 교수님이 직접 든 예. 문진으로 확인 필요.",
-      "summaryPage": 49
+      "summaryPage": 49,
+      "summaryHighlights": [
+        [
+          10.54,
+          16.527,
+          33.932,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-041",
@@ -1773,7 +2755,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "촉 = 피부(한열·윤조), 모 = 근육층(종물·종창 범위), 안 = 근골·복강 심부(압통·종괴 상태).",
-      "summaryPage": 53
+      "summaryPage": 53,
+      "summaryHighlights": [
+        [
+          10.31,
+          72.736,
+          79.38,
+          5.906
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-042",
@@ -1791,7 +2781,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "북소리 = 기고(기체, 이기약: 삼화탕·분심기음). 실음·탁음 = 수고(이수삼습약: 방기초력환·목향산).",
-      "summaryPage": 54
+      "summaryPage": 54,
+      "summaryHighlights": [
+        [
+          10.308,
+          9.208,
+          79.384,
+          6.375
+        ],
+        [
+          10.54,
+          27.118,
+          43.974,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-043",
@@ -1809,7 +2813,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "요로결석: 갑작스러운 측복부 통증, 간헐적, 하복부·음부로 방사, 혈뇨 동반 가능.",
-      "summaryPage": 54
+      "summaryPage": 54,
+      "summaryHighlights": [
+        [
+          10.308,
+          15.078,
+          79.384,
+          5.902
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-044",
@@ -1827,7 +2839,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "상부승모근 = 족태양경근, 흉쇄유돌근·사각근 = 족양명경근.",
-      "summaryPage": 54
+      "summaryPage": 54,
+      "summaryHighlights": [
+        [
+          10.54,
+          69.957,
+          30.599,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-045",
@@ -1845,7 +2865,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "망음 = 기름 같은 땀·사지 따뜻·맥 삭무력. 망양 = 피부 차고 대한·맥 미약욕절.",
-      "summaryPage": 56
+      "summaryPage": 56,
+      "summaryHighlights": [
+        [
+          10.311,
+          32.941,
+          79.383,
+          6.372
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-046",
@@ -1863,7 +2891,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "손바닥이 차가우면서 늘어뜨리거나 주먹을 꽉 쥐고 있으면 병세가 엄중하고 난치인 경우가 많다. 노인의 수족냉은 그럴 수 있으나 소아의 수족냉은 안 좋은 사인.",
-      "summaryPage": 57
+      "summaryPage": 57,
+      "summaryHighlights": [
+        [
+          10.309,
+          21.695,
+          79.385,
+          6.252
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-047",
@@ -1881,7 +2917,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "결흉 = 저항 + 강한 통증 + 거안 → 대·소함흉탕. 심하비경과는 저항감이 공통이나 결흉은 통증이 강하고 거안.",
-      "summaryPage": 63
+      "summaryPage": 63,
+      "summaryHighlights": [
+        [
+          10.31,
+          17.975,
+          79.38,
+          8.835
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-048",
@@ -1899,7 +2943,27 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "少腹 = 배꼽 아래 양측(간경 관련), 小腹 = 배꼽 아래 가운데(소장·방광·자궁), 대복 = 배꼽 위(비위), 협하 = 양측 계협 하부, 좌복·우복 = 배꼽 양측.",
-      "summaryPage": 63
+      "summaryPage": 63,
+      "summaryHighlights": [
+        [
+          10.54,
+          59.578,
+          18.927,
+          2.222
+        ],
+        [
+          10.54,
+          66.29,
+          19.947,
+          2.222
+        ],
+        [
+          10.54,
+          69.654,
+          21.677,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-049",
@@ -1917,7 +2981,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "복부 피부의 온량은 진열가한 판단에 중요. 사지의 온도와 무관하게 흉복부 작열만으로 실열이라 판단할 수 있다.",
-      "summaryPage": 63
+      "summaryPage": 63,
+      "summaryHighlights": [
+        [
+          10.54,
+          76.385,
+          70.156,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-050",
@@ -1935,7 +3007,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "실만 + 좌하복부 단단한 종괴(조시) + 변비 + 침유력맥 = 대승기탕증(양명부실).",
-      "summaryPage": 64
+      "summaryPage": 64,
+      "summaryHighlights": [
+        [
+          10.54,
+          60.866,
+          57.563,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-051",
@@ -1953,7 +3033,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "소복불인 = 신원부족, 신기환. 어열 축혈증(소변자리)·저당탕은 소복경만.",
-      "summaryPage": 65
+      "summaryPage": 65,
+      "summaryHighlights": [
+        [
+          10.311,
+          32.566,
+          79.379,
+          5.887
+        ],
+        [
+          10.311,
+          37.948,
+          79.379,
+          6.335
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-052",
@@ -1971,7 +3065,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "제하계 = 분돈의 조짐, 신양허쇠·수기내동 → 오령산·영계출감탕·진무탕 등. 심하계·제하계는 복부대동맥 박동 이상, 심계(허리동)는 심장 박동 이상.",
-      "summaryPage": 66
+      "summaryPage": 66,
+      "summaryHighlights": [
+        [
+          10.54,
+          23.89,
+          42.657,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-053",
@@ -1989,7 +3091,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 4,
       "explanation": "폐수·중부 = 기침·천식·흉통, 대장수·천추 = 변비·복통, 심수·거궐 = 심계·상지내측통, 신수·경문 = 양위·요통·이명·월경부조. (배속표 전체 암기는 후순위)",
-      "summaryPage": 66
+      "summaryPage": 66,
+      "summaryHighlights": [
+        [
+          10.54,
+          36.576,
+          23.501,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-054",
@@ -2007,7 +3117,21 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "청단 = 소기(少氣, 기가 줄어듦). 『천금요방』 후간법: 흑 = 간(癎), 적 = 열, 청대 = 한, 가늘면 정상.",
-      "summaryPage": 70
+      "summaryPage": 70,
+      "summaryHighlights": [
+        [
+          10.54,
+          76.961,
+          41.206,
+          2.222
+        ],
+        [
+          10.54,
+          90.4,
+          16.535,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-055",
@@ -2025,7 +3149,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 1,
       "explanation": "주사장 = 간울혈어에서 많이 나타남(말초혈액순환장애). 레이노 증후군과 비교, 써모그래피(D.I.T.I.)로 확인.",
-      "summaryPage": 71
+      "summaryPage": 71,
+      "summaryHighlights": [
+        [
+          10.54,
+          9.814,
+          73.313,
+          2.222
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-056",
@@ -2043,7 +3175,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 2,
       "explanation": "선홍 = 외감표증, 자홍 = 리열, 청 = 동통·경풍, 자흑 = 혈락울폐·위중, 담백 = 비허·감적 (紫熱紅傷寒青驚白疳).",
-      "summaryPage": 71
+      "summaryPage": 71,
+      "summaryHighlights": [
+        [
+          10.309,
+          56.792,
+          79.385,
+          3.888
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-057",
@@ -2061,7 +3201,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 0,
       "explanation": "풍관 국한 = 외감 초기(가벼움), 기관 = 점차 깊어짐, 명관 = 장부까지(엄중), 손가락 끝까지+자흑 = 투관사갑(매우 위험). 정상은 풍관을 넘지 않음.",
-      "summaryPage": 72
+      "summaryPage": 72,
+      "summaryHighlights": [
+        [
+          10.31,
+          12.593,
+          79.385,
+          3.365
+        ]
+      ]
     },
     {
       "id": "hanjin-unit-058",
@@ -2079,7 +3227,15 @@ export const HANJIN_BANK = {
       ],
       "answer": 3,
       "explanation": "음주·목욕 후 손발톱이 붉어지는 것은 정상 반응.",
-      "summaryPage": 73
+      "summaryPage": 73,
+      "summaryHighlights": [
+        [
+          10.54,
+          41.106,
+          23.814,
+          2.222
+        ]
+      ]
     }
   ]
 };
