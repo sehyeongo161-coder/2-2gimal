@@ -47,7 +47,7 @@ async function ensureTraining(){
  const host=$('sanghan-training-host');
  host.textContent='문제은행을 불러오는 중…';
  trainingLoading=(async()=>{
-  const {mountTraining}=await import('./sanghan-training.js?v=20261204-grade-scroll-v1');
+  const {mountTraining}=await import('./sanghan-training.js?v=20261204-grade-scroll-position-v2');
   if(!authenticated||uid!==targetUid||epoch!==trainingEpoch)return;
   host.textContent='';
   const controller=await mountTraining(host,{
@@ -380,7 +380,7 @@ function changeCurrentBlanks(){
  state.blankSelections[key]=makeRetryBlanks(item,state.version,currentBlanks,[]);
  resetQuestion();queueSave();renderQuiz();
 }
-function renderQuiz(){
+function renderQuiz(){$('quiz-view').style.paddingBottom='';
  if(!state)return;
  syncControls();
  const manual=manualClauseNum!==null;
@@ -522,8 +522,9 @@ function showFeedback(item,correct,revealed,drafts){
  graded=true;
  // Enter를 다시 누르면 다음 조문으로 넘어가도록 포커스를 옮깁니다.
  if(state.mode==='typing')$('button-next').focus({preventScroll:true});
- requestAnimationFrame(()=>$('button-next').scrollIntoView({behavior:'smooth',block:'end'}));
+ requestAnimationFrame(()=>scrollNextIntoView($('button-next'),$('quiz-view')));
 }
+function scrollNextIntoView(button,container){const viewport=window.visualViewport;const height=viewport?.height||window.innerHeight;container.style.paddingBottom=Math.ceil(height*.4)+'px';const rect=button.getBoundingClientRect();window.scrollBy({top:rect.top+rect.height/2-(viewport?.offsetTop||0)-height*.6,behavior:'smooth'});}
 function finishAttempt(correct,revealed,drafts){
  if(graded||!state)return;
  const item=currentClause();if(!item)return;
