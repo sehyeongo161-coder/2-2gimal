@@ -47,7 +47,7 @@ async function ensureTraining(){
  const host=$('sanghan-training-host');
  host.textContent='문제은행을 불러오는 중…';
  trainingLoading=(async()=>{
-  const {mountTraining}=await import('./sanghan-training.js?v=20261204-concepts-v1');
+  const {mountTraining}=await import('./sanghan-training.js?v=20261204-grade-scroll-v1');
   if(!authenticated||uid!==targetUid||epoch!==trainingEpoch)return;
   host.textContent='';
   const controller=await mountTraining(host,{
@@ -522,7 +522,7 @@ function showFeedback(item,correct,revealed,drafts){
  graded=true;
  // Enter를 다시 누르면 다음 조문으로 넘어가도록 포커스를 옮깁니다.
  if(state.mode==='typing')$('button-next').focus({preventScroll:true});
- requestAnimationFrame(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}));
+ requestAnimationFrame(()=>$('button-next').scrollIntoView({behavior:'smooth',block:'end'}));
 }
 function finishAttempt(correct,revealed,drafts){
  if(graded||!state)return;
