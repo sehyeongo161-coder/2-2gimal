@@ -8,10 +8,10 @@ const gate = $('account-gate'), quizRoot = $('quiz-root'), toolbar = $('account-
 let auth, db, authenticatedUid=null, appLoaded=false, registering=false, statsOpen=false;
 let currentStats=[];
 let lastQuizScroll=0,lastStatsScroll=0;
-const approvedDisplayNames = ['고세현','석주형','홍대진','안선웅','박준영','김지원','정은찬'];
+const approvedDisplayNames = ['고세현','석주형','홍대진','안선웅','박준영','김지원','정은찬','오장금'];
 
 // 이름별 가입용 가상 이메일: 기존 관리자 생성 계정의 이메일과 겹치지 않도록 새 식별자를 사용합니다.
-// 본인 확인 절차가 없으므로 가입 선점 위험이 있습니다. 서버 보안 규칙은 이 이메일 6개만 허용합니다.
+// 본인 확인 절차가 없으므로 가입 선점 위험이 있습니다. 서버 보안 규칙에도 가입용 이메일을 허용해야 합니다.
 function normalizeName(name){return String(name||'').normalize('NFC').trim().replace(/\s/g,'');}
 function nameUid(name){const hex=[...new TextEncoder().encode(normalizeName(name))].map(b=>b.toString(16).padStart(2,'0')).join('');return 'student-'+hex;}
 function nameEmail(name){return `${nameUid(name)}-first@example.com`;}
