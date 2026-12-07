@@ -153,7 +153,7 @@ function safeState(data){
  if(Array.isArray(data.order)){const filtered=data.order.filter(n=>NUMBERS.includes(n));if(filtered.length===NUMBERS.length&&new Set(filtered).size===NUMBERS.length)s.order=filtered;}
  s.orderMode=data.orderMode==='ordered'||data.orderMode==='random'?data.orderMode:(s.order.every((n,i)=>n===NUMBERS[i])?'ordered':'random');
  s.pos=Number.isInteger(data.pos)?Math.max(0,Math.min(NUMBERS.length-1,data.pos)):0;
- s.version=[1,2,3,4,5].includes(Number(data.version))?Number(data.version):1;
+ s.version=[1,2,3,4,5,6].includes(Number(data.version))?Number(data.version):1;
  s.mode=data.mode==='writing'?'writing':'typing';
  s.history=data.history&&typeof data.history==='object'&&!Array.isArray(data.history)?data.history:{};
  // 이전 풀이 기록은 초기 진행률로 한 번만 이관하며, 초기화 이후에도 오답 통계는 보존합니다.
@@ -310,6 +310,7 @@ function randomBlankSelection(candidates,target,previous=[],wrongIds=[]){
 function makeBlanks(clause,version,progress=state){
  const candidates=getBlankCandidates(clause);
  if(version===5)return candidates;
+ if(version===6)return candidates.slice(1);
  const target=Math.min([0,3,5,7,9][version]||3,candidates.length);
  const key=clause.num+':'+version;
  // 오답 복습용 조합은 페이지 이동 및 새로고침 후에도 유지합니다.
@@ -324,6 +325,7 @@ function makeBlanks(clause,version,progress=state){
 // 틀린 빈칸만 고정하고, 나머지 칸은 전체 비고정 후보에서 균등 무작위 추출합니다.
 function makeRetryBlanks(clause,version,previous,wrongIds){
  const candidates=getBlankCandidates(clause);
+ if(version===6)return candidates.slice(1).map(blank=>blank.id);
  const target=version===5?candidates.length:Math.min([0,3,5,7,9][version]||3,candidates.length);
  return randomBlankSelection(candidates,target,previous.map(blank=>blank.id),wrongIds).map(blank=>blank.id);
 }
@@ -449,7 +451,7 @@ function changeCurrentBlanks(){
  if(!state)return;
  const item=currentClause();
  const target=[0,3,5,7,9][state.version]||3;
- if(!item||state.version===5||getBlankCandidates(item).length<=target)return;
+ if(!item||state.version>=5||getBlankCandidates(item).length<=target)return;
  const key=item.num+':'+state.version;
  state.blankSelections[key]=makeRetryBlanks(item,state.version,currentBlanks,[]);
  resetQuestion();queueSave();renderQuiz();
@@ -462,7 +464,7 @@ function renderQuiz(){$('quiz-view').style.paddingBottom='';
  const item=state.finished&&!manual?null:currentClause();
  $('quiz-content').hidden=!item;$('quiz-empty').hidden=!!item;
  const target=[0,3,5,7,9][state.version]||3;
- $('refresh-study-blanks').disabled=!item||state.version===5||getBlankCandidates(item).length<=target;
+ $('refresh-study-blanks').disabled=!item||state.version>=5||getBlankCandidates(item).length<=target;
  if(!item){
   $('quiz-empty').querySelector('h3').textContent=state.finished?'모든 조문 학습 완료':'풀 문제가 없습니다.';
   $('empty-description').textContent=state.finished?'현재 세트의 모든 조문을 맞혔습니다. 새로고침으로 20개 조문을 다시 시작할 수 있습니다.':'등록된 조문이 없습니다.';
@@ -472,7 +474,7 @@ function renderQuiz(){$('quiz-view').style.paddingBottom='';
  }
  renderNumberStrip(item);
  currentBlanks=makeBlanks(item,state.version,state);
- if(state.version!==5){
+ if(state.version<5){
   const key=item.num+':'+state.version,ids=currentBlanks.map(blank=>blank.id);
   if(!sameBlankSelection(state.blankSelections[key],ids)||!sameBlankSelection(state.lastBlankSelections[key],ids)){
    state.blankSelections[key]=ids;
