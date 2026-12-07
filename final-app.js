@@ -71,7 +71,7 @@ async function ensurePast(){
  const host=$('sanghan-past-host');
  host.textContent='족보를 불러오는 중…';
  pastLoading=(async()=>{
-  const {mountPastPapers}=await import('./sanghan-past.js?v=20261207-1');
+  const {mountPastPapers}=await import('./sanghan-past.js?v=20261207-2');
   if(!authenticated||uid!==targetUid||epoch!==pastEpoch)return;
   host.textContent='';
   const controller=await mountPastPapers(host,{
