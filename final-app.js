@@ -48,7 +48,7 @@ async function ensureHeechim(){
  const targetUid=uid,epoch=heechimEpoch,host=$('heechim-host');
  host.textContent='문제를 불러오는 중…';
  heechimLoading=(async()=>{
-  const {mountHeechim}=await import('./heechim-quiz.js?v=20261207-scroll3');
+  const {mountHeechim}=await import('./heechim-quiz.js?v=20261207-center4');
   if(!authenticated||uid!==targetUid||epoch!==heechimEpoch)return;
   host.textContent='';
   const controller=await mountHeechim(host,{

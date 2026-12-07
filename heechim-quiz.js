@@ -12,7 +12,7 @@ export async function mountHeechim(host,adapter){
  
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #e0e6ee;word-break:keep-all}th{background:#f0f5fb}td:first-child{font-weight:700;width:24%}.table-wrap{overflow-x:auto;margin:16px 0 30px}#summary h3{margin-top:24px}.summary-row{background:#eaf2fc} .summary-card{background:linear-gradient(120deg,#f0f6ff,#fff)}.verdict{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px 20px;border:2px solid;border-radius:13px;font-size:22px;font-weight:850;line-height:1.4}.verdict-symbol{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border-radius:50%;font-size:38px;font-weight:900;background:#fff}.verdict.ok{color:#126136;background:#e3f5e9;border-color:#21864d}.verdict.bad{color:#a71d2a;background:#fff0f1;border-color:#d33145}.verdict.reveal{color:#244d83;background:#eaf2fc;border-color:#527bad}.option span:nth-child(2){flex:1}.option.correct{border:2px solid #21864d;color:#125e34;font-weight:750}.option.wrong{border:2px solid #d33145;color:#a71d2a;font-weight:750}.option-mark{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;font-size:24px;font-weight:900;color:#fff;align-self:center}.correct .option-mark{background:#21864d}.wrong .option-mark{background:#c5243b}.numbers .ok,.numbers .bad{font-weight:850;border-width:2px}.number-mark{display:block;font-size:15px;font-weight:900;line-height:1.1}@media(max-width:590px){.verdict{padding:12px;font-size:20px}.verdict-symbol{flex-basis:48px;width:48px;height:48px;font-size:32px}}
 #quiz>.controls{display:grid;grid-template-columns:minmax(100px,1fr) auto auto auto auto;gap:8px;align-items:center}#quiz>.controls select{width:100%;max-width:100%;min-width:0;font-size:14px;padding:8px 24px 8px 10px}#quiz>.controls .check{white-space:nowrap;padding:0;font-size:13px}#quiz>.controls .summary-action{white-space:nowrap;font-size:13px;padding:8px 10px}@media(max-width:590px){#quiz>.controls{grid-template-columns:minmax(72px,1fr) auto auto auto;gap:6px}#quiz #unit{grid-column:1/-1}#quiz>.controls select{font-size:13px;padding-left:8px}#quiz>.controls .summary-action{font-size:12px;padding:8px}#quiz>.controls .check{font-size:12px}}
-</style>
+.numbers{position:relative}#question{scroll-margin-top:16px}</style>
  <div class="card summary-card"><div class="top"><h2>희침 · 암기표</h2><span id="save-status" class="muted" role="status"></span></div><div class="top"><span id="progress" class="muted"></span><span id="attempts" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
  <div class="card"><nav class="nav" aria-label="희침 학습 화면"><button type="button" data-view="quiz" aria-current="true">퀴즈</button><button type="button" data-view="summary" aria-current="false">암기표</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
  <section id="quiz"><div class="controls"><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong" type="checkbox">오답만</label><button id="restart" class="summary-action" type="button">↻ 새로고침</button><button id="shuffle" class="summary-action" type="button">⇄ 셔플</button></div>
@@ -56,7 +56,14 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
    if(Object.hasOwn(state.round,q.id)){const mark=document.createElement('span');mark.className='number-mark';mark.textContent=state.round[q.id]?'O':'X';b.append(mark);}
    b.setAttribute('aria-label',String(QUESTIONS.indexOf(q)+1)+' · '+q.stem+(Object.hasOwn(state.round,q.id)?state.round[q.id]?' · 정답':' · 오답':''));if(q===current)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();};nav.append(b);
   });
-  const b=nav.querySelector('[aria-current]');if(b)nav.scrollLeft=Math.max(0,b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2);
+  const activeId=current?.id;
+  requestAnimationFrame(()=>{
+   if(disposed||view!=='quiz'||current?.id!==activeId||host.closest('[hidden]'))return;
+   const b=nav.querySelector('[aria-current]');if(!b)return;
+   const strip=nav.getBoundingClientRect(),button=b.getBoundingClientRect();
+   const target=nav.scrollLeft+button.left-strip.left-(nav.clientLeft||0)-(nav.clientWidth-button.width)/2;
+   nav.scrollLeft=Math.max(0,Math.min(target,nav.scrollWidth-nav.clientWidth));
+  });
  }
  function render(){
   metrics();current=items[pos]||null;graded=false;$('question').hidden=!current;$('empty').hidden=!!current;if(!current)return;
@@ -89,7 +96,15 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
    window.scrollBy({top:rect.top+rect.height/2-(viewport?.offsetTop||0)-height*.6,behavior:'smooth'});
   });
  }
- function move(delta){if(!items.length)return;pos=(pos+delta+items.length)%items.length;render();}
+ function move(delta){
+  if(!items.length)return;
+  pos=(pos+delta+items.length)%items.length;render();
+  const opened=current;
+  requestAnimationFrame(()=>{
+   if(disposed||view!=='quiz'||current!==opened||host.closest('[hidden]'))return;
+   $('question').scrollIntoView({block:'start',behavior:'smooth'});
+  });
+ }
  function tables(){
   const dest=$('tables');dest.replaceChildren();
   GROUPS.forEach((g,gi)=>{if($('summary-unit').value!=='all'&&gi!==Number($('summary-unit').value))return;
