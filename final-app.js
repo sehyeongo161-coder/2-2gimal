@@ -40,6 +40,28 @@ async function ensureHanjin(){
  return hanjinLoading;
 }
 function clearHanjin(){hanjinEpoch++;hanjinController?.dispose();hanjinController=null;hanjinUid='';hanjinLoading=null;const host=$('hanjin-host');if(host){host.shadowRoot?.replaceChildren();host.replaceChildren();}}
+let heechimController=null,heechimUid='',heechimLoading=null,heechimEpoch=0;
+async function ensureHeechim(){
+ if(!authenticated||!uid)return;
+ if(heechimController&&heechimUid===uid)return;
+ if(heechimLoading)return heechimLoading;
+ const targetUid=uid,epoch=heechimEpoch,host=$('heechim-host');
+ host.textContent='문제를 불러오는 중…';
+ heechimLoading=(async()=>{
+  const {mountHeechim}=await import('./heechim-quiz.js?v=20261207-1');
+  if(!authenticated||uid!==targetUid||epoch!==heechimEpoch)return;
+  host.textContent='';
+  const controller=await mountHeechim(host,{
+   uid:targetUid,
+   async load(){const snap=await getDoc(doc(db,'users',targetUid,'progress','final-2026-heechim-v1'));return snap.exists()?snap.data().payload:null;},
+   async save(payload){if(auth.currentUser?.uid!==targetUid)throw new Error('ACCOUNT_CHANGED');await setDoc(doc(db,'users',targetUid,'progress','final-2026-heechim-v1'),{payload,updatedAt:serverTimestamp()});}
+  });
+  if(!authenticated||uid!==targetUid||epoch!==heechimEpoch){controller.dispose();return;}
+  heechimController=controller;heechimUid=targetUid;
+ })().catch(error=>{console.error('희침 로드:',error);host.textContent='문제를 불러오지 못했습니다. 다른 과목을 선택한 뒤 다시 열어 주세요.';}).finally(()=>{if(epoch===heechimEpoch)heechimLoading=null;});
+ return heechimLoading;
+}
+function clearHeechim(){heechimEpoch++;heechimController?.dispose();heechimController=null;heechimUid='';heechimLoading=null;const host=$('heechim-host');if(host){host.shadowRoot?.replaceChildren();host.replaceChildren();}}
 async function ensureTraining(){
  if(!authenticated||!uid)return;
  if(trainingController&&trainingUid===uid)return;
@@ -342,9 +364,11 @@ function selectSubject(name){
  $('sanghan-area').hidden=name!=='sanghan';
  $('bangjae-area').hidden=name!=='bangjae';
  $('hanjin-area').hidden=name!=='hanjin';
- $('subject-pending').hidden=['sanghan','bangjae','hanjin'].includes(name);
+ $('heechim-area').hidden=name!=='heechim';
+ $('subject-pending').hidden=['sanghan','bangjae','hanjin','heechim'].includes(name);
  $('pending-name').textContent=name==='sanghan'?'':document.querySelector('[data-subject="'+name+'"]')?.textContent.trim()||'과목';
  if(name==='sanghan')setView(currentView);
+ else if(name==='heechim'){void ensureHeechim();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='hanjin'){void ensureHanjin();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='bangjae'){document.dispatchEvent(new Event('bangjae:show'));window.scrollTo({top:0,behavior:'instant'});}
  else window.scrollTo({top:0,behavior:'instant'});
@@ -743,9 +767,9 @@ function initEvents(){
   finally{busy(form,false);}
  };
  $('sign-out').onclick=async()=>{
-  await flushSave();await trainingController?.flush();await pastController?.flush();await hanjinController?.flush();await signOut(auth);location.reload();
+  await flushSave();await trainingController?.flush();await pastController?.flush();await hanjinController?.flush();await heechimController?.flush();await signOut(auth);location.reload();
  };
- $('sync-status').onclick=()=>{flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();};
+ $('sync-status').onclick=()=>{flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();};
  $('shuffle-study-order').onclick=()=>{
   if(!state||!uid)return;
   shuffle();
@@ -801,7 +825,7 @@ function initEvents(){
  $('empty-show-all').onclick=()=>restartStudy(false);
  $('back-from-pending').onclick=()=>selectSubject('sanghan');
  window.addEventListener('online',()=>{if(uid&&syncFailed)flushSave();});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();}});
 }
 async function activate(user){
  if(authenticated&&uid===user.uid)return;
@@ -836,7 +860,7 @@ if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('YOUR_')||firebaseCo
   await setPersistence(auth,browserSessionPersistence);
   onAuthStateChanged(auth,async user=>{
    if(registering)return;
-   if(!user){clearTraining();clearPast();clearHanjin();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
+   if(!user){clearTraining();clearPast();clearHanjin();clearHeechim();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
    await activate(user);
   });
  }catch(error){console.error(error);message('Firebase를 시작할 수 없습니다. 연결 상태를 확인해 주세요.');}

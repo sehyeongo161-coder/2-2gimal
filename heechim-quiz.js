@@ -1,0 +1,99 @@
+import { GROUPS } from './heechim-data.js?v=20261207-1';
+export const QUESTIONS=GROUPS.flatMap((g,gi)=>g.rows.flatMap((row,ri)=>row.slice(1).map((answer,ci)=>({id:`hee-${gi}-${ri}-${ci+1}`,gi,ri,column:ci+1,answer,stem:row[0]+'의 '+g.columns[ci+1]+'은?',detail:row.map((v,i)=>g.columns[i]+': '+v).join('\n')}))));
+export function choicesFor(q,shuffle){
+ const others=[...new Set(GROUPS[q.gi].rows.map(row=>row[q.column]))].filter(x=>x!==q.answer);
+ return shuffle([q.answer,...shuffle(others).slice(0,3)]);
+}
+export async function mountHeechim(host,adapter){
+ const root=host.shadowRoot||host.attachShadow({mode:'open'});
+ root.innerHTML=`<style>
+ :host{--hanjin-font:Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;display:block;color:#202e42;font:16px/1.65 var(--hanjin-font)}*{box-sizing:border-box}[hidden]{display:none!important}button,select,option{font:inherit;color:inherit}select,option{font-family:var(--hanjin-font)}button,a,select{touch-action:manipulation}button{cursor:pointer}button,select{border:1px solid #d8e2ee;border-radius:10px;background:#fff;padding:9px 13px;min-height:44px}button:hover:not(:disabled){background:#edf3fb}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8cb7ed;outline-offset:2px}button.primary{background:#244d83;color:white;border-color:#244d83}h2{font-size:24px;line-height:1.4;margin:0}h3{font-size:18px;margin:0 0 12px}.card{background:#fff;border:1px solid #e0e6ee;border-radius:16px;padding:24px;margin-bottom:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:#718094;font-size:14px}.nav{display:flex;gap:22px;border-bottom:1px solid #e0e6ee;margin-bottom:22px;flex-wrap:wrap}.nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 0 12px;min-height:44px;color:#718094}.nav button[aria-current=true]{color:#244d83;border-color:#315c95;font-weight:750}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:21px 0 18px}.controls select{max-width:100%;min-width:0;padding:9px 32px 9px 12px;background:#fff;border:1px solid #e0e6ee;border-radius:10px;min-height:42px;color:#29415e;font-family:var(--hanjin-font);font-size:16px;font-weight:650}.controls option{font-family:var(--hanjin-font);font-size:16px;font-weight:650}.controls .summary-action{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:8px 12px;border:1px solid #cfdced;border-radius:8px;background:#fff;color:#4b6c96;font-family:var(--hanjin-font);font-size:13px;font-weight:750;white-space:nowrap}.controls .summary-action:hover:not(:disabled){background:#eaf2fc}.check{display:flex;align-items:center;gap:8px;padding:0 5px;font-size:13px;color:#556780;font-weight:670;cursor:pointer}.check input{width:17px;height:17px;accent-color:#244d83}.track{height:7px;border-radius:10px;overflow:hidden;background:#e3ebf5;margin-top:14px}.track div{height:100%;background:#376ca8}.numbers{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:16px;scrollbar-width:thin}.numbers button{flex:0 0 auto;min-width:43px;padding:6px}.numbers .current{outline:2px solid #244d83;outline-offset:1px}.numbers .ok{background:#e6f5ec;border-color:#8cc8a2;color:#20643c}.numbers .bad{background:#fff0ee;border-color:#e4a7a0;color:#a43932}.stem{font-family:var(--hanjin-font);font-size:19px;font-weight:720;margin:18px 0;white-space:pre-wrap;overflow-wrap:anywhere}.option{display:flex;gap:12px;width:100%;text-align:left;margin:10px 0;padding:13px 15px;align-items:flex-start;line-height:1.7}.option span:first-child{font-weight:750;flex-shrink:0}.option.selected{background:#edf4ff;border-color:#597fb0;box-shadow:inset 0 0 0 1px #597fb0}.option.correct{background:#e6f5ec;border-color:#469564}.option.wrong{background:#fff0ee;border-color:#c96961}.option:disabled{opacity:1}.feedback{border-radius:12px;background:#f5f8fc;border:1px solid #dce6f1;padding:18px;margin-top:18px;white-space:pre-wrap;overflow-wrap:anywhere}.feedback strong{display:block;color:#244d83;margin-bottom:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.empty{text-align:center;padding:35px 10px}.stat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-top:10px}.stat span{font-size:14px;color:#718094}.pdf{width:100%;height:78vh;min-height:480px;border:1px solid #e0e6ee;border-radius:10px;margin-top:15px}.summary-note{margin-top:12px;font-size:14px}.summary-note a{color:#244d83}.stats-metrics{display:flex;gap:18px;flex-wrap:wrap;margin:15px 0}.stats-metrics b{font-size:22px;display:block}.stats-metrics div{font-size:14px;color:#718094}.stats-metrics b{color:#202e42}.save-warning{color:#a05c2b}@media(max-width:590px){.card{padding:18px 14px}.controls select{flex:1 1 140px}.stem{font-size:18px}.option{padding:12px 10px}.nav{gap:18px}}
+.summary-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.summary-tools button{font-size:13px;min-height:36px;padding:6px 10px}.summary-tools .check{font-size:13px}.zoom-label{font-size:13px;color:#718094;min-width:42px;text-align:center}.image-viewer{height:78vh;min-height:400px;overflow:auto;border:1px solid #e0e6ee;border-radius:10px;background:#e9edf3;scroll-behavior:auto;overscroll-behavior:contain}.page-sheet{position:relative;width:100%;background:#fff;line-height:0}.page-sheet img{display:block;width:100%;height:auto;max-width:none}.highlight-layer{position:absolute;inset:0;pointer-events:none}.summary-highlight{position:absolute;background:rgba(255,222,74,.36);outline:1px solid rgba(213,153,20,.55);border-radius:2px;mix-blend-mode:multiply}.image-error{padding:24px;line-height:1.7;color:#a05c2b;font-size:14px}
+ 
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #e0e6ee;word-break:keep-all}th{background:#f0f5fb}td:first-child{font-weight:700;width:24%}.table-wrap{overflow-x:auto;margin:16px 0 30px}#summary h3{margin-top:24px}.summary-row{background:#eaf2fc} .summary-card{background:linear-gradient(120deg,#f0f6ff,#fff)}</style>
+ <div class="card summary-card"><div class="top"><h2>희침 · 암기표</h2><span id="save-status" class="muted" role="status"></span></div><div class="top"><span id="progress" class="muted"></span><span id="attempts" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
+ <div class="card"><nav class="nav" aria-label="희침 학습 화면"><button type="button" data-view="quiz" aria-current="true">퀴즈</button><button type="button" data-view="summary" aria-current="false">암기표</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
+ <section id="quiz"><div class="controls"><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong" type="checkbox">오답만</label><button id="restart" class="summary-action" type="button">↻ 새로고침</button><button id="shuffle" class="summary-action" type="button">⇄ 셔플</button></div>
+ <div id="empty" class="empty" hidden>해당하는 문제가 없습니다.</div><div id="question"><nav id="numbers" class="numbers" aria-label="희침 문제 번호"></nav><div class="top"><span id="position" class="muted"></span><div><button id="prior" type="button">이전</button> <button id="skip" type="button">다음</button></div></div><p id="meta" class="muted"></p><p id="stem" class="stem"></p><div id="options"></div><div class="actions"><button id="reveal" type="button">정답 보기</button><button id="next" class="primary" type="button" hidden>다음 문제</button><button id="related" type="button">해당 부분 정리</button></div><div id="feedback" class="feedback" hidden aria-live="polite"></div></div></section>
+ <section id="summary" hidden><div class="controls"><select id="summary-unit" aria-label="암기표 단원"><option value="all">전체 단원</option></select><button id="return" type="button">퀴즈로</button></div><div id="tables"></div></section>
+ <section id="stats" hidden><h3>내 오답 통계</h3><div id="metrics" class="stats-metrics"></div><div id="stat-items"></div></section></div>`;
+ const $=id=>root.getElementById(id),key='final-2026-heechim-v1:'+adapter.uid;
+ const shuffle=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ let state={history:{},round:{},updatedAt:0},disposed=false,pending=false,chain=Promise.resolve(),view='quiz',items=[],pos=0,current=null,graded=false,highlight=null;
+ function safe(raw){try{const s=typeof raw==='string'?JSON.parse(raw):raw;return s&&s.history&&typeof s.history==='object'&&!Array.isArray(s.history)?{history:s.history,round:s.round||{},updatedAt:Number(s.updatedAt)||0}:null;}catch{return null;}}
+ function status(text){$('save-status').textContent=text;}
+ let local=null,cloud=null;
+ try{local=safe(localStorage.getItem(key));}catch{}
+ try{cloud=safe(await adapter.load());}catch{status('기기에 저장 · 동기화 대기');}
+ for(const source of [cloud,local])if(source){
+  for(const [id,h] of Object.entries(source.history))if(QUESTIONS.some(q=>q.id===id)&&(!state.history[id]||h.lastAt>state.history[id].lastAt))state.history[id]=h;
+ }
+ const latest=(local?.updatedAt||0)>(cloud?.updatedAt||0)?local:cloud;
+ if(latest){state.round=latest.round;state.updatedAt=latest.updatedAt;}
+ pending=!!local&&JSON.stringify(local)!==JSON.stringify(cloud);
+ async function flush(){
+  if(disposed||!pending)return chain;
+  const payload=JSON.stringify(state);
+  chain=chain.catch(()=>{}).then(async()=>{if(disposed)return;try{await adapter.save(payload);if(disposed)return;if(JSON.stringify(state)===payload)pending=false;status(pending?'저장 중…':'저장됨');}catch{if(!disposed)status('기기에 저장 · 동기화 대기');}});
+  return chain;
+ }
+ function save(){state.updatedAt=Date.now();pending=true;try{localStorage.setItem(key,JSON.stringify(state));}catch{}void flush();}
+ for(const [gi,g] of GROUPS.entries())for(const id of ['unit','summary-unit']){const o=document.createElement('option');o.value=String(gi);o.textContent=g.title;$(id).append(o);}
+ function scope(){return QUESTIONS.filter(q=>$('unit').value==='all'||q.gi===Number($('unit').value));}
+ function rebuild(){items=scope().filter(q=>!$('wrong').checked||state.history[q.id]?.lastCorrect===false);if($('order').value==='random')items=shuffle(items);pos=0;render();}
+ function metrics(){
+  const qs=scope(),done=qs.filter(q=>Object.hasOwn(state.round,q.id)).length;
+  $('progress').textContent='완료 '+done+' / '+qs.length;
+  $('attempts').textContent='누적 '+qs.reduce((n,q)=>n+(state.history[q.id]?.attempts||0),0)+'회';
+  $('progress-bar').style.width=(qs.length?done/qs.length*100:0)+'%';
+ }
+ function numbers(){
+  const nav=$('numbers');nav.replaceChildren();
+  items.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(QUESTIONS.indexOf(q)+1);
+   b.className=(q===current?'current ':'')+(Object.hasOwn(state.round,q.id)?state.round[q.id]?'ok':'bad':'');
+   b.setAttribute('aria-label',b.textContent+' · '+q.stem);if(q===current)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();};nav.append(b);
+  });
+  const b=nav.querySelector('[aria-current]');if(b)nav.scrollLeft=Math.max(0,b.offsetLeft-nav.clientWidth/2+b.offsetWidth/2);
+ }
+ function render(){
+  metrics();current=items[pos]||null;graded=false;$('question').hidden=!current;$('empty').hidden=!!current;if(!current)return;
+  numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=GROUPS[current.gi].title;
+  $('stem').textContent=current.stem;$('options').replaceChildren();$('feedback').hidden=true;$('next').hidden=true;$('reveal').hidden=false;
+  choicesFor(current,shuffle).forEach((answer,i)=>{const b=document.createElement('button');b.type='button';b.className='option';b.dataset.answer=answer;const n=document.createElement('span');n.textContent=String(i+1);const t=document.createElement('span');t.textContent=answer;b.append(n,t);b.onclick=()=>grade(answer);$('options').append(b);});
+ }
+ function grade(answer){
+  if(disposed||graded||!current)return;graded=true;
+  const correct=answer===current.answer,old=state.history[current.id]||{attempts:0,wrong:0};
+  state.history[current.id]={attempts:old.attempts+1,wrong:old.wrong+(correct?0:1),lastCorrect:correct,lastAt:Date.now()};state.round[current.id]=correct;save();metrics();numbers();
+  for(const b of $('options').children){b.disabled=true;b.classList.toggle('correct',b.dataset.answer===current.answer);b.classList.toggle('wrong',b.dataset.answer===answer&&!correct);}
+  $('feedback').textContent=(answer===null?'정답: ':correct?'O · ':'X · 정답: ')+current.answer+'\n\n'+current.detail;
+  $('feedback').hidden=false;$('reveal').hidden=true;$('next').hidden=false;$('next').focus({preventScroll:true});
+ }
+ function move(delta){if(!items.length)return;pos=(pos+delta+items.length)%items.length;render();}
+ function tables(){
+  const dest=$('tables');dest.replaceChildren();
+  GROUPS.forEach((g,gi)=>{if($('summary-unit').value!=='all'&&gi!==Number($('summary-unit').value))return;
+   const h=document.createElement('h3');h.textContent=g.title;dest.append(h);const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table'),head=table.createTHead().insertRow();
+   for(const name of g.columns){const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);}
+   const body=table.createTBody();g.rows.forEach((row,ri)=>{const tr=body.insertRow();tr.id='row-'+gi+'-'+ri;if(highlight?.gi===gi&&highlight?.ri===ri)tr.className='summary-row';for(const text of row)tr.insertCell().textContent=text;});
+   wrap.append(table);dest.append(wrap);
+  });
+ }
+ function stats(){
+  const qs=QUESTIONS.filter(q=>state.history[q.id]?.attempts).sort((a,b)=>state.history[b.id].wrong-state.history[a.id].wrong);
+  $('metrics').textContent='학습 '+qs.length+' / '+QUESTIONS.length+' · 오답 '+qs.reduce((s,q)=>s+state.history[q.id].wrong,0)+'회';const dest=$('stat-items');dest.replaceChildren();
+  if(!qs.length)dest.textContent='아직 풀이 기록이 없습니다.';
+  for(const q of qs){const b=document.createElement('button');b.type='button';b.className='stat';b.textContent=q.stem+' · 오답 '+state.history[q.id].wrong+' / '+state.history[q.id].attempts+'회';b.onclick=()=>{$('unit').value=String(q.gi);$('wrong').checked=false;rebuild();pos=items.indexOf(q);select('quiz');};dest.append(b);}
+ }
+ function select(name){view=name;root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===name)));for(const id of ['quiz','summary','stats'])$(id).hidden=id!==name;if(name==='quiz')render();if(name==='summary')tables();if(name==='stats')stats();}
+ root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{highlight=null;select(b.dataset.view);});
+ $('unit').onchange=rebuild;$('order').onchange=rebuild;$('wrong').onchange=rebuild;
+ $('restart').onclick=()=>{for(const q of scope())delete state.round[q.id];save();rebuild();};
+ $('shuffle').onclick=()=>{$('order').value='random';items=shuffle(items);pos=0;render();};
+ $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>move(1);$('reveal').onclick=()=>grade(null);
+ $('related').onclick=()=>{highlight=current;$('summary-unit').value=String(current.gi);select('summary');root.getElementById('row-'+current.gi+'-'+current.ri)?.scrollIntoView({block:'center',behavior:'smooth'});};
+ $('return').onclick=()=>select('quiz');$('summary-unit').onchange=()=>{highlight=null;tables();};
+ const online=()=>{void flush();};window.addEventListener('online',online);
+ rebuild();if(pending)void flush();
+ return {flush,dispose(){disposed=true;window.removeEventListener('online',online);root.replaceChildren();}};
+}
