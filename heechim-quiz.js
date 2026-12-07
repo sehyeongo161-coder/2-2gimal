@@ -1,5 +1,9 @@
 import { GROUPS } from './heechim-data.js?v=20261207-1';
-export const QUESTIONS=GROUPS.flatMap((g,gi)=>g.rows.flatMap((row,ri)=>row.slice(1).map((answer,ci)=>({id:`hee-${gi}-${ri}-${ci+1}`,gi,ri,column:ci+1,answer,stem:row[0]+'의 '+g.columns[ci+1]+'은?',detail:row.map((v,i)=>g.columns[i]+': '+v).join('\n')}))));
+export const topic = text => {
+ const last=[...text].at(-1)?.codePointAt(0);
+ return text+((last>=0xac00&&last<=0xd7a3&&(last-0xac00)%28!==0)?'은':'는');
+};
+export const QUESTIONS=GROUPS.flatMap((g,gi)=>g.rows.flatMap((row,ri)=>row.slice(1).map((answer,ci)=>({id:`hee-${gi}-${ri}-${ci+1}`,gi,ri,column:ci+1,answer,stem:row[0]+'의 '+topic(g.columns[ci+1])+'?',detail:row.map((v,i)=>g.columns[i]+': '+v).join('\n')}))));
 export function choicesFor(q,shuffle){
  const others=[...new Set(GROUPS[q.gi].rows.map(row=>row[q.column]))].filter(x=>x!==q.answer);
  return shuffle([q.answer,...shuffle(others).slice(0,3)]);
