@@ -62,6 +62,28 @@ async function ensureHeechim(){
  return heechimLoading;
 }
 function clearHeechim(){heechimEpoch++;heechimController?.dispose();heechimController=null;heechimUid='';heechimLoading=null;const host=$('heechim-host');if(host){host.shadowRoot?.replaceChildren();host.replaceChildren();}}
+let kimchimController=null,kimchimUid='',kimchimLoading=null,kimchimEpoch=0;
+async function ensureKimchim(){
+ if(!authenticated||!uid)return;
+ if(kimchimController&&kimchimUid===uid)return;
+ if(kimchimLoading)return kimchimLoading;
+ const targetUid=uid,epoch=kimchimEpoch,host=$('kimchim-host');
+ host.textContent='문제를 불러오는 중…';
+ kimchimLoading=(async()=>{
+  const {mountKimchim}=await import('./kimchim-quiz.js?v=20261207-kim1');
+  if(!authenticated||uid!==targetUid||epoch!==kimchimEpoch)return;
+  host.textContent='';
+  const controller=await mountKimchim(host,{
+   uid:targetUid,
+   async load(){const snap=await getDoc(doc(db,'users',targetUid,'progress','final-2026-kimchim-v1'));return snap.exists()?snap.data().payload:null;},
+   async save(payload){if(auth.currentUser?.uid!==targetUid)throw new Error('ACCOUNT_CHANGED');await setDoc(doc(db,'users',targetUid,'progress','final-2026-kimchim-v1'),{payload,updatedAt:serverTimestamp()});}
+  });
+  if(!authenticated||uid!==targetUid||epoch!==kimchimEpoch){controller.dispose();return;}
+  kimchimController=controller;kimchimUid=targetUid;
+ })().catch(error=>{console.error('김침 로드:',error);host.textContent='문제를 불러오지 못했습니다. 다른 과목을 선택한 뒤 다시 열어 주세요.';}).finally(()=>{if(epoch===kimchimEpoch)kimchimLoading=null;});
+ return kimchimLoading;
+}
+function clearKimchim(){kimchimEpoch++;kimchimController?.dispose();kimchimController=null;kimchimUid='';kimchimLoading=null;const host=$('kimchim-host');if(host){host.shadowRoot?.replaceChildren();host.replaceChildren();}}
 async function ensureTraining(){
  if(!authenticated||!uid)return;
  if(trainingController&&trainingUid===uid)return;
@@ -365,9 +387,11 @@ function selectSubject(name){
  $('bangjae-area').hidden=name!=='bangjae';
  $('hanjin-area').hidden=name!=='hanjin';
  $('heechim-area').hidden=name!=='heechim';
- $('subject-pending').hidden=['sanghan','bangjae','hanjin','heechim'].includes(name);
+ $('kimchim-area').hidden=name!=='kimchim';
+ $('subject-pending').hidden=['sanghan','bangjae','hanjin','heechim','kimchim'].includes(name);
  $('pending-name').textContent=name==='sanghan'?'':document.querySelector('[data-subject="'+name+'"]')?.textContent.trim()||'과목';
  if(name==='sanghan')setView(currentView);
+ else if(name==='kimchim'){void ensureKimchim();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='heechim'){void ensureHeechim();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='hanjin'){void ensureHanjin();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='bangjae'){document.dispatchEvent(new Event('bangjae:show'));window.scrollTo({top:0,behavior:'instant'});}
@@ -767,9 +791,9 @@ function initEvents(){
   finally{busy(form,false);}
  };
  $('sign-out').onclick=async()=>{
-  await flushSave();await trainingController?.flush();await pastController?.flush();await hanjinController?.flush();await heechimController?.flush();await signOut(auth);location.reload();
+  await flushSave();await trainingController?.flush();await pastController?.flush();await hanjinController?.flush();await heechimController?.flush();await kimchimController?.flush();await signOut(auth);location.reload();
  };
- $('sync-status').onclick=()=>{flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();};
+ $('sync-status').onclick=()=>{flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();kimchimController?.flush();};
  $('shuffle-study-order').onclick=()=>{
   if(!state||!uid)return;
   shuffle();
@@ -825,7 +849,7 @@ function initEvents(){
  $('empty-show-all').onclick=()=>restartStudy(false);
  $('back-from-pending').onclick=()=>selectSubject('sanghan');
  window.addEventListener('online',()=>{if(uid&&syncFailed)flushSave();});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();kimchimController?.flush();}});
 }
 async function activate(user){
  if(authenticated&&uid===user.uid)return;
@@ -860,7 +884,7 @@ if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('YOUR_')||firebaseCo
   await setPersistence(auth,browserSessionPersistence);
   onAuthStateChanged(auth,async user=>{
    if(registering)return;
-   if(!user){clearTraining();clearPast();clearHanjin();clearHeechim();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
+   if(!user){clearTraining();clearPast();clearHanjin();clearHeechim();clearKimchim();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
    await activate(user);
   });
  }catch(error){console.error(error);message('Firebase를 시작할 수 없습니다. 연결 상태를 확인해 주세요.');}
