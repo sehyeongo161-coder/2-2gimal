@@ -11,6 +11,7 @@ export async function mountHeechim(host,adapter){
 .summary-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.summary-tools button{font-size:13px;min-height:36px;padding:6px 10px}.summary-tools .check{font-size:13px}.zoom-label{font-size:13px;color:#718094;min-width:42px;text-align:center}.image-viewer{height:78vh;min-height:400px;overflow:auto;border:1px solid #e0e6ee;border-radius:10px;background:#e9edf3;scroll-behavior:auto;overscroll-behavior:contain}.page-sheet{position:relative;width:100%;background:#fff;line-height:0}.page-sheet img{display:block;width:100%;height:auto;max-width:none}.highlight-layer{position:absolute;inset:0;pointer-events:none}.summary-highlight{position:absolute;background:rgba(255,222,74,.36);outline:1px solid rgba(213,153,20,.55);border-radius:2px;mix-blend-mode:multiply}.image-error{padding:24px;line-height:1.7;color:#a05c2b;font-size:14px}
  
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #e0e6ee;word-break:keep-all}th{background:#f0f5fb}td:first-child{font-weight:700;width:24%}.table-wrap{overflow-x:auto;margin:16px 0 30px}#summary h3{margin-top:24px}.summary-row{background:#eaf2fc} .summary-card{background:linear-gradient(120deg,#f0f6ff,#fff)}.verdict{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px 20px;border:2px solid;border-radius:13px;font-size:22px;font-weight:850;line-height:1.4}.verdict-symbol{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border-radius:50%;font-size:38px;font-weight:900;background:#fff}.verdict.ok{color:#126136;background:#e3f5e9;border-color:#21864d}.verdict.bad{color:#a71d2a;background:#fff0f1;border-color:#d33145}.verdict.reveal{color:#244d83;background:#eaf2fc;border-color:#527bad}.option span:nth-child(2){flex:1}.option.correct{border:2px solid #21864d;color:#125e34;font-weight:750}.option.wrong{border:2px solid #d33145;color:#a71d2a;font-weight:750}.option-mark{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;font-size:24px;font-weight:900;color:#fff;align-self:center}.correct .option-mark{background:#21864d}.wrong .option-mark{background:#c5243b}.numbers .ok,.numbers .bad{font-weight:850;border-width:2px}.number-mark{display:block;font-size:15px;font-weight:900;line-height:1.1}@media(max-width:590px){.verdict{padding:12px;font-size:20px}.verdict-symbol{flex-basis:48px;width:48px;height:48px;font-size:32px}}
+#quiz>.controls{display:grid;grid-template-columns:minmax(100px,1fr) auto auto auto auto;gap:8px;align-items:center}#quiz>.controls select{width:100%;max-width:100%;min-width:0;font-size:14px;padding:8px 24px 8px 10px}#quiz>.controls .check{white-space:nowrap;padding:0;font-size:13px}#quiz>.controls .summary-action{white-space:nowrap;font-size:13px;padding:8px 10px}@media(max-width:590px){#quiz>.controls{grid-template-columns:minmax(72px,1fr) auto auto auto;gap:6px}#quiz #unit{grid-column:1/-1}#quiz>.controls select{font-size:13px;padding-left:8px}#quiz>.controls .summary-action{font-size:12px;padding:8px}#quiz>.controls .check{font-size:12px}}
 </style>
  <div class="card summary-card"><div class="top"><h2>희침 · 암기표</h2><span id="save-status" class="muted" role="status"></span></div><div class="top"><span id="progress" class="muted"></span><span id="attempts" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
  <div class="card"><nav class="nav" aria-label="희침 학습 화면"><button type="button" data-view="quiz" aria-current="true">퀴즈</button><button type="button" data-view="summary" aria-current="false">암기표</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
@@ -79,6 +80,14 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   verdict.replaceChildren(symbol,label);verdict.hidden=false;
   $('feedback').textContent=(answer===null?'정답: ':correct?'O · ':'X · 정답: ')+current.answer+'\n\n'+current.detail;
   $('feedback').hidden=false;$('reveal').hidden=true;$('next').hidden=false;$('next').focus({preventScroll:true});
+  const answered=current;
+  requestAnimationFrame(()=>{
+   if(disposed||!graded||view!=='quiz'||current!==answered||host.closest('[hidden]'))return;
+   const viewport=window.visualViewport,height=viewport?.height||window.innerHeight;
+   $('quiz').style.paddingBottom=Math.ceil(height*.4)+'px';
+   const rect=$('next').getBoundingClientRect();
+   window.scrollBy({top:rect.top+rect.height/2-(viewport?.offsetTop||0)-height*.6,behavior:'smooth'});
+  });
  }
  function move(delta){if(!items.length)return;pos=(pos+delta+items.length)%items.length;render();}
  function tables(){
@@ -101,7 +110,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  $('unit').onchange=rebuild;$('order').onchange=rebuild;$('wrong').onchange=rebuild;
  $('restart').onclick=()=>{for(const q of scope())delete state.round[q.id];save();rebuild();};
  $('shuffle').onclick=()=>{$('order').value='random';items=shuffle(items);pos=0;render();};
- $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>move(1);$('reveal').onclick=()=>grade(null);
+ $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{if(graded)move(1);};$('reveal').onclick=()=>grade(null);
  $('related').onclick=()=>{highlight=current;$('summary-unit').value=String(current.gi);select('summary');root.getElementById('row-'+current.gi+'-'+current.ri)?.scrollIntoView({block:'center',behavior:'smooth'});};
  $('return').onclick=()=>select('quiz');$('summary-unit').onchange=()=>{highlight=null;tables();};
  const online=()=>{void flush();};window.addEventListener('online',online);
