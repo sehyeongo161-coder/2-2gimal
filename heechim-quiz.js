@@ -25,8 +25,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  <section id="stats" hidden><h3>내 오답 통계</h3><div id="metrics" class="stats-metrics"></div><div id="stat-items"></div></section></div>`;
  const $=id=>root.getElementById(id),key='final-2026-heechim-v1:'+adapter.uid;
  const shuffle=list=>{const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
- let state={history:{},round:{},updatedAt:0},disposed=false,pending=false,chain=Promise.resolve(),view='quiz',items=[],pos=0,current=null,graded=false,highlight=null;
- function safe(raw){try{const s=typeof raw==='string'?JSON.parse(raw):raw;return s&&s.history&&typeof s.history==='object'&&!Array.isArray(s.history)?{history:s.history,round:s.round||{},updatedAt:Number(s.updatedAt)||0}:null;}catch{return null;}}
+ let state={history:{},round:{},practice:{},updatedAt:0},disposed=false,pending=false,chain=Promise.resolve(),view='quiz',items=[],pos=0,current=null,graded=false,highlight=null;
+ function safe(raw){try{const s=typeof raw==='string'?JSON.parse(raw):raw;return s&&s.history&&typeof s.history==='object'&&!Array.isArray(s.history)?{history:s.history,round:s.round||{},practice:s.practice&&typeof s.practice==='object'&&!Array.isArray(s.practice)?s.practice:{},updatedAt:Number(s.updatedAt)||0}:null;}catch{return null;}}
  function status(text){$('save-status').textContent=text;}
  let local=null,cloud=null;
  try{local=safe(localStorage.getItem(key));}catch{}
@@ -35,7 +35,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   for(const [id,h] of Object.entries(source.history))if(QUESTIONS.some(q=>q.id===id)&&(!state.history[id]||h.lastAt>state.history[id].lastAt))state.history[id]=h;
  }
  const latest=(local?.updatedAt||0)>(cloud?.updatedAt||0)?local:cloud;
- if(latest){state.round=latest.round;state.updatedAt=latest.updatedAt;}
+ if(latest){state.round=latest.round;state.practice=latest.practice;state.updatedAt=latest.updatedAt;}
  pending=!!local&&JSON.stringify(local)!==JSON.stringify(cloud);
  async function flush(){
   if(disposed||!pending)return chain;
@@ -46,12 +46,41 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  function save(){state.updatedAt=Date.now();pending=true;try{localStorage.setItem(key,JSON.stringify(state));}catch{}void flush();}
  for(const [gi,g] of GROUPS.entries())for(const id of ['unit','summary-unit']){const o=document.createElement('option');o.value=String(gi);o.textContent=g.title;$(id).append(o);}
  function scope(){return QUESTIONS.filter(q=>$('unit').value==='all'||q.gi===Number($('unit').value));}
- function rebuild(){items=scope().filter(q=>!$('wrong').checked||state.history[q.id]?.lastCorrect===false);if($('order').value==='random')items=shuffle(items);pos=0;render();}
+ const practiceKey=()=>$('unit').value+':'+($('wrong').checked?'wrong':'all');
+ function baseItems(){return scope().filter(q=>!$('wrong').checked||state.history[q.id]?.lastCorrect===false);}
+ function practice(){
+  const key=practiceKey(),allowed=new Set(scope().map(q=>q.id));
+  let s=state.practice[key];
+  if(!s||!Array.isArray(s.ids)||s.ids.some(id=>!allowed.has(id))||!s.answers||typeof s.answers!=='object'){
+   s=state.practice[key]={ids:shuffle(baseItems()).map(q=>q.id),answers:{},set:1,pass:1};
+  }
+  return s;
+ }
+ function practiceItems(s){return s.ids.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);}
+ function advancePractice(s){
+  const wrong=s.ids.filter(id=>s.answers[id]===false);
+  if(wrong.length){s.ids=shuffle(wrong);s.pass++;}
+  else{
+   s.set++;s.pass=1;
+   for(const q of scope())delete state.round[q.id];
+   s.ids=shuffle(baseItems()).map(q=>q.id);
+  }
+  s.answers={};
+ }
+ function rebuild(){
+  if($('order').value==='random'){
+   const s=practice();
+   if(s.ids.length&&s.ids.every(id=>Object.hasOwn(s.answers,id)))advancePractice(s);
+   items=practiceItems(s);const next=items.findIndex(q=>!Object.hasOwn(s.answers,q.id));pos=Math.max(0,next);save();
+  }else{items=baseItems();pos=0;}
+  render();
+ }
  function metrics(){
-  const qs=scope(),done=qs.filter(q=>Object.hasOwn(state.round,q.id)).length;
-  $('progress').textContent='완료 '+done+' / '+qs.length;
+  const qs=scope(),s=$('order').value==='random'?practice():null;
+  const done=s?s.ids.filter(id=>Object.hasOwn(s.answers,id)).length:qs.filter(q=>Object.hasOwn(state.round,q.id)).length,total=s?s.ids.length:qs.length;
+  $('progress').textContent=(s?s.set+'세트'+(s.pass>1?' · 오답 '+(s.pass-1)+'회차':'')+' · ':'')+'완료 '+done+' / '+total;
   $('attempts').textContent='누적 '+qs.reduce((n,q)=>n+(state.history[q.id]?.attempts||0),0)+'회';
-  $('progress-bar').style.width=(qs.length?done/qs.length*100:0)+'%';
+  $('progress-bar').style.width=(total?done/total*100:0)+'%';
  }
  function numbers(){
   const nav=$('numbers');nav.replaceChildren();
@@ -78,7 +107,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  function grade(answer){
   if(disposed||graded||!current)return;graded=true;
   const correct=answer===current.answer,old=state.history[current.id]||{attempts:0,wrong:0};
-  state.history[current.id]={attempts:old.attempts+1,wrong:old.wrong+(correct?0:1),lastCorrect:correct,lastAt:Date.now()};state.round[current.id]=correct;save();metrics();numbers();
+  state.history[current.id]={attempts:old.attempts+1,wrong:old.wrong+(correct?0:1),lastCorrect:correct,lastAt:Date.now()};state.round[current.id]=correct;if($('order').value==='random')practice().answers[current.id]=correct;save();metrics();numbers();
   for(const b of $('options').children){
    b.disabled=true;const right=b.dataset.answer===current.answer,wrong=b.dataset.answer===answer&&!correct;
    b.classList.toggle('correct',right);b.classList.toggle('wrong',wrong);
@@ -102,7 +131,18 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  }
  function move(delta){
   if(!items.length)return;
-  pos=(pos+delta+items.length)%items.length;render();
+  if(delta>0&&$('order').value==='random'){
+   const s=practice();
+   if(s.ids.length&&s.ids.every(id=>Object.hasOwn(s.answers,id))){
+    advancePractice(s);items=practiceItems(s);pos=0;
+   }else{
+    let target=(pos+1)%items.length;
+    for(let step=1;step<=items.length;step++){const index=(pos+step)%items.length;if(!Object.hasOwn(s.answers,items[index].id)){target=index;break;}}
+    pos=target;
+   }
+   save();
+  }else pos=(pos+delta+items.length)%items.length;
+  render();
   const opened=current;
   requestAnimationFrame(()=>{
    if(disposed||view!=='quiz'||current!==opened||host.closest('[hidden]'))return;
@@ -127,8 +167,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  function select(name){view=name;root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===name)));for(const id of ['quiz','summary','stats'])$(id).hidden=id!==name;if(name==='quiz')render();if(name==='summary')tables();if(name==='stats')stats();}
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{highlight=null;select(b.dataset.view);});
  $('unit').onchange=rebuild;$('order').onchange=rebuild;$('wrong').onchange=rebuild;
- $('restart').onclick=()=>{for(const q of scope())delete state.round[q.id];save();rebuild();};
- $('shuffle').onclick=()=>{$('order').value='random';items=shuffle(items);pos=0;render();};
+ $('restart').onclick=()=>{for(const q of scope())delete state.round[q.id];delete state.practice[practiceKey()];save();rebuild();};
+ $('shuffle').onclick=()=>{$('order').value='random';const s=practice();s.ids=shuffle(s.ids);save();rebuild();};
  $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{if(graded)move(1);};$('reveal').onclick=()=>grade(null);
  $('related').onclick=()=>{highlight=current;$('summary-unit').value=String(current.gi);select('summary');root.getElementById('row-'+current.gi+'-'+current.ri)?.scrollIntoView({block:'center',behavior:'smooth'});};
  $('return').onclick=()=>select('quiz');$('summary-unit').onchange=()=>{highlight=null;tables();};
