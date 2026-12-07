@@ -8,7 +8,7 @@ import { HANJA_READINGS, DUEUM_PAIRS, ALT_READINGS } from './final-hanja-reading
 
 const $ = id => document.getElementById(id);
 const appleTouchKeyboard=(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1));
-const NAMES = ['고세현','석주형','홍대진','안선웅','박준영','김지원','정은찬'];
+const NAMES = ['고세현','석주형','홍대진','안선웅','박준영','김지원','정은찬','오장금'];
 const PROGRESS_ID = 'final-2026-shanghan-v1';
 const STATS_PREFIX = 'final-2026-shanghan-';
 const NUMBERS = CLAUSES.map(item => item.num);
