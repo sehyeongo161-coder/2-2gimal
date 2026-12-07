@@ -17,6 +17,7 @@ let auth,db,uid='',state=null,currentBlanks=[],graded=false,currentRevealed=fals
 let authenticated=false,registering=false,syncTimer=null,syncChain=Promise.resolve(),syncFailed=false;
 let currentView='quiz',lastDajaView='quiz',selectedSubject='sanghan';
 let trainingController=null,trainingUid='',trainingLoading=null,trainingEpoch=0;
+let pastController=null,pastUid='',pastLoading=null,pastEpoch=0;
 let hanjinController=null,hanjinUid='',hanjinLoading=null,hanjinEpoch=0;
 async function ensureHanjin(){
  if(!authenticated||!uid)return;
@@ -61,6 +62,29 @@ async function ensureTraining(){
  return trainingLoading;
 }
 function clearTraining(){trainingEpoch++;trainingController?.dispose();trainingController=null;trainingUid='';trainingLoading=null;const host=$('sanghan-training-host');if(host){host.shadowRoot?.replaceChildren();host.replaceChildren();}}
+
+async function ensurePast(){
+ if(!authenticated||!uid)return;
+ if(pastController&&pastUid===uid)return;
+ if(pastLoading)return pastLoading;
+ const targetUid=uid,epoch=pastEpoch;
+ const host=$('sanghan-past-host');
+ host.textContent='족보를 불러오는 중…';
+ pastLoading=(async()=>{
+  const {mountPastPapers}=await import('./sanghan-past.js?v=20261207-1');
+  if(!authenticated||uid!==targetUid||epoch!==pastEpoch)return;
+  host.textContent='';
+  const controller=await mountPastPapers(host,{
+   uid:targetUid,
+   async load(){const snap=await getDoc(doc(db,'users',targetUid,'progress','final-2026-sanghan-past-v1'));return snap.exists()?snap.data().payload:null;},
+   async save(payload){if(auth.currentUser?.uid!==targetUid)throw new Error('ACCOUNT_CHANGED');await setDoc(doc(db,'users',targetUid,'progress','final-2026-sanghan-past-v1'),{payload,updatedAt:serverTimestamp()});}
+  });
+  if(!authenticated||uid!==targetUid||epoch!==pastEpoch){controller.dispose();return;}
+  pastController=controller;pastUid=targetUid;
+ })().catch(error=>{console.error('선지 훈련 로드:',error);host.textContent='족보를 불러오지 못했습니다. 다른 탭을 선택한 뒤 다시 열어 주세요.';}).finally(()=>{if(epoch===pastEpoch)pastLoading=null;});
+ return pastLoading;
+}
+function clearPast(){pastEpoch++;pastController?.dispose();pastController=null;pastUid='';pastLoading=null;const host=$('sanghan-past-host');if(host){host.shadowRoot?.replaceChildren();host.replaceChildren();}}
 
 function normalizeName(value){return String(value||'').normalize('NFC').trim().replace(/\s/g,'');}
 function nameUid(name){return 'student-'+[...new TextEncoder().encode(normalizeName(name))].map(b=>b.toString(16).padStart(2,'0')).join('');}
@@ -296,14 +320,16 @@ function correctReading(value){
 }
 function textNode(tag,className,value){const el=document.createElement(tag);if(className)el.className=className;el.textContent=value;return el;}
 function setView(view){
- if(!['quiz','list','stats','training'].includes(view))return;
+ if(!['quiz','list','stats','training','past'].includes(view))return;
  currentView=view;
- if(view!=='training')lastDajaView=view;
- $('daja-area').hidden=view==='training';
- document.querySelectorAll('[data-sanghan-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sanghanMode===(view==='training'?'training':'daja'))));
+ if(!['training','past'].includes(view))lastDajaView=view;
+ $('daja-area').hidden=['training','past'].includes(view);
+ document.querySelectorAll('[data-sanghan-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.sanghanMode===(['training','past'].includes(view)?view:'daja'))));
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===view)));
  $('quiz-view').hidden=view!=='quiz';$('list-view').hidden=view!=='list';$('stats-view').hidden=view!=='stats';
  $('training-view').hidden=view!=='training';
+ $('past-view').hidden=view!=='past';
+ if(view==='past')ensurePast();
  if(view==='training')ensureTraining();
  if(view==='quiz')renderQuiz();
  if(view==='list')renderList();
@@ -717,9 +743,9 @@ function initEvents(){
   finally{busy(form,false);}
  };
  $('sign-out').onclick=async()=>{
-  await flushSave();await trainingController?.flush();await hanjinController?.flush();await signOut(auth);location.reload();
+  await flushSave();await trainingController?.flush();await pastController?.flush();await hanjinController?.flush();await signOut(auth);location.reload();
  };
- $('sync-status').onclick=()=>{flushSave();trainingController?.flush();hanjinController?.flush();};
+ $('sync-status').onclick=()=>{flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();};
  $('shuffle-study-order').onclick=()=>{
   if(!state||!uid)return;
   shuffle();
@@ -750,7 +776,7 @@ function initEvents(){
  $('reset-study-progress').onclick=()=>restartStudy(true);
  document.querySelectorAll('[data-subject]').forEach(button=>button.onclick=()=>selectSubject(button.dataset.subject));
  document.querySelectorAll('[data-view]').forEach(button=>button.onclick=()=>setView(button.dataset.view));
- document.querySelectorAll('[data-sanghan-mode]').forEach(button=>button.onclick=()=>setView(button.dataset.sanghanMode==='training'?'training':lastDajaView));
+ document.querySelectorAll('[data-sanghan-mode]').forEach(button=>button.onclick=()=>setView(['training','past'].includes(button.dataset.sanghanMode)?button.dataset.sanghanMode:lastDajaView));
  $('version').onchange=event=>{state.version=Number(event.target.value);resetQuestion();queueSave();renderQuiz();};
  // 셔플은 조문 순서만, 빈칸 변경은 현재 조문의 빈칸 위치만 갱신합니다.
  $('mode-typing').onclick=()=>{state.mode='typing';resetQuestion();queueSave();renderQuiz();};
@@ -775,7 +801,7 @@ function initEvents(){
  $('empty-show-all').onclick=()=>restartStudy(false);
  $('back-from-pending').onclick=()=>selectSubject('sanghan');
  window.addEventListener('online',()=>{if(uid&&syncFailed)flushSave();});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();trainingController?.flush();hanjinController?.flush();}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();}});
 }
 async function activate(user){
  if(authenticated&&uid===user.uid)return;
@@ -810,9 +836,10 @@ if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('YOUR_')||firebaseCo
   await setPersistence(auth,browserSessionPersistence);
   onAuthStateChanged(auth,async user=>{
    if(registering)return;
-   if(!user){clearTraining();clearHanjin();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
+   if(!user){clearTraining();clearPast();clearHanjin();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
    await activate(user);
   });
  }catch(error){console.error(error);message('Firebase를 시작할 수 없습니다. 연결 상태를 확인해 주세요.');}
 }
+
 
