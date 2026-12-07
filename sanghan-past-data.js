@@ -581,48 +581,6 @@ export const PAST_QUESTIONS = [
     ]
   },
   {
-    "id": "sh-past-21-15",
-    "source": "21학번 주관식 15번",
-    "years": [
-      "21"
-    ],
-    "topic": "4. 간승비(肝乘脾)·간승폐(肝乘肺)",
-    "topicId": "4",
-    "kind": "text",
-    "prompt": "傷寒, 發熱, 嗇嗇惡寒, □□□□□, 其腹必滿. 自汗出, 小便利, 其病欲解, 此肝乘肺也, 名曰橫, 刺期門.",
-    "choices": [],
-    "answers": [
-      "大渴欲飮水"
-    ],
-    "multiple": false,
-    "reviewOnly": false,
-    "body": [],
-    "explanation": [
-      "大渴欲飮水(대갈욕음수)"
-    ]
-  },
-  {
-    "id": "sh-past-18-2",
-    "source": "18학번 2번",
-    "years": [
-      "18"
-    ],
-    "topic": "4. 간승비(肝乘脾)·간승폐(肝乘肺)",
-    "topicId": "4",
-    "kind": "text",
-    "prompt": "傷寒, 發熱, 嗇嗇惡寒, 大渴欲飮水, 其腹必滿. 自汗出, 小便利, 其病欲解, 此□□□也, 名曰橫, 刺期門.",
-    "choices": [],
-    "answers": [
-      "肝乘肺"
-    ],
-    "multiple": false,
-    "reviewOnly": false,
-    "body": [],
-    "explanation": [
-      "肝乘肺(간승폐)"
-    ]
-  },
-  {
     "id": "sh-past-21-3",
     "source": "21학번 객관식 3번",
     "years": [
@@ -713,27 +671,6 @@ export const PAST_QUESTIONS = [
     ]
   },
   {
-    "id": "sh-past-21-17",
-    "source": "21학번 주관식 17번",
-    "years": [
-      "21"
-    ],
-    "topic": "5. 화료(火療)와 오치",
-    "topicId": "5",
-    "kind": "text",
-    "prompt": "火逆下之, □□□□□者, 桂枝甘草龍骨牡蠣湯主之.",
-    "choices": [],
-    "answers": [
-      "因燒鍼煩躁"
-    ],
-    "multiple": false,
-    "reviewOnly": false,
-    "body": [],
-    "explanation": [
-      "因燒鍼煩躁(인소침번조)"
-    ]
-  },
-  {
     "id": "sh-past-18-7",
     "source": "18학번 7번",
     "years": [
@@ -782,27 +719,6 @@ export const PAST_QUESTIONS = [
       "脈浮熱甚(맥부열심)·反灸之는 咽燥唾血(인조타혈).",
       "火氣劫之하여 陰絡(음락)을 상하면 대변하혈(圊血)이 나타남.",
       "두 조문을 섞지 않음."
-    ]
-  },
-  {
-    "id": "sh-past-18-10",
-    "source": "18학번 10번",
-    "years": [
-      "18"
-    ],
-    "topic": "5. 화료(火療)와 오치",
-    "topicId": "5",
-    "kind": "text",
-    "prompt": "微數之脈, 愼不可灸, 因火爲邪, 則爲煩逆, 追虛逐實, 血散脈中, 火氣雖微, 內攻有力, □□□□, 血難復也.",
-    "choices": [],
-    "answers": [
-      "焦骨傷筋"
-    ],
-    "multiple": false,
-    "reviewOnly": false,
-    "body": [],
-    "explanation": [
-      "焦骨傷筋(초골상근)"
     ]
   },
   {
@@ -872,29 +788,6 @@ export const PAST_QUESTIONS = [
       "이불을 덮으려 하지 않는 惡熱(오열)이 나타남.",
       "朝食暮吐(조식모토)의 胃中虛冷(위중허랭)과, 不欲近衣(불욕근의)의 胃中燥熱(위중조열)을 구별함.",
       "후자는 수업자료에서 조위승기탕(調胃承氣湯)을 조금씩 써서 和胃(화위)한다고 설명함."
-    ]
-  },
-  {
-    "id": "sh-past-18-5",
-    "source": "18학번 5번",
-    "years": [
-      "18"
-    ],
-    "topic": "7. 음수 과다와 심하계(心下悸)",
-    "topicId": "7",
-    "kind": "text",
-    "prompt": "太陽病, 小便利者, 以飮水多, 必□□□, 小便少者, 必苦裏急也.",
-    "choices": [],
-    "answers": [
-      "心下悸"
-    ],
-    "multiple": false,
-    "reviewOnly": false,
-    "body": [],
-    "explanation": [
-      "心下悸(심하계)",
-      "小便利(소변리) + 飮水多: 물이 중초(中焦) 胃에 머물러 心下悸(심하계)·振水音(진수음) → 茯苓甘草湯證(복령감초탕증).",
-      "小便少(소변소) + 裏急(이급): 물이 하초(下焦)에 정체되어 기화(氣化)가 안 되고 아랫배가 그득하고 괴로움 → 蓄水(축수)."
     ]
   },
   {
@@ -1010,28 +903,6 @@ export const PAST_QUESTIONS = [
     "reviewOnly": false,
     "body": [],
     "explanation": []
-  },
-  {
-    "id": "sh-past-18-4",
-    "source": "18학번 4번",
-    "years": [
-      "18"
-    ],
-    "topic": "8. 결흉(結胸)과 장결(藏結)",
-    "topicId": "8",
-    "kind": "text",
-    "prompt": "病發於陽而反下之, 熱入, 因作結胸, 病發於陰而反下之, 因作痞, 所以成結胸者, 以□□□□故也.",
-    "choices": [],
-    "answers": [
-      "下之太早"
-    ],
-    "multiple": false,
-    "reviewOnly": false,
-    "body": [],
-    "explanation": [
-      "下之太早(하지태조)",
-      "표의 사기(邪氣)가 풀리기 전에 너무 일찍 사하(瀉下)하여, 열이 안으로 들어가 물과 맺힘."
-    ]
   },
   {
     "id": "sh-past-21-8",
@@ -1244,27 +1115,6 @@ export const PAST_QUESTIONS = [
     "body": [],
     "explanation": [
       "脈沈而緊(맥침이긴), 心下痛(심하통), 按之石硬(안지석경)"
-    ]
-  },
-  {
-    "id": "sh-past-21-18",
-    "source": "21학번 주관식 18번",
-    "years": [
-      "21"
-    ],
-    "topic": "10. 대함흉탕(大陷胸湯)",
-    "topicId": "10",
-    "kind": "text",
-    "prompt": "但結胸無大熱者, 此爲水結在胸脇也, □□□□□者, 大陷胸湯主之.",
-    "choices": [],
-    "answers": [
-      "但頭微汗出"
-    ],
-    "multiple": false,
-    "reviewOnly": false,
-    "body": [],
-    "explanation": [
-      "但頭微汗出(단두미한출)"
     ]
   },
   {
@@ -1910,50 +1760,6 @@ export const PAST_QUESTIONS = [
     ]
   },
   {
-    "id": "sh-past-18-14",
-    "source": "18학번 14번",
-    "years": [
-      "18"
-    ],
-    "topic": "16. 냉수 오치와 문합산(文蛤散)",
-    "topicId": "16",
-    "kind": "text",
-    "prompt": "病在陽, 應以汗解之, 反以冷水潠之, 若灌之, 其熱被却不得去, 彌更益煩, (□□□□), 意欲飮水, 反不渴者, 服文蛤散, 若不差者, 與五苓散.",
-    "choices": [],
-    "answers": [
-      "肉上粟起"
-    ],
-    "multiple": false,
-    "reviewOnly": false,
-    "body": [],
-    "explanation": [
-      "肉上粟起(육상속기)",
-      "표의 열을 냉수로 억누르니 사기(邪氣)가 나가지 못하고 더 번거로우며 피부에 좁쌀처럼 돋음.",
-      "문합산(文蛤散)을 쓰고 낫지 않으면 오령산(五苓散)을 줌."
-    ]
-  },
-  {
-    "id": "sh-past-22-18",
-    "source": "22학번 주관식 18번",
-    "years": [
-      "22"
-    ],
-    "topic": "16. 냉수 오치와 문합산(文蛤散)",
-    "topicId": "16",
-    "kind": "review",
-    "prompt": "病在陽, 應以汗解之로 시작하는 조문의 빈칸을 채우시오.",
-    "choices": [],
-    "answers": [],
-    "multiple": false,
-    "reviewOnly": true,
-    "body": [
-      "[빈칸 위치 복기 누락]"
-    ],
-    "explanation": [
-      "病在陽, 應以汗解之, 反以冷水潠之, 若灌之, 其熱被却不得去, 彌更益煩, 肉上粟起, 意欲飮水, 反不渴者, 服文蛤散, 若不差者, 與五苓散."
-    ]
-  },
-  {
     "id": "sh-past-21-20",
     "source": "21학번 OX 20번",
     "years": [
@@ -1970,25 +1776,6 @@ export const PAST_QUESTIONS = [
     "multiple": false,
     "reviewOnly": false,
     "body": [],
-    "explanation": []
-  },
-  {
-    "id": "sh-past-22-17",
-    "source": "22학번 주관식 17번",
-    "years": [
-      "22"
-    ],
-    "topic": "17. 조문 빈칸",
-    "topicId": "17",
-    "kind": "review",
-    "prompt": "태양병 7~8일 조문 빈칸",
-    "choices": [],
-    "answers": [],
-    "multiple": false,
-    "reviewOnly": true,
-    "body": [
-      "[정확한 조문·빈칸 복기 누락]"
-    ],
     "explanation": []
   }
 ];
