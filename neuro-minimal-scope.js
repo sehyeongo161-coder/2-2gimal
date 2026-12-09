@@ -25,10 +25,6 @@ export function minimalCatalog(source){
   category('classification','정신장애 분류체계',whole('classification')),
   category('affect-mood','공황·불안 감별',pick('affect-mood',[8,9,11,12])),
   category('memory','기억증상 감별',pick('memory',[1,4,5,6])),
-  category('etiology','발병원인·담 형성',[
-   ...whole('etiology'),
-   {id:'phlegm-sequence-whole',term:'칠정내상 → 간기울체 → 화로 전화 → 진액 작열 → 담 형성',definition:'자료에 제시된 칠정내상으로 담이 생기는 기전은?'}
-  ],1),
   category('sasang','내경 중심 한의학·사상의학',whole('sasang')),
   {...category('psychiatry-law','법·후견제도(자료 기준)',[
    ...pick('psychiatry-law',[0,1,5]),...whole('guardianship-reasons')

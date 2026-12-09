@@ -1,4 +1,4 @@
-import { CATEGORIES } from './neuro-matching-data.js?v=20261210-minimal-10';
+import { CATEGORIES } from './neuro-matching-data.js?v=20261210-remove15-11';
 export function shuffle(items,random=Math.random){
  const out=[...items];
  for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}

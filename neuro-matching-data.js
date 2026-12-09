@@ -1,5 +1,5 @@
-import { minimalCatalog } from './neuro-minimal-scope.js?v=20261210-minimal-10';
-import { EXTRA_CATEGORIES } from './neuro-extra-data.js?v=20261210-minimal-10';
+import { minimalCatalog } from './neuro-minimal-scope.js?v=20261210-remove15-11';
+import { EXTRA_CATEGORIES } from './neuro-extra-data.js?v=20261210-remove15-11';
 // 본2-2 신정 기말 족보정리(19~22)_won.pdf. 페이지는 원본 PDF 기준.
 // 불확실한 복기 사례는 제외하고 본문의 정의·감별 설명을 사용한다.
 const SOURCE_CATEGORIES = [
