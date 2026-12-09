@@ -1,19 +1,22 @@
 import { CATEGORIES } from './neuro-matching-data.js';
-import { fresh,restore,current,match,complete,advance,shuffle } from './neuro-matching-engine.js';
+import { fresh,restore,current,answer,complete,advance,optionsFor } from './neuro-matching-engine.js';
 
 export async function createNeuroMatching(host,{uid,load,save}){
- const key='final-2026-neuro-matching-v1:'+uid;
- let state,timer,advanceTimer,alive=true,locked=false,batch=[],selected={left:null,right:null};
+ const key='final-2026-neuro-choice-v1:'+uid;
+ let state,timer,alive=true,graded=false,pair,choices=[];
  let pending=null,chain=Promise.resolve(),saveFailed=false;
  try{state=JSON.parse(localStorage.getItem(key)||'null');}catch{}
  try{const cloud=await load();if(cloud&&(!state||Number(cloud.savedAt)>=Number(state.savedAt)))state=cloud;}catch{saveFailed=true;}
  state=restore(state);
- host.innerHTML=`<div class="sanghan-mode-nav"><button type="button" aria-pressed="true">암기표 매칭</button></div>
+ host.innerHTML=`<div class="sanghan-mode-nav"><button type="button" aria-pressed="true">암기표 객관식</button></div>
  <section class="content-card nm-content"><div class="study-head"><h2>신경정신과학</h2><span class="question-count" data-nm="stage"></span></div>
  <div class="controls"><select data-nm="scope" aria-label="학습 범주"><option value="all">전체 무작위</option>${CATEGORIES.map(c=>`<option value="${c.id}">${c.title}</option>`).join('')}</select><button type="button" data-nm="shuffle">셔플</button><button type="button" data-nm="reset">새로고침</button></div>
  <div class="question-head"><h3 data-nm="title"></h3><span class="question-count" data-nm="count"></span></div>
- <div class="nm-board"><div class="nm-column"><div class="nm-label">용어</div><div data-nm="left" class="nm-items"></div></div><div class="nm-column"><div class="nm-label">정의 · 사례</div><div data-nm="right" class="nm-items"></div></div></div>
- <div class="nm-footer"><span data-nm="status" role="status" aria-live="polite"></span><span data-nm="save" class="question-count"></span></div></section>`;
+ <h3 class="nm-question">다음 설명에 해당하는 것은?</h3><div class="nm-definition" data-nm="definition"></div>
+ <div class="nm-choices" data-nm="choices"></div>
+ <div class="nm-feedback" data-nm="feedback" role="status" aria-live="polite" hidden></div>
+ <div class="answer-actions"><button class="primary" type="button" data-nm="next" hidden>다음 문제 →</button></div>
+ <div class="nm-footer"><span data-nm="transition" role="status" aria-live="polite"></span><span data-nm="save" class="question-count"></span></div></section>`;
  const $=name=>host.querySelector(`[data-nm="${name}"]`);
  function saveLabel(){ $('save').textContent=saveFailed?'동기화 대기':''; }
  async function flush(){
@@ -36,62 +39,59 @@ export async function createNeuroMatching(host,{uid,load,save}){
   $('count').textContent=(state.index+1)+' / '+state.queue.length+'범주 · '+state.matched.length+' / '+group.pairs.length;
   saveLabel();
  }
- function renderCards(){
-  const pairs=current(state).pairs;
-  const batchSize=matchMedia('(max-width:590px)').matches?3:5;
-  batch=shuffle(pairs.filter(p=>!state.matched.includes(p.id))).slice(0,batchSize);
-  if(!batch.length)batch=pairs.slice(-5);
-  for(const side of ['left','right']){
-   $(side).replaceChildren();
-   for(const p of shuffle(batch)){
-    const b=document.createElement('button');b.type='button';b.className='nm-item';b.dataset.id=p.id;
-    b.textContent=side==='left'?p.term:p.definition;
-    b.setAttribute('aria-pressed','false');
-    if(state.matched.includes(p.id)){b.disabled=true;b.classList.add('nm-correct');b.setAttribute('aria-label','정답 · '+b.textContent);}
-    b.onclick=()=>choose(side,b);
-    $(side).append(b);
-   }
+ function render(){
+  let transition='';
+  if(complete(state)){
+   const result=advance(state);persist();
+   transition=result==='reset'?'모두 정답 · 새 세트':result==='retry'?'틀린 항목 다시 학습':'';
   }
+  graded=false;
+  const group=current(state);
+  pair=group.pairs.find(p=>!state.matched.includes(p.id));
+  choices=optionsFor(pair,group.category);
+  controls();$('definition').textContent=pair.definition;$('choices').replaceChildren();
+  $('feedback').hidden=true;$('feedback').textContent='';$('next').hidden=true;
+  $('transition').textContent=transition;
+  choices.forEach((p,i)=>{
+   const button=document.createElement('button');button.type='button';button.className='nm-choice';
+   const number=document.createElement('span');number.className='nm-choice-number';number.textContent=String(i+1);
+   const label=document.createElement('span');label.textContent=p.term;
+   button.append(number,label);button.onclick=()=>grade(p.id);$('choices').append(button);
+  });
  }
- function cancel(){clearTimeout(advanceTimer);locked=false;selected={left:null,right:null};}
- function render(){cancel();controls();renderCards();$('status').textContent='';if(complete(state))scheduleAdvance();}
- function scheduleAdvance(){
-  locked=true;
-  advanceTimer=setTimeout(()=>{
-   if(!alive)return;
-   const result=advance(state);persist();render();
-   $('status').textContent=result==='reset'?'모두 정답 · 새 세트':result==='retry'?'틀린 항목 다시 학습':'';
-   const top=host.getBoundingClientRect().top;
-   if(top<0)host.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  },900);
+ function grade(choice){
+  if(graded)return;
+  const correct=answer(state,pair.id,choice);if(correct===null)return;
+  graded=true;persist();controls();
+  [...$('choices').children].forEach((b,i)=>{
+   b.disabled=true;
+   if(choices[i].id===pair.id)b.classList.add('nm-correct');
+   else if(choices[i].id===choice)b.classList.add('nm-wrong');
+  });
+  $('transition').textContent='';
+  const feedback=$('feedback');feedback.hidden=false;feedback.className='nm-feedback '+(correct?'nm-correct':'nm-wrong');
+  feedback.textContent=correct?'O · 정답':'X · 정답: '+pair.term;
+  $('next').hidden=false;$('next').focus({preventScroll:true});
+  $('next').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
- function choose(side,button){
-  if(locked||button.disabled)return;
-  const old=selected[side];
-  if(old){old.classList.remove('nm-selected');old.setAttribute('aria-pressed','false');}
-  if(old===button){selected[side]=null;return;}
-  selected[side]=button;button.classList.add('nm-selected');button.setAttribute('aria-pressed','true');
-  const {left,right}=selected;if(!left||!right)return;
-  const correct=match(state,left.dataset.id,right.dataset.id);if(correct===null)return;
-  persist();controls();
-  for(const b of [left,right]){b.classList.remove('nm-selected');b.setAttribute('aria-pressed','false');b.classList.add(correct?'nm-correct':'nm-wrong');if(correct){b.disabled=true;b.setAttribute('aria-label','정답 · '+b.textContent);}}
-  selected={left:null,right:null};
-  $('status').textContent=correct?'✓ 정답':'× 다시 선택';
-  if(correct){
-   if(complete(state))scheduleAdvance();
-   else if(batch.every(p=>state.matched.includes(p.id))){locked=true;advanceTimer=setTimeout(()=>{if(alive)render();},900);}
-  }
-  else{
-   locked=true;
-   advanceTimer=setTimeout(()=>{for(const b of [left,right])b.classList.remove('nm-wrong');locked=false;},650);
-  }
+ function next(){
+  if(!graded)return;
+  render();
+  const question=host.querySelector('.question-head');
+  if(question.getBoundingClientRect().top<0)question.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
  $('scope').onchange=()=>{state=fresh($('scope').value);persist();render();};
- $('shuffle').onclick=()=>{render();persist();};
+ $('shuffle').onclick=()=>{if(graded){next();return;}render();};
  $('reset').onclick=()=>{state=fresh(state.scope);persist();render();};
+ $('next').onclick=next;
+ const onKey=event=>{
+  if(!alive||host.closest('[hidden]')||event.repeat||event.isComposing||event.defaultPrevented||event.target.closest?.('input,textarea,select,button,a'))return;
+  if(!graded&&/^[1-4]$/.test(event.key)){event.preventDefault();grade(choices[Number(event.key)-1].id);}
+  else if(graded&&event.key==='Enter'){event.preventDefault();next();}
+ };
  const onOnline=()=>{if(pending)void flush();};
  const onVisibility=()=>{if(document.visibilityState==='hidden')void flush();};
- window.addEventListener('online',onOnline);document.addEventListener('visibilitychange',onVisibility);
+ window.addEventListener('online',onOnline);document.addEventListener('visibilitychange',onVisibility);document.addEventListener('keydown',onKey);
  render();
- return {flush,destroy(){alive=false;cancel();clearTimeout(timer);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisibility);host.replaceChildren();}};
+ return {flush,destroy(){alive=false;clearTimeout(timer);window.removeEventListener('online',onOnline);document.removeEventListener('visibilitychange',onVisibility);document.removeEventListener('keydown',onKey);host.replaceChildren();}};
 }

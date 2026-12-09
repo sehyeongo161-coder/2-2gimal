@@ -8,10 +8,10 @@ const catalog=new Map(CATEGORIES.flatMap(c=>c.pairs.map(p=>[p.id,p])));
 const categoryOf=id=>CATEGORIES.find(c=>c.pairs.some(p=>p.id===id));
 export function fresh(scope='all',set=1){
  const categories=scope==='all'?shuffle(CATEGORIES):CATEGORIES.filter(c=>c.id===scope);
- return {version:1,scope,set,phase:'first',round:0,queue:categories.map(c=>({category:c.id,ids:c.pairs.map(p=>p.id)})),index:0,matched:[],wrong:[],attempts:0,misses:0};
+ return {version:2,scope,set,phase:'first',round:0,queue:categories.map(c=>({category:c.id,ids:shuffle(c.pairs.map(p=>p.id))})),index:0,matched:[],wrong:[],attempts:0,misses:0};
 }
 export function restore(value){
- if(!value||value.version!==1||!['all',...CATEGORIES.map(c=>c.id)].includes(value.scope))return fresh();
+ if(!value||value.version!==2||!['all',...CATEGORIES.map(c=>c.id)].includes(value.scope))return fresh();
  const allowed=CATEGORIES.filter(c=>value.scope==='all'||value.scope===c.id);
  const allowedIds=new Set(allowed.flatMap(c=>c.pairs.map(p=>p.id)));
  if(!['first','retry'].includes(value.phase)||!Number.isInteger(value.index)||!Array.isArray(value.queue)||!value.queue.length||value.index<0||value.index>=value.queue.length)return fresh(value.scope);
@@ -27,14 +27,22 @@ export function current(state){
  const group=state.queue[state.index];
  return {category:CATEGORIES.find(c=>c.id===group.category),pairs:group.ids.map(id=>catalog.get(id))};
 }
-export function match(state,left,right){
+export function answer(state,id,choice){
  const ids=state.queue[state.index].ids;
- if(!ids.includes(left)||!ids.includes(right)||state.matched.includes(left)||state.matched.includes(right))return null;
+ if(!ids.includes(id)||!catalog.has(choice)||state.matched.includes(id))return null;
  state.attempts++;
- if(left===right){state.matched.push(left);return true;}
+ state.matched.push(id);
+ if(id===choice)return true;
  state.misses++;
- for(const id of [left,right])if(!state.wrong.includes(id))state.wrong.push(id);
+ if(!state.wrong.includes(id))state.wrong.push(id);
  return false;
+}
+export function optionsFor(pair,category){
+ const same=shuffle(category.pairs.filter(p=>p.id!==pair.id));
+ const extra=shuffle(CATEGORIES.flatMap(c=>c.pairs).filter(p=>p.id!==pair.id&&!category.pairs.some(x=>x.id===p.id)&&!same.some(x=>x.term===p.term)));
+ const seen=new Set([pair.term]);
+ const distractors=[...same,...extra].filter(p=>!seen.has(p.term)&&seen.add(p.term)).slice(0,3);
+ return shuffle([pair,...distractors]);
 }
 export function complete(state){return state.matched.length===state.queue[state.index].ids.length;}
 export function advance(state){

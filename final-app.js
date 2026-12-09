@@ -388,9 +388,9 @@ async function ensureNeuro(){
  if(neuroController&&neuroUid===uid)return;
  if(neuroLoading)return neuroLoading;
  const userId=uid,epoch=++neuroEpoch;
- const progressRef=doc(db,'users',userId,'progress','final-2026-neuro-matching-v1');
+ const progressRef=doc(db,'users',userId,'progress','final-2026-neuro-choice-v1');
  neuroLoading=(async()=>{
-  const {createNeuroMatching}=await import('./neuro-matching.js?v=20261209-1');
+  const {createNeuroMatching}=await import('./neuro-matching.js?v=20261209-choice-2');
   const controller=await createNeuroMatching($('neuro-host'),{
    uid:userId,
    load:async()=>{const snapshot=await getDoc(progressRef);return snapshot.exists()?snapshot.data().matching:null;},
@@ -398,7 +398,7 @@ async function ensureNeuro(){
   });
   if(epoch!==neuroEpoch||uid!==userId){controller.destroy();return;}
   neuroController=controller;neuroUid=userId;
- })().catch(error=>{console.error('신경정신과 매칭 로드 실패',error);$('neuro-host').textContent='자료를 불러오지 못했습니다. 과목을 다시 선택해 주세요.';}).finally(()=>{if(epoch===neuroEpoch)neuroLoading=null;});
+ })().catch(error=>{console.error('신경정신과 객관식 로드 실패',error);$('neuro-host').textContent='자료를 불러오지 못했습니다. 과목을 다시 선택해 주세요.';}).finally(()=>{if(epoch===neuroEpoch)neuroLoading=null;});
  return neuroLoading;
 }
 function clearNeuro(){neuroEpoch++;neuroController?.destroy();neuroController=null;neuroUid='';neuroLoading=null;}
