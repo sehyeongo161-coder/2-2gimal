@@ -382,6 +382,26 @@ function setView(view){
  if(view==='stats')renderStats();
  window.scrollTo({top:0,behavior:'instant'});
 }
+let neuroController=null,neuroUid='',neuroLoading=null,neuroEpoch=0;
+async function ensureNeuro(){
+ if(!authenticated||!uid)return;
+ if(neuroController&&neuroUid===uid)return;
+ if(neuroLoading)return neuroLoading;
+ const userId=uid,epoch=++neuroEpoch;
+ const progressRef=doc(db,'users',userId,'progress','final-2026-neuro-matching-v1');
+ neuroLoading=(async()=>{
+  const {createNeuroMatching}=await import('./neuro-matching.js?v=20261209-1');
+  const controller=await createNeuroMatching($('neuro-host'),{
+   uid:userId,
+   load:async()=>{const snapshot=await getDoc(progressRef);return snapshot.exists()?snapshot.data().matching:null;},
+   save:matching=>setDoc(progressRef,{matching,updatedAt:serverTimestamp()},{merge:true})
+  });
+  if(epoch!==neuroEpoch||uid!==userId){controller.destroy();return;}
+  neuroController=controller;neuroUid=userId;
+ })().catch(error=>{console.error('신경정신과 매칭 로드 실패',error);$('neuro-host').textContent='자료를 불러오지 못했습니다. 과목을 다시 선택해 주세요.';}).finally(()=>{if(epoch===neuroEpoch)neuroLoading=null;});
+ return neuroLoading;
+}
+function clearNeuro(){neuroEpoch++;neuroController?.destroy();neuroController=null;neuroUid='';neuroLoading=null;}
 function selectSubject(name){
  selectedSubject=name;
  document.querySelectorAll('[data-subject]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.subject===name)));
@@ -390,9 +410,11 @@ function selectSubject(name){
  $('hanjin-area').hidden=name!=='hanjin';
  $('heechim-area').hidden=name!=='heechim';
  $('kimchim-area').hidden=name!=='kimchim';
- $('subject-pending').hidden=['sanghan','bangjae','hanjin','heechim','kimchim'].includes(name);
+ $('neuro-area').hidden=name!=='neuro';
+ $('subject-pending').hidden=['sanghan','bangjae','hanjin','heechim','kimchim','neuro'].includes(name);
  $('pending-name').textContent=name==='sanghan'?'':document.querySelector('[data-subject="'+name+'"]')?.textContent.trim()||'과목';
  if(name==='sanghan')setView(currentView);
+ else if(name==='neuro'){void ensureNeuro();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='kimchim'){void ensureKimchim();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='heechim'){void ensureHeechim();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='hanjin'){void ensureHanjin();window.scrollTo({top:0,behavior:'instant'});}
@@ -793,9 +815,9 @@ function initEvents(){
   finally{busy(form,false);}
  };
  $('sign-out').onclick=async()=>{
-  await flushSave();await trainingController?.flush();await pastController?.flush();await hanjinController?.flush();await heechimController?.flush();await kimchimController?.flush();await signOut(auth);location.reload();
+  await flushSave();await trainingController?.flush();await pastController?.flush();await hanjinController?.flush();await heechimController?.flush();await kimchimController?.flush();await neuroController?.flush();await signOut(auth);location.reload();
  };
- $('sync-status').onclick=()=>{flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();kimchimController?.flush();};
+ $('sync-status').onclick=()=>{flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();kimchimController?.flush();neuroController?.flush();};
  $('shuffle-study-order').onclick=()=>{
   if(!state||!uid)return;
   shuffle();
@@ -851,7 +873,7 @@ function initEvents(){
  $('empty-show-all').onclick=()=>restartStudy(false);
  $('back-from-pending').onclick=()=>selectSubject('sanghan');
  window.addEventListener('online',()=>{if(uid&&syncFailed)flushSave();});
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();kimchimController?.flush();}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&uid){flushSave();pastController?.flush();trainingController?.flush();hanjinController?.flush();heechimController?.flush();kimchimController?.flush();neuroController?.flush();}});
 }
 async function activate(user){
  if(authenticated&&uid===user.uid)return;
@@ -886,10 +908,11 @@ if(!firebaseConfig.apiKey||firebaseConfig.apiKey.startsWith('YOUR_')||firebaseCo
   await setPersistence(auth,browserSessionPersistence);
   onAuthStateChanged(auth,async user=>{
    if(registering)return;
-   if(!user){clearTraining();clearPast();clearHanjin();clearHeechim();clearKimchim();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
+   if(!user){clearTraining();clearPast();clearHanjin();clearHeechim();clearKimchim();clearNeuro();authenticated=false;uid='';$('signed-in').hidden=true;$('account-gate').hidden=false;$('sync-status').hidden=true;$('sign-out').hidden=true;return;}
    await activate(user);
   });
  }catch(error){console.error(error);message('Firebase를 시작할 수 없습니다. 연결 상태를 확인해 주세요.');}
 }
+
 
 
