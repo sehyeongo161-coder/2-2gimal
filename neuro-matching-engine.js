@@ -8,10 +8,10 @@ const catalog=new Map(CATEGORIES.flatMap(c=>c.pairs.map(p=>[p.id,p])));
 const categoryOf=id=>CATEGORIES.find(c=>c.pairs.some(p=>p.id===id));
 export function fresh(scope='all',set=1){
  const categories=scope==='all'?shuffle(CATEGORIES):CATEGORIES.filter(c=>c.id===scope);
- return {version:2,scope,set,phase:'first',round:0,queue:categories.map(c=>({category:c.id,ids:shuffle(c.pairs.map(p=>p.id))})),index:0,matched:[],wrong:[],attempts:0,misses:0};
+ return {version:3,scope,set,phase:'first',round:0,queue:categories.map(c=>({category:c.id,ids:shuffle(c.pairs.map(p=>p.id))})),index:0,matched:[],wrong:[],results:{},selectedChoices:{},optionOrders:{},position:null,attempts:0,misses:0};
 }
 export function restore(value){
- if(!value||value.version!==2||!['all',...CATEGORIES.map(c=>c.id)].includes(value.scope))return fresh();
+ if(!value||![2,3].includes(value.version)||!['all',...CATEGORIES.map(c=>c.id)].includes(value.scope))return fresh();
  const allowed=CATEGORIES.filter(c=>value.scope==='all'||value.scope===c.id);
  const allowedIds=new Set(allowed.flatMap(c=>c.pairs.map(p=>p.id)));
  if(!['first','retry'].includes(value.phase)||!Number.isInteger(value.index)||!Array.isArray(value.queue)||!value.queue.length||value.index<0||value.index>=value.queue.length)return fresh(value.scope);
@@ -21,7 +21,24 @@ export function restore(value){
  if(value.phase==='first'&&(ids.length!==allowedIds.size||ids.some(id=>!allowedIds.has(id))))return fresh(value.scope);
  if(value.matched.some(id=>!value.queue[value.index].ids.includes(id)))return fresh(value.scope);
  if(!['set','round','attempts','misses'].every(k=>Number.isInteger(value[k])&&value[k]>=0))return fresh(value.scope);
- return structuredClone(value);
+ const restored=structuredClone(value);
+ if(value.version===2){
+  restored.results={};
+  for(const g of value.queue.slice(0,value.index))for(const id of g.ids)restored.results[id]=!value.wrong.includes(id);
+  for(const id of value.matched)restored.results[id]=!value.wrong.includes(id);
+ }
+ restored.version=3;restored.results ||= {};restored.selectedChoices ||= {};restored.optionOrders ||= {};
+ for(const [id,result] of Object.entries(restored.results))if(!ids.includes(id)||typeof result!=='boolean')return fresh(value.scope);
+ restored.matched=restored.queue[restored.index].ids.filter(id=>Object.hasOwn(restored.results,id));
+ if(!restored.queue[restored.index].ids.includes(restored.position))restored.position=null;
+ return restored;
+}
+export function roundIds(state){return state.queue.flatMap(g=>g.ids);}
+export function selectQuestion(state,id){
+ const index=state.queue.findIndex(g=>g.ids.includes(id));if(index<0)return false;
+ state.index=index;state.position=id;
+ state.matched=state.queue[index].ids.filter(id=>Object.hasOwn(state.results,id));
+ return true;
 }
 export function current(state){
  const group=state.queue[state.index];
@@ -32,6 +49,7 @@ export function answer(state,id,choice){
  if(!ids.includes(id)||!catalog.has(choice)||state.matched.includes(id))return null;
  state.attempts++;
  state.matched.push(id);
+ state.results[id]=id===choice;state.selectedChoices[id]=choice;
  if(id===choice)return true;
  state.misses++;
  if(!state.wrong.includes(id))state.wrong.push(id);
@@ -47,13 +65,16 @@ export function optionsFor(pair,category){
 export function complete(state){return state.matched.length===state.queue[state.index].ids.length;}
 export function advance(state){
  if(!complete(state))return false;
- state.index++;state.matched=[];
- if(state.index<state.queue.length)return 'category';
+ for(let step=1;step<=state.queue.length;step++){
+  const index=(state.index+step)%state.queue.length;
+  const pending=state.queue[index].ids.find(id=>!Object.hasOwn(state.results,id));
+  if(pending){selectQuestion(state,pending);return 'category';}
+ }
  if(state.wrong.length){
   const wrong=new Set(state.wrong);
   const categories=CATEGORIES.filter(c=>c.pairs.some(p=>wrong.has(p.id)));
   state.queue=(state.scope==='all'?shuffle(categories):categories).map(c=>({category:c.id,ids:c.pairs.filter(p=>wrong.has(p.id)).map(p=>p.id)}));
-  state.index=0;state.wrong=[];state.phase='retry';state.round++;
+  state.index=0;state.matched=[];state.position=null;state.results={};state.selectedChoices={};state.optionOrders={};state.wrong=[];state.phase='retry';state.round++;
   return 'retry';
  }
  const next=fresh(state.scope,state.set+1);

@@ -1,4 +1,4 @@
-#neuro-area .nm-content h3{margin:0;font-size:19px}
+#neuro-area .nm-content .question-number{font-size:26px;margin:0 0 4px;color:#24364d;letter-spacing:-.5px}
 #neuro-area .nm-content .nm-question{font-size:18px;margin:22px 0 12px}
 #neuro-area .nm-definition{padding:18px 20px;border:1px solid #e5eaf2;border-radius:12px;background:#f8fafc;font-size:17px;line-height:1.85;word-break:keep-all;overflow-wrap:anywhere;margin-bottom:20px}
 #neuro-area .nm-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -9,4 +9,9 @@
 #neuro-area .nm-wrong,#neuro-area .nm-choice.nm-wrong:disabled{background:#fff0ed;color:#a8463f;border-color:#cf7469}
 #neuro-area .nm-feedback{margin-top:18px;border:1px solid;border-radius:10px;padding:12px 15px;font-weight:750}
 #neuro-area .nm-footer{display:flex;justify-content:space-between;gap:12px;min-height:24px;margin-top:14px;font-size:13px;color:#4d6684}
+#neuro-area .nm-content .question-meta{margin-bottom:14px}
+#neuro-area [data-nm="numbers"] .bj-number{min-width:45px}
+#neuro-area .passage{margin-bottom:20px}
+#neuro-area .answer-feedback h3{margin:0 0 10px;font-size:18px}
+#neuro-area .answer-feedback .translation{margin:0}
 @media(max-width:590px){#neuro-area .nm-choices{grid-template-columns:1fr}#neuro-area .nm-choice{font-size:15px;padding:12px;min-height:54px}#neuro-area .nm-definition{padding:14px;font-size:16px}#neuro-area .question-head{align-items:start;gap:8px;flex-wrap:wrap}#neuro-area .controls select{width:100%;flex-basis:100%}}
