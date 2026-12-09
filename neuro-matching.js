@@ -1,13 +1,16 @@
 import { CATEGORIES } from './neuro-matching-data.js';
-import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle,roundIds,selectQuestion,setOrderMode } from './neuro-matching-engine.js?v=20261209-order-6';
+import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle,roundIds,selectQuestion,setOrderMode } from './neuro-matching-engine.js?v=20261210-options-8';
 
 export function pathogenesisBlank(pair){
  const readings={肝:'간',肺:'폐',火:'화',風:'풍',熱:'열'},value=pair.term.slice(-1);
  return {clause:pair.term.slice(0,-1)+'(       )',answer:value,reading:readings[value]};
 }
-export function pathogenesisOptions(pair){
+export function pathogenesisOptions(pair,previous=[]){
  const readings={肝:'간',肺:'폐',火:'화',風:'풍',熱:'열'},correct=pair.term.slice(-1);
- const letters=shuffle(Object.keys(readings).filter(letter=>letter!==correct)).slice(0,3);
+ const pool=shuffle(Object.keys(readings).filter(letter=>letter!==correct));
+ const letters=pool.slice(0,3);
+ const previousLetters=previous.map(id=>CATEGORIES[0].pairs.find(p=>p.id===id)?.term.slice(-1));
+ if(letters.every(letter=>previousLetters.includes(letter)))letters[2]=pool.find(letter=>!previousLetters.includes(letter))||letters[2];
  return shuffle([correct,...letters].map(letter=>({id:letter===correct?pair.id:CATEGORIES[0].pairs.find(p=>p.term.endsWith(letter)).id,term:letter+'('+readings[letter]+')'})));
 }
 const allPairs=CATEGORIES.flatMap(c=>c.pairs),byId=new Map(allPairs.map(p=>[p.id,p]));
@@ -23,7 +26,7 @@ export async function createNeuroMatching(host,{uid,load,save}){
  host.innerHTML=`<div class="sanghan-mode-nav"><button type="button" aria-pressed="true">암기표 객관식</button></div>
  <div class="summary-card"><div class="summary-title"><strong>신경정신과 · 암기표</strong><div class="summary-metrics"><span data-nm="stage"></span><span data-nm="progress"></span><span data-nm="attempts"></span></div></div><div class="track"><div class="track-fill" data-nm="bar"></div></div></div>
  <section class="content-card nm-content"><div class="study-head"><h2>암기표</h2></div>
- <div class="controls"><select data-nm="scope" aria-label="학습 범주"><option value="all">전체 범주</option>${CATEGORIES.map(c=>`<option value="${c.id}">${c.title}</option>`).join('')}</select><select data-nm="order" aria-label="문제 출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><button class="summary-action" type="button" data-nm="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button><button class="summary-action" type="button" data-nm="options" title="현재 문제의 선지 순서 변경">↺ 선지 변경</button><button class="summary-action" type="button" data-nm="reset">새로고침</button></div>
+ <div class="controls"><select data-nm="scope" aria-label="학습 범주"><option value="all">전체 범주</option>${CATEGORIES.map(c=>`<option value="${c.id}">${c.title}</option>`).join('')}</select><select data-nm="order" aria-label="문제 출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><button class="summary-action" type="button" data-nm="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button><button class="summary-action" type="button" data-nm="options" title="같은 범주에서 오답 선지 구성과 순서를 다시 뽑기">↺ 선지 변경</button><button class="summary-action" type="button" data-nm="reset">새로고침</button></div>
  <div data-nm="quiz"><nav class="bj-number-strip" data-nm="numbers" aria-label="신경정신과 문제 번호 바로가기"></nav>
  <div class="question-head"><span class="question-count" data-nm="count"></span><div class="question-navigation"><button type="button" data-nm="prior">← 이전</button><button type="button" data-nm="forward">다음 →</button></div></div>
  <h3 class="question-number" data-nm="number"></h3><div class="question-meta" data-nm="category"></div>
@@ -74,11 +77,11 @@ export async function createNeuroMatching(host,{uid,load,save}){
  }
  function getChoices(){
   const cached=state.optionOrders[pair.id];
-  if(Array.isArray(cached)&&cached.length===4&&new Set(cached).size===4&&cached.includes(pair.id)&&cached.every(id=>byId.has(id))){
+  if(graded&&Array.isArray(cached)&&cached.length===(blank?4:Math.min(4,current(state).category.pairs.length))&&new Set(cached).size===cached.length&&cached.includes(pair.id)&&cached.every(id=>current(state).category.pairs.some(p=>p.id===id))){
    const options=cached.map(id=>{const p=byId.get(id),b=blank?pathogenesisBlank(p):null;return {id,term:b?b.answer+'('+b.reading+')':p.term};});
-   if(new Set(options.map(p=>p.term)).size===4)return options;
+   if(new Set(options.map(p=>p.term)).size===options.length)return options;
   }
-  const options=blank?pathogenesisOptions(pair):optionsFor(pair,current(state).category);
+  const options=blank?pathogenesisOptions(pair,cached||[]):optionsFor(pair,current(state).category,cached||[]);
   state.optionOrders[pair.id]=options.map(p=>p.id);return options;
  }
  function showResult(){
@@ -146,11 +149,11 @@ export async function createNeuroMatching(host,{uid,load,save}){
  $('scope').onchange=()=>{state=fresh($('scope').value,1,state.orderMode);render();};
  $('order').onchange=()=>{setOrderMode(state,$('order').value);render();};
  $('shuffle').onclick=()=>{setOrderMode(state,'random');render();};
- $('options').onclick=()=>{if(graded)return;state.optionOrders[pair.id]=shuffle(choices).map(p=>p.id);render();};
+ $('options').onclick=()=>{if(!graded)render();};
  $('reset').onclick=()=>{const attempts=state.attempts,misses=state.misses;state=fresh(state.scope,1,state.orderMode);state.attempts=attempts;state.misses=misses;render();};
  const onKey=event=>{
   if(!alive||host.closest('[hidden]')||event.repeat||event.isComposing||event.defaultPrevented||event.target.closest?.('input,textarea,select,button,a'))return;
-  if(!graded&&/^[1-4]$/.test(event.key)){event.preventDefault();grade(choices[Number(event.key)-1].id);}
+  if(!graded&&/^[1-4]$/.test(event.key)&&choices[Number(event.key)-1]){event.preventDefault();grade(choices[Number(event.key)-1].id);}
   else if(graded&&event.key==='Enter'){event.preventDefault();next();}
  };
  const onOnline=()=>{if(pending)void flush();},onVisibility=()=>{if(document.visibilityState==='hidden')void flush();};

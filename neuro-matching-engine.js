@@ -65,11 +65,14 @@ export function answer(state,id,choice){
  if(!state.wrong.includes(id))state.wrong.push(id);
  return false;
 }
-export function optionsFor(pair,category){
- const same=shuffle(category.pairs.filter(p=>p.id!==pair.id));
- const extra=shuffle(CATEGORIES.flatMap(c=>c.pairs).filter(p=>p.id!==pair.id&&!category.pairs.some(x=>x.id===p.id)&&!same.some(x=>x.term===p.term)));
+export function optionsFor(pair,category,previous=[]){
  const seen=new Set([pair.term]);
- const distractors=[...same,...extra].filter(p=>!seen.has(p.term)&&seen.add(p.term)).slice(0,3);
+ const pool=shuffle(category.pairs.filter(p=>p.id!==pair.id&&!seen.has(p.term)&&seen.add(p.term)));
+ const distractors=pool.slice(0,3);
+ if(pool.length>3&&distractors.every(p=>previous.includes(p.id))){
+  const alternative=pool.find(p=>!previous.includes(p.id));
+  if(alternative)distractors[distractors.length-1]=alternative;
+ }
  return shuffle([pair,...distractors]);
 }
 export function complete(state){return state.matched.length===state.queue[state.index].ids.length;}
