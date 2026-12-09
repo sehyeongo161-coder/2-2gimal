@@ -1,10 +1,20 @@
 import { CATEGORIES } from './neuro-matching-data.js';
-import { fresh,restore,current,answer,complete,advance,optionsFor } from './neuro-matching-engine.js';
+import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle } from './neuro-matching-engine.js';
 
 export function pathogenesisBlank(pair){
  const readings={肝:'간',肺:'폐',火:'화',風:'풍',熱:'열'};
  const answer=pair.term.slice(-1);
  return {clause:pair.term.slice(0,-1)+'(       )',answer,reading:readings[answer],accepts:value=>[answer,readings[answer]].includes(String(value).normalize('NFKC').replace(/\s/g,''))};
+}
+
+export function pathogenesisOptions(pair){
+ const readings={肝:'간',肺:'폐',火:'화',風:'풍',熱:'열'};
+ const correct=pair.term.slice(-1);
+ const letters=shuffle(Object.keys(readings).filter(letter=>letter!==correct)).slice(0,3);
+ return shuffle([correct,...letters].map(letter=>({
+  id:letter===correct?pair.id:CATEGORIES.find(c=>c.id==='pathogenesis').pairs.find(p=>p.term.endsWith(letter)).id,
+  term:letter+'('+readings[letter]+')'
+ })));
 }
 
 export async function createNeuroMatching(host,{uid,load,save}){
@@ -20,7 +30,6 @@ export async function createNeuroMatching(host,{uid,load,save}){
  <div class="question-head"><h3 data-nm="title"></h3><span class="question-count" data-nm="count"></span></div>
  <h3 class="nm-question" data-nm="question">다음 설명에 해당하는 것은?</h3><div class="nm-definition" data-nm="definition"></div>
  <div class="nm-choices" data-nm="choices"></div>
- <form data-nm="blank-form" hidden><label class="field-label" for="neuro-blank-answer">빈칸 정답</label><div class="controls"><input id="neuro-blank-answer" data-nm="blank-answer" class="quiz-answer" aria-label="빈칸 정답" placeholder="한글 또는 한자" autocomplete="off" spellcheck="false" style="font:inherit;font-size:16px;min-width:0;width:160px;padding:10px 12px;border:1px solid #cbd9e9;border-radius:9px"><button class="primary" data-nm="blank-grade" type="submit">채점하기</button></div></form>
  <div class="nm-feedback" data-nm="feedback" role="status" aria-live="polite" hidden></div>
  <div class="answer-actions"><button class="primary" type="button" data-nm="next" hidden>다음 문제 →</button></div>
  <div class="nm-footer"><span data-nm="transition" role="status" aria-live="polite"></span><span data-nm="save" class="question-count"></span></div></section>`;
@@ -56,12 +65,10 @@ export async function createNeuroMatching(host,{uid,load,save}){
   const group=current(state);
   pair=group.pairs.find(p=>!state.matched.includes(p.id));
   blank=group.category.id==='pathogenesis'?pathogenesisBlank(pair):null;
-  choices=blank?[]:optionsFor(pair,group.category);
+  choices=blank?pathogenesisOptions(pair):optionsFor(pair,group.category);
   controls();$('question').textContent=blank?'빈칸에 들어갈 글자는?':'다음 설명에 해당하는 것은?';
   $('definition').textContent=blank?blank.clause:pair.definition;
   $('definition').lang=blank?'zh-Hant':'ko';
-  $('choices').hidden=!!blank;$('blank-form').hidden=!blank;
-  $('blank-answer').value='';$('blank-answer').disabled=false;$('blank-grade').disabled=false;
   $('choices').replaceChildren();
   $('feedback').hidden=true;$('feedback').textContent='';$('next').hidden=true;
   $('transition').textContent=transition;
@@ -84,7 +91,6 @@ export async function createNeuroMatching(host,{uid,load,save}){
   $('transition').textContent='';
   const feedback=$('feedback');feedback.hidden=false;feedback.className='nm-feedback '+(correct?'nm-correct':'nm-wrong');
   feedback.textContent=blank?(correct?'O · 정답: ':'X · 정답: ')+blank.answer+'('+blank.reading+') · '+pair.definition:(correct?'O · 정답':'X · 정답: '+pair.term);
-  if(blank){$('blank-answer').disabled=true;$('blank-grade').disabled=true;}
   $('next').hidden=false;$('next').focus({preventScroll:true});
   $('next').scrollIntoView({block:'nearest',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
@@ -98,16 +104,9 @@ export async function createNeuroMatching(host,{uid,load,save}){
  $('shuffle').onclick=()=>{if(graded){next();return;}render();};
  $('reset').onclick=()=>{state=fresh(state.scope);persist();render();};
  $('next').onclick=next;
- $('blank-form').onsubmit=event=>{
-  event.preventDefault();if(!blank||graded)return;
-  const value=$('blank-answer').value;
-  if(!value.trim()){$('blank-answer').focus();return;}
-  const choice=blank.accepts(value)?pair.id:CATEGORIES[0].pairs.find(p=>p.id!==pair.id).id;
-  grade(choice);
- };
  const onKey=event=>{
   if(!alive||host.closest('[hidden]')||event.repeat||event.isComposing||event.defaultPrevented||event.target.closest?.('input,textarea,select,button,a'))return;
-  if(!graded&&!blank&&/^[1-4]$/.test(event.key)){event.preventDefault();grade(choices[Number(event.key)-1].id);}
+  if(!graded&&/^[1-4]$/.test(event.key)){event.preventDefault();grade(choices[Number(event.key)-1].id);}
   else if(graded&&event.key==='Enter'){event.preventDefault();next();}
  };
  const onOnline=()=>{if(pending)void flush();};
