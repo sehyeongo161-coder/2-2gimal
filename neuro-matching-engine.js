@@ -1,4 +1,4 @@
-import { CATEGORIES } from './neuro-matching-data.js?v=20261210-expanded-9';
+import { CATEGORIES } from './neuro-matching-data.js?v=20261210-minimal-10';
 export function shuffle(items,random=Math.random){
  const out=[...items];
  for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
@@ -10,7 +10,46 @@ export function fresh(scope='all',set=1,orderMode='random'){
  const categories=scope==='all'?(orderMode==='ordered'?CATEGORIES:shuffle(CATEGORIES)):CATEGORIES.filter(c=>c.id===scope);
  return {version:3,scope,set,orderMode,phase:'first',round:0,queue:categories.map(c=>({category:c.id,ids:orderMode==='ordered'?c.pairs.map(p=>p.id):shuffle(c.pairs.map(p=>p.id))})),index:0,matched:[],wrong:[],results:{},selectedChoices:{},optionOrders:{},position:null,attempts:0,misses:0};
 }
+// Keep retained question results when the study catalog is narrowed or categories merge.
+export function reconcileCatalog(value){
+ if(!value||![2,3].includes(value.version)||!Array.isArray(value.queue)||!value.queue.length||value.queue.some(g=>!g||!Array.isArray(g.ids)))return value;
+ const allIds=value.queue.flatMap(g=>g.ids);
+ const needsRebase=!['all',...CATEGORIES.map(c=>c.id)].includes(value.scope)||value.queue.some(g=>g.ids.some(id=>categoryOf(id)?.id!==g.category));
+ if(!needsRebase)return value;
+ const next=structuredClone(value),oldPosition=value.position||value.queue[value.index]?.ids[0];
+ let scope=value.scope;
+ if(scope!=='all'&&!CATEGORIES.some(c=>c.id===scope)){
+  const scopedIds=value.queue.filter(g=>g.category===scope).flatMap(g=>g.ids);
+  scope=categoryOf([...scopedIds,...allIds].find(id=>catalog.has(id)))?.id||'all';
+ }
+ const allowed=CATEGORIES.filter(c=>scope==='all'||c.id===scope),allowedIds=new Set(allowed.flatMap(c=>c.pairs.map(p=>p.id)));
+ const results=value.version===2?{}:{...(value.results||{})};
+ if(value.version===2){
+  for(const g of value.queue.slice(0,value.index))for(const id of g.ids)results[id]=!value.wrong?.includes(id);
+  for(const id of value.matched||[])results[id]=!value.wrong?.includes(id);
+ }
+ let ids=[...new Set(allIds.filter(id=>allowedIds.has(id)))];
+ if(value.phase==='first')ids=[...ids,...[...allowedIds].filter(id=>!ids.includes(id))];
+ if(!ids.length){
+  const reset=fresh(scope,(Number(value.set)||1)+1,value.orderMode);
+  reset.attempts=Number(value.attempts)||0;reset.misses=Number(value.misses)||0;return reset;
+ }
+ const rank=new Map(ids.map((id,i)=>[id,i]));
+ next.queue=allowed.map(c=>({category:c.id,ids:c.pairs.filter(p=>rank.has(p.id)).map(p=>p.id)})).filter(g=>g.ids.length);
+ if(value.orderMode!=='ordered'){
+  for(const g of next.queue)g.ids.sort((a,b)=>rank.get(a)-rank.get(b));
+  next.queue.sort((a,b)=>Math.min(...a.ids.map(id=>rank.get(id)))-Math.min(...b.ids.map(id=>rank.get(id))));
+ }
+ next.version=3;next.scope=scope;
+ next.results=Object.fromEntries(Object.entries(results).filter(([id])=>ids.includes(id)));
+ next.wrong=(value.wrong||[]).filter(id=>ids.includes(id));
+ next.selectedChoices=Object.fromEntries(Object.entries(value.selectedChoices||{}).filter(([id])=>ids.includes(id)));
+ next.optionOrders=Object.fromEntries(Object.entries(value.optionOrders||{}).filter(([id])=>ids.includes(id)));
+ const target=ids.includes(oldPosition)?oldPosition:ids.find(id=>!Object.hasOwn(next.results,id))||ids[0];
+ selectQuestion(next,target);return next;
+}
 export function restore(value){
+ value=reconcileCatalog(value);
  if(!value||![2,3].includes(value.version)||!['all',...CATEGORIES.map(c=>c.id)].includes(value.scope))return fresh();
  const allowed=CATEGORIES.filter(c=>value.scope==='all'||value.scope===c.id);
  const allowedIds=new Set(allowed.flatMap(c=>c.pairs.map(p=>p.id)));

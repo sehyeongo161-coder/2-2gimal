@@ -1,5 +1,5 @@
-import { CATEGORIES } from './neuro-matching-data.js?v=20261210-expanded-9';
-import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle,roundIds,selectQuestion,setOrderMode } from './neuro-matching-engine.js?v=20261210-expanded-9';
+import { CATEGORIES } from './neuro-matching-data.js?v=20261210-minimal-10';
+import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle,roundIds,selectQuestion,setOrderMode } from './neuro-matching-engine.js?v=20261210-minimal-10';
 
 export function pathogenesisBlank(pair){
  const readings={肝:'간',肺:'폐',火:'화',風:'풍',熱:'열'},value=pair.term.slice(-1);

@@ -1,7 +1,8 @@
-import { EXTRA_CATEGORIES } from './neuro-extra-data.js?v=20261210-expanded-9';
+import { minimalCatalog } from './neuro-minimal-scope.js?v=20261210-minimal-10';
+import { EXTRA_CATEGORIES } from './neuro-extra-data.js?v=20261210-minimal-10';
 // 본2-2 신정 기말 족보정리(19~22)_won.pdf. 페이지는 원본 PDF 기준.
 // 불확실한 복기 사례는 제외하고 본문의 정의·감별 설명을 사용한다.
-export const CATEGORIES = [
+const SOURCE_CATEGORIES = [
  {id:'pathogenesis',title:'병기 19조',page:1,pairs:[
  ['諸風掉眩 皆屬於肝','간 · 인체가 흔들리는 증상, 어지러움증'],
  ['諸氣膹鬱 皆屬於肺','폐 · 기가 상역해서 막힌 증상, 울증, 가슴 답답함'],
@@ -133,3 +134,5 @@ export const CATEGORIES = [
  ]},
  ...EXTRA_CATEGORIES
 ].map((category,categoryIndex)=>({...category,number:categoryIndex+1,pairs:category.pairs.map(([term,definition,note],i)=>({id:category.id+'-'+i,term,definition,...(note?{note}:{})}))}));
+
+export const CATEGORIES = minimalCatalog(SOURCE_CATEGORIES);
