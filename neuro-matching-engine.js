@@ -6,9 +6,9 @@ export function shuffle(items,random=Math.random){
 }
 const catalog=new Map(CATEGORIES.flatMap(c=>c.pairs.map(p=>[p.id,p])));
 const categoryOf=id=>CATEGORIES.find(c=>c.pairs.some(p=>p.id===id));
-export function fresh(scope='all',set=1){
- const categories=scope==='all'?shuffle(CATEGORIES):CATEGORIES.filter(c=>c.id===scope);
- return {version:3,scope,set,phase:'first',round:0,queue:categories.map(c=>({category:c.id,ids:shuffle(c.pairs.map(p=>p.id))})),index:0,matched:[],wrong:[],results:{},selectedChoices:{},optionOrders:{},position:null,attempts:0,misses:0};
+export function fresh(scope='all',set=1,orderMode='random'){
+ const categories=scope==='all'?(orderMode==='ordered'?CATEGORIES:shuffle(CATEGORIES)):CATEGORIES.filter(c=>c.id===scope);
+ return {version:3,scope,set,orderMode,phase:'first',round:0,queue:categories.map(c=>({category:c.id,ids:orderMode==='ordered'?c.pairs.map(p=>p.id):shuffle(c.pairs.map(p=>p.id))})),index:0,matched:[],wrong:[],results:{},selectedChoices:{},optionOrders:{},position:null,attempts:0,misses:0};
 }
 export function restore(value){
  if(!value||![2,3].includes(value.version)||!['all',...CATEGORIES.map(c=>c.id)].includes(value.scope))return fresh();
@@ -27,6 +27,7 @@ export function restore(value){
   for(const g of value.queue.slice(0,value.index))for(const id of g.ids)restored.results[id]=!value.wrong.includes(id);
   for(const id of value.matched)restored.results[id]=!value.wrong.includes(id);
  }
+ restored.orderMode=value.orderMode==='ordered'?'ordered':'random';
  restored.version=3;restored.results ||= {};restored.selectedChoices ||= {};restored.optionOrders ||= {};
  for(const [id,result] of Object.entries(restored.results))if(!ids.includes(id)||typeof result!=='boolean')return fresh(value.scope);
  restored.matched=restored.queue[restored.index].ids.filter(id=>Object.hasOwn(restored.results,id));
@@ -39,6 +40,15 @@ export function selectQuestion(state,id){
  state.index=index;state.position=id;
  state.matched=state.queue[index].ids.filter(id=>Object.hasOwn(state.results,id));
  return true;
+}
+export function setOrderMode(state,mode){
+ state.orderMode=mode==='ordered'?'ordered':'random';
+ const categoryRank=new Map(CATEGORIES.map((c,i)=>[c.id,i]));
+ const pairRank=new Map(CATEGORIES.flatMap(c=>c.pairs).map((p,i)=>[p.id,i]));
+ const groups=state.queue.map(g=>({...g,ids:state.orderMode==='ordered'?[...g.ids].sort((a,b)=>pairRank.get(a)-pairRank.get(b)):shuffle(g.ids)}));
+ state.queue=state.orderMode==='ordered'?groups.sort((a,b)=>categoryRank.get(a.category)-categoryRank.get(b.category)):shuffle(groups);
+ const target=roundIds(state).find(id=>!Object.hasOwn(state.results,id))||state.position||roundIds(state)[0];
+ selectQuestion(state,target);
 }
 export function current(state){
  const group=state.queue[state.index];
@@ -73,11 +83,11 @@ export function advance(state){
  if(state.wrong.length){
   const wrong=new Set(state.wrong);
   const categories=CATEGORIES.filter(c=>c.pairs.some(p=>wrong.has(p.id)));
-  state.queue=(state.scope==='all'?shuffle(categories):categories).map(c=>({category:c.id,ids:c.pairs.filter(p=>wrong.has(p.id)).map(p=>p.id)}));
+  state.queue=(state.scope==='all'&&state.orderMode!=='ordered'?shuffle(categories):categories).map(c=>({category:c.id,ids:state.orderMode==='ordered'?c.pairs.filter(p=>wrong.has(p.id)).map(p=>p.id):shuffle(c.pairs.filter(p=>wrong.has(p.id)).map(p=>p.id))}));
   state.index=0;state.matched=[];state.position=null;state.results={};state.selectedChoices={};state.optionOrders={};state.wrong=[];state.phase='retry';state.round++;
   return 'retry';
  }
- const next=fresh(state.scope,state.set+1);
+ const next=fresh(state.scope,state.set+1,state.orderMode);
  next.attempts=state.attempts;next.misses=state.misses;
  Object.assign(state,next);return 'reset';
 }

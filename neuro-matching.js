@@ -1,5 +1,5 @@
 import { CATEGORIES } from './neuro-matching-data.js';
-import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle,roundIds,selectQuestion } from './neuro-matching-engine.js?v=20261209-layout-5';
+import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle,roundIds,selectQuestion,setOrderMode } from './neuro-matching-engine.js?v=20261209-order-6';
 
 export function pathogenesisBlank(pair){
  const readings={肝:'간',肺:'폐',火:'화',風:'풍',熱:'열'},value=pair.term.slice(-1);
@@ -23,7 +23,7 @@ export async function createNeuroMatching(host,{uid,load,save}){
  host.innerHTML=`<div class="sanghan-mode-nav"><button type="button" aria-pressed="true">암기표 객관식</button></div>
  <div class="summary-card"><div class="summary-title"><strong>신경정신과 · 암기표</strong><div class="summary-metrics"><span data-nm="stage"></span><span data-nm="progress"></span><span data-nm="attempts"></span></div></div><div class="track"><div class="track-fill" data-nm="bar"></div></div></div>
  <section class="content-card nm-content"><div class="study-head"><h2>암기표</h2></div>
- <div class="controls"><select data-nm="scope" aria-label="학습 범주"><option value="all">전체 무작위</option>${CATEGORIES.map(c=>`<option value="${c.id}">${c.title}</option>`).join('')}</select><button class="summary-action" type="button" data-nm="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button><button class="summary-action" type="button" data-nm="options" title="현재 문제의 선지 순서 변경">↺ 선지 변경</button><button class="summary-action" type="button" data-nm="reset">새로고침</button></div>
+ <div class="controls"><select data-nm="scope" aria-label="학습 범주"><option value="all">전체 범주</option>${CATEGORIES.map(c=>`<option value="${c.id}">${c.title}</option>`).join('')}</select><select data-nm="order" aria-label="문제 출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><button class="summary-action" type="button" data-nm="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button><button class="summary-action" type="button" data-nm="options" title="현재 문제의 선지 순서 변경">↺ 선지 변경</button><button class="summary-action" type="button" data-nm="reset">새로고침</button></div>
  <div data-nm="quiz"><nav class="bj-number-strip" data-nm="numbers" aria-label="신경정신과 문제 번호 바로가기"></nav>
  <div class="question-head"><span class="question-count" data-nm="count"></span><div class="question-navigation"><button type="button" data-nm="prior">← 이전</button><button type="button" data-nm="forward">다음 →</button></div></div>
  <h3 class="question-number" data-nm="number"></h3><div class="question-meta" data-nm="category"></div>
@@ -46,7 +46,7 @@ export async function createNeuroMatching(host,{uid,load,save}){
  }
  function controls(){
   const ids=roundIds(state),done=Object.keys(state.results).length;
-  $('scope').value=state.scope;
+  $('scope').value=state.scope;$('order').value=state.orderMode;
   $('stage').textContent=state.set+'세트'+(state.phase==='retry'?' · 오답 '+state.round+'회차':'');
   $('progress').textContent='완료 '+done+' / '+ids.length+'문항';
   $('attempts').textContent='누적 '+state.attempts+'회';
@@ -125,6 +125,7 @@ export async function createNeuroMatching(host,{uid,load,save}){
  function open(id){render(id);focusQuestion();}
  function next(){
   const ids=roundIds(state),index=ids.indexOf(pair.id);
+  if(state.orderMode==='ordered'&&ids.some(id=>!Object.hasOwn(state.results,id))){open(ids[(index+1)%ids.length]);return;}
   let nextId=null;
   for(let step=1;step<=ids.length;step++){const id=ids[(index+step)%ids.length];if(!Object.hasOwn(state.results,id)){nextId=id;break;}}
   if(nextId)open(nextId);
@@ -133,14 +134,11 @@ export async function createNeuroMatching(host,{uid,load,save}){
  $('prior').onclick=()=>{const ids=roundIds(state);open(ids[(ids.indexOf(pair.id)-1+ids.length)%ids.length]);};
  $('forward').onclick=next;$('next').onclick=next;
  $('reveal').onclick=()=>grade(choices.find(p=>p.id!==pair.id).id);
- $('scope').onchange=()=>{state=fresh($('scope').value);render();};
- $('shuffle').onclick=()=>{
-  state.queue=shuffle(state.queue.map(g=>({...g,ids:shuffle(g.ids)})));
-  const target=roundIds(state).find(id=>!Object.hasOwn(state.results,id))||pair.id;
-  selectQuestion(state,target);render();
- };
+ $('scope').onchange=()=>{state=fresh($('scope').value,1,state.orderMode);render();};
+ $('order').onchange=()=>{setOrderMode(state,$('order').value);render();};
+ $('shuffle').onclick=()=>{setOrderMode(state,'random');render();};
  $('options').onclick=()=>{if(graded)return;state.optionOrders[pair.id]=shuffle(choices).map(p=>p.id);render();};
- $('reset').onclick=()=>{const attempts=state.attempts,misses=state.misses;state=fresh(state.scope);state.attempts=attempts;state.misses=misses;render();};
+ $('reset').onclick=()=>{const attempts=state.attempts,misses=state.misses;state=fresh(state.scope,1,state.orderMode);state.attempts=attempts;state.misses=misses;render();};
  const onKey=event=>{
   if(!alive||host.closest('[hidden]')||event.repeat||event.isComposing||event.defaultPrevented||event.target.closest?.('input,textarea,select,button,a'))return;
   if(!graded&&/^[1-4]$/.test(event.key)){event.preventDefault();grade(choices[Number(event.key)-1].id);}
