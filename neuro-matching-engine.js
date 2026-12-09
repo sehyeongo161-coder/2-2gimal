@@ -1,4 +1,4 @@
-import { CATEGORIES } from './neuro-matching-data.js';
+import { CATEGORIES } from './neuro-matching-data.js?v=20261210-expanded-9';
 export function shuffle(items,random=Math.random){
  const out=[...items];
  for(let i=out.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[out[i],out[j]]=[out[j],out[i]];}
@@ -18,7 +18,7 @@ export function restore(value){
  if(![value.matched,value.wrong].every(a=>Array.isArray(a)&&new Set(a).size===a.length&&a.every(id=>allowedIds.has(id))))return fresh(value.scope);
  const ids=value.queue.flatMap(g=>Array.isArray(g.ids)?g.ids:[]);
  if(new Set(ids).size!==ids.length||value.queue.some(g=>!allowed.some(c=>c.id===g.category)||!Array.isArray(g.ids)||!g.ids.length||g.ids.some(id=>categoryOf(id)?.id!==g.category)))return fresh(value.scope);
- if(value.phase==='first'&&(ids.length!==allowedIds.size||ids.some(id=>!allowedIds.has(id))))return fresh(value.scope);
+ if(value.phase==='first'&&ids.some(id=>!allowedIds.has(id)))return fresh(value.scope);
  if(value.matched.some(id=>!value.queue[value.index].ids.includes(id)))return fresh(value.scope);
  if(!['set','round','attempts','misses'].every(k=>Number.isInteger(value[k])&&value[k]>=0))return fresh(value.scope);
  const restored=structuredClone(value);
@@ -32,6 +32,23 @@ export function restore(value){
  for(const [id,result] of Object.entries(restored.results))if(!ids.includes(id)||typeof result!=='boolean')return fresh(value.scope);
  restored.matched=restored.queue[restored.index].ids.filter(id=>Object.hasOwn(restored.results,id));
  if(!restored.queue[restored.index].ids.includes(restored.position))restored.position=null;
+ if(restored.phase==='first'){
+  const savedPosition=restored.position||restored.queue[restored.index].ids.find(id=>!Object.hasOwn(restored.results,id))||restored.queue[restored.index].ids[0];
+  const queued=new Set(ids);
+  for(const category of allowed){
+   const missing=category.pairs.filter(p=>!queued.has(p.id)).map(p=>p.id);
+   if(!missing.length)continue;
+   const group=restored.queue.find(g=>g.category===category.id);
+   if(group)group.ids.push(...missing);else restored.queue.push({category:category.id,ids:missing});
+  }
+  if(restored.orderMode==='ordered'){
+   const categoryRank=new Map(CATEGORIES.map((c,i)=>[c.id,i]));
+   const pairRank=new Map(CATEGORIES.flatMap(c=>c.pairs).map((p,i)=>[p.id,i]));
+   restored.queue.sort((a,b)=>categoryRank.get(a.category)-categoryRank.get(b.category));
+   for(const group of restored.queue)group.ids.sort((a,b)=>pairRank.get(a)-pairRank.get(b));
+  }
+  selectQuestion(restored,savedPosition);
+ }
  return restored;
 }
 export function roundIds(state){return state.queue.flatMap(g=>g.ids);}

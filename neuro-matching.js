@@ -1,5 +1,5 @@
-import { CATEGORIES } from './neuro-matching-data.js';
-import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle,roundIds,selectQuestion,setOrderMode } from './neuro-matching-engine.js?v=20261210-options-8';
+import { CATEGORIES } from './neuro-matching-data.js?v=20261210-expanded-9';
+import { fresh,restore,current,answer,complete,advance,optionsFor,shuffle,roundIds,selectQuestion,setOrderMode } from './neuro-matching-engine.js?v=20261210-expanded-9';
 
 export function pathogenesisBlank(pair){
  const readings={肝:'간',肺:'폐',火:'화',風:'풍',熱:'열'},value=pair.term.slice(-1);
@@ -26,7 +26,7 @@ export async function createNeuroMatching(host,{uid,load,save}){
  host.innerHTML=`<div class="sanghan-mode-nav"><button type="button" aria-pressed="true">암기표 객관식</button></div>
  <div class="summary-card"><div class="summary-title"><strong>신경정신과 · 암기표</strong><div class="summary-metrics"><span data-nm="stage"></span><span data-nm="progress"></span><span data-nm="attempts"></span></div></div><div class="track"><div class="track-fill" data-nm="bar"></div></div></div>
  <section class="content-card nm-content"><div class="study-head"><h2>암기표</h2></div>
- <div class="controls"><select data-nm="scope" aria-label="학습 범주"><option value="all">전체 범주</option>${CATEGORIES.map(c=>`<option value="${c.id}">${c.title}</option>`).join('')}</select><select data-nm="order" aria-label="문제 출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><button class="summary-action" type="button" data-nm="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button><button class="summary-action" type="button" data-nm="options" title="같은 범주에서 오답 선지 구성과 순서를 다시 뽑기">↺ 선지 변경</button><button class="summary-action" type="button" data-nm="reset">새로고침</button></div>
+ <div class="controls"><select data-nm="scope" aria-label="학습 범주"><option value="all">전체 범주</option>${CATEGORIES.map(c=>`<option value="${c.id}">${c.number}. ${c.title}</option>`).join('')}</select><select data-nm="order" aria-label="문제 출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><button class="summary-action" type="button" data-nm="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button><button class="summary-action" type="button" data-nm="options" title="같은 범주에서 오답 선지 구성과 순서를 다시 뽑기">↺ 선지 변경</button><button class="summary-action" type="button" data-nm="reset">새로고침</button></div>
  <div data-nm="quiz"><nav class="bj-number-strip" data-nm="numbers" aria-label="신경정신과 문제 번호 바로가기"></nav>
  <div class="question-head"><span class="question-count" data-nm="count"></span><div class="question-navigation"><button type="button" data-nm="prior">← 이전</button><button type="button" data-nm="forward">다음 →</button></div></div>
  <h3 class="question-number" data-nm="number"></h3><div class="question-meta" data-nm="category"></div>
@@ -56,7 +56,7 @@ export async function createNeuroMatching(host,{uid,load,save}){
   $('bar').style.width=(done/ids.length*100)+'%';
   $('count').textContent=(ids.indexOf(pair.id)+1)+' / '+ids.length;
   $('number').textContent=numbers.get(pair.id)+'번';
-  $('category').textContent=current(state).category.title;
+  $('category').textContent=current(state).category.number+'. '+current(state).category.title;
   $('options').disabled=graded;saveLabel();
  }
  function renderNumbers(){
@@ -94,7 +94,8 @@ export async function createNeuroMatching(host,{uid,load,save}){
   $('reveal').hidden=true;$('next').hidden=false;$('feedback').hidden=false;
   $('verdict').className=correct?'feedback-good':'feedback-bad';
   $('verdict').textContent=correct?'O · 정답':'X · 정답: '+(blank?blank.answer+'('+blank.reading+')':pair.term);
-  $('explanation').textContent=blank?pair.term+' · '+pair.definition:pair.term+' · '+pair.definition;
+  $('explanation').textContent=pair.term+' · '+pair.definition+(pair.note?'\n'+pair.note:'')+(current(state).category.note?'\n'+current(state).category.note:'');
+  $('explanation').style.whiteSpace='pre-line';
  }
  function render(id){
   $('quiz').style.paddingBottom='';

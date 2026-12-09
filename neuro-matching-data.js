@@ -1,3 +1,4 @@
+import { EXTRA_CATEGORIES } from './neuro-extra-data.js?v=20261210-expanded-9';
 // 본2-2 신정 기말 족보정리(19~22)_won.pdf. 페이지는 원본 PDF 기준.
 // 불확실한 복기 사례는 제외하고 본문의 정의·감별 설명을 사용한다.
 export const CATEGORIES = [
@@ -129,5 +130,6 @@ export const CATEGORIES = [
  ['ICD','국제질병분류 · WHO 제정 · 정신질환을 포함한 모든 질병을 분류함'],
  ['DSM','진단 및 통계편람 · 미국정신의학회(APA) 제정 · 정신장애 진단기준'],
  ['KCD','한국표준질병사인분류 · ICD 기반의 국내 분류체계 · 의무기록, 보험급여, 질병·사망원인 통계에 사용']
- ]}
-].map(category=>({...category,pairs:category.pairs.map(([term,definition],i)=>({id:category.id+'-'+i,term,definition}))}));
+ ]},
+ ...EXTRA_CATEGORIES
+].map((category,categoryIndex)=>({...category,number:categoryIndex+1,pairs:category.pairs.map(([term,definition,note],i)=>({id:category.id+'-'+i,term,definition,...(note?{note}:{})}))}));

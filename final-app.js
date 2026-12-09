@@ -390,7 +390,7 @@ async function ensureNeuro(){
  const userId=uid,epoch=++neuroEpoch;
  const progressRef=doc(db,'users',userId,'progress','final-2026-neuro-choice-v1');
  neuroLoading=(async()=>{
-  const {createNeuroMatching}=await import('./neuro-matching.js?v=20261210-options-8');
+  const {createNeuroMatching}=await import('./neuro-matching.js?v=20261210-expanded-9');
   const controller=await createNeuroMatching($('neuro-host'),{
    uid:userId,
    load:async()=>{const snapshot=await getDoc(progressRef);return snapshot.exists()?snapshot.data().matching:null;},
