@@ -94,6 +94,7 @@ export async function createNeuroMatching(host,{uid,load,save}){
   $('explanation').textContent=blank?pair.term+' · '+pair.definition:pair.term+' · '+pair.definition;
  }
  function render(id){
+  $('quiz').style.paddingBottom='';
   let transition='';
   if(id)selectQuestion(state,id);
   const group=current(state);
@@ -118,7 +119,15 @@ export async function createNeuroMatching(host,{uid,load,save}){
  function grade(choice){
   if(graded)return;const correct=answer(state,pair.id,choice);if(correct===null)return;
   graded=true;persist();controls();renderNumbers();showResult();$('transition').textContent='';
-  $('next').focus({preventScroll:true});$('feedback').scrollIntoView({block:'nearest',behavior:motion()});
+  $('next').focus({preventScroll:true});
+  const answered=pair.id;
+  requestAnimationFrame(()=>{
+   if(!alive||!graded||pair.id!==answered||host.closest('[hidden]'))return;
+   const viewport=window.visualViewport,height=viewport?.height||window.innerHeight;
+   $('quiz').style.paddingBottom=Math.ceil(height*.4)+'px';
+   const rect=$('next').getBoundingClientRect();
+   window.scrollBy({top:rect.top+rect.height/2-(viewport?.offsetTop||0)-height*.6,behavior:motion()});
+  });
  }
  function motion(){return matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';}
  function focusQuestion(){if($('quiz').getBoundingClientRect().top<0)$('quiz').scrollIntoView({block:'start',behavior:motion()});}
