@@ -193,7 +193,7 @@ export async function mountWenbing(host,adapter){
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #e0e6ee;word-break:keep-all}th{background:#f0f5fb}td:first-child{font-weight:700;width:24%}.table-wrap{overflow-x:auto;margin:16px 0 30px}#summary h3{margin-top:24px}.summary-row{background:#eaf2fc} .summary-card{background:linear-gradient(120deg,#f0f6ff,#fff)}.verdict{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px 20px;border:2px solid;border-radius:13px;font-size:22px;font-weight:850;line-height:1.4}.verdict-symbol{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border-radius:50%;font-size:38px;font-weight:900;background:#fff}.verdict.ok{color:#126136;background:#e3f5e9;border-color:#21864d}.verdict.bad{color:#a71d2a;background:#fff0f1;border-color:#d33145}.verdict.reveal{color:#244d83;background:#eaf2fc;border-color:#527bad}.option span:nth-child(2){flex:1}.option.correct{border:2px solid #21864d;color:#125e34;font-weight:750}.option.wrong{border:2px solid #d33145;color:#a71d2a;font-weight:750}.option-mark{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;font-size:24px;font-weight:900;color:#fff;align-self:center}.correct .option-mark{background:#21864d}.wrong .option-mark{background:#c5243b}.numbers .ok,.numbers .bad{font-weight:850;border-width:2px}.number-mark{display:block;font-size:15px;font-weight:900;line-height:1.1}@media(max-width:590px){.verdict{padding:12px;font-size:20px}.verdict-symbol{flex-basis:48px;width:48px;height:48px;font-size:32px}}
 #quiz>.controls{display:grid;grid-template-columns:minmax(100px,1fr) auto auto auto auto;gap:8px;align-items:center}#quiz>.controls select{width:100%;max-width:100%;min-width:0;font-size:14px;padding:8px 24px 8px 10px}#quiz>.controls .check{white-space:nowrap;padding:0;font-size:13px}#quiz>.controls .summary-action{white-space:nowrap;font-size:13px;padding:8px 10px}@media(max-width:590px){#quiz>.controls{grid-template-columns:minmax(72px,1fr) auto auto auto;gap:6px}#quiz #unit,#quiz #bank{grid-column:1/-1}#quiz>.controls select{font-size:13px;padding-left:8px}#quiz>.controls .summary-action{font-size:12px;padding:8px}#quiz>.controls .check{font-size:12px}}
 .numbers{position:relative}
-#numbers{display:block;overflow:visible;padding:0;margin-bottom:18px}
+#numbers{display:flex;overflow-x:auto;padding:4px 2px 12px;margin-bottom:18px}
 .topic-group{border:1px solid #dde6f1;border-radius:10px;margin-bottom:7px;background:#fff}
 .topic-group summary{cursor:pointer;list-style-position:inside;padding:10px 12px;font-size:14px;font-weight:750;color:#315b86}
 .topic-group[open]{border-color:#8baed5;background:#f8fbff}
@@ -202,7 +202,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
 #question{scroll-margin-top:16px}</style>
  <div class="card summary-card"><div class="top"><h2>온병학 · 족보 연습</h2><span id="save-status" class="muted" role="status"></span></div><div class="top"><span id="progress" class="muted"></span><span id="attempts" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
  <div class="card"><nav class="nav" aria-label="온병학 학습 화면"><button type="button" data-view="quiz" aria-current="true">퀴즈</button><button type="button" data-view="summary" aria-current="false">암기표</button><button type="button" data-view="reference" aria-current="false">원본·정리본 PDF</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
- <section id="quiz"><div class="controls"><select id="bank" aria-label="학습 카테고리"><option value="original">족보 원본</option><option value="variant">족보 변형문제</option><option value="practice">족보 기반 연습문제</option><option value="gagam">가감법</option><option value="memory">약재 구성</option><option value="dosing">복용법</option><option value="all">전체 문제</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="type-mc" type="checkbox" checked>객관식</label><label class="check"><input id="type-short" type="checkbox" checked>단답형</label><label class="check"><input id="wrong" type="checkbox">오답만</label><button id="restart" class="summary-action" type="button">↻ 새로고침</button><button id="shuffle" class="summary-action" type="button">⇄ 셔플</button></div>
+ <section id="quiz"><div class="controls"><select id="bank" aria-label="학습 카테고리"><option value="original">족보 원본</option><option value="variant">족보 변형문제</option><option value="practice">족보 기반 연습문제</option><option value="gagam">가감법</option><option value="memory">약재 구성</option><option value="dosing">복용법</option><option value="all">전체 문제</option></select><select id="unit" aria-label="단원 선택" hidden><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="type-mc" type="checkbox" checked>객관식</label><label class="check"><input id="type-short" type="checkbox" checked>단답형</label><label class="check"><input id="wrong" type="checkbox">오답만</label><button id="restart" class="summary-action" type="button">↻ 새로고침</button><button id="shuffle" class="summary-action" type="button">⇄ 셔플</button></div>
  <p id="round-notice" class="writing-tip" role="status" aria-live="polite" style="white-space:pre-wrap"></p><div id="round-complete" class="empty" hidden><h3 id="round-complete-title"></h3><p id="round-complete-detail" class="muted"></p><button id="new-set" class="primary" type="button">새 세트 시작</button></div><div id="empty" class="empty" hidden>선택한 조건에 해당하는 문제가 없습니다. 카테고리나 문제 형식을 확인해 주세요.</div><div id="question"><nav id="numbers" class="numbers" aria-label="온병학 문제 번호"></nav><div class="top"><span id="position" class="muted"></span><div><button id="prior" type="button">이전</button> <button id="skip" type="button">다음</button></div></div><p id="meta" class="muted"></p><p id="original-note" class="muted" hidden></p><div id="topic-label" class="topic-label"></div><p id="stem" class="stem"></p><div id="verdict" class="verdict" role="status" hidden></div><div id="options"><div id="short-wrap"><label for="short-answer" class="muted">약재 독음으로 입력하고 채점하기를 누르세요. 약재를 나열하는 답은 순서와 상관없이 채점합니다.</label><textarea id="short-answer" rows="3" aria-label="단답형 답 입력" style="display:block;width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd9e9;border-radius:10px;margin-top:10px;resize:vertical"></textarea></div><div id="gagam-fields" hidden><p class="muted">각 칸에 약재만 입력하세요. 순서 무관 · 한글/한자 가능 · 쉼표나 띄어쓰기로 구분 (붙여 써도 가능). 해당 없는 칸은 비워 두세요.</p><label style="display:block;margin-top:10px">+ 추가<textarea id="gagam-add" rows="2" aria-label="추가 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">− 제거<textarea id="gagam-remove" rows="2" aria-label="제거 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">감량<textarea id="gagam-reduce" rows="1" aria-label="감량 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><p class="muted">마황을 줄이는 것은 ‘감량’ 칸에 적습니다. 제거와 구별합니다.</p></div></div><div id="mc-options" aria-label="객관식 선지"></div><div class="actions"><button id="auto-grade" class="primary" type="button" hidden>채점하기</button><button id="reveal" type="button">정답 보기</button><button id="next" class="primary" type="button" hidden>다음 문제</button><button id="related" type="button">해당 부분 보기</button></div><div id="feedback" class="feedback" hidden aria-live="polite"></div></div></section>
  <section id="summary" hidden><div class="controls"><select id="summary-unit" aria-label="암기표 단원"><option value="all">전체 단원</option></select><button id="return" type="button">퀴즈로</button></div><div id="tables"></div></section>
 <section id="reference" hidden>
@@ -235,17 +235,30 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   return chain;
  }
  function save(){state.updatedAt=Date.now();pending=true;try{localStorage.setItem(key,JSON.stringify(state));}catch{}void flush();}
- function questionTopic(q){return $('bank').value==='memory'?compositionTopic(q):contentTopic(q);}
- function availableTopics(){const source=$('bank').value==='memory'?COMPOSITION_TOPICS:CONTENT_TOPICS;return source.filter(t=>QUESTIONS.some(q=>matchesBank(q)&&matchesType(q)&&questionTopic(q)?.key===t.key));}
- function units(){
+ const BANKS=[['original','족보 원본'],['variant','족보 변형문제'],['practice','족보 기반 연습문제'],['gagam','가감법'],['memory','약재 구성'],['dosing','복용법'],['all','전체 문제']];
+ function activeBank(){return $('bank').value.split('|')[0];}
+ function questionTopic(q,bank=activeBank()){return bank==='memory'?compositionTopic(q):contentTopic(q);}
+ function availableTopics(bank=activeBank()){const source=bank==='memory'?COMPOSITION_TOPICS:CONTENT_TOPICS;return source.filter(t=>QUESTIONS.some(q=>matchesBank(q,bank)&&matchesType(q)&&questionTopic(q,bank)?.key===t.key));}
+ function units(selection=$('bank').value||'original'){
+  const selected=selection;
+  $('bank').replaceChildren();
+  for(const [bank,title] of BANKS){
+   const group=document.createElement('optgroup');group.label=title;
+   const all=document.createElement('option');all.value=bank;all.textContent=title+' · 전체';group.append(all);
+   for(const topic of availableTopics(bank)){const o=document.createElement('option');o.value=bank+'|'+topic.key;o.textContent=topic.title;group.append(o);}
+   $('bank').append(group);
+  }
+  $('bank').value=selected;
+  const topic=selected.split('|')[1]||'all';
   $('unit').replaceChildren();
   const all=document.createElement('option');all.value='all';all.textContent='전체 범주';$('unit').append(all);
-  for(const topic of availableTopics()){const o=document.createElement('option');o.value=topic.key;o.textContent=topic.title;$('unit').append(o);}
-  $('unit').value='all';
+  for(const t of availableTopics()){const o=document.createElement('option');o.value=t.key;o.textContent=t.title;$('unit').append(o);}
+  $('unit').value=availableTopics().some(t=>t.key===topic)?topic:'all';
+  if(topic!=='all'&&$('unit').value==='all')$('bank').value=activeBank();
  }
  for(const [gi,g] of GROUPS.entries()){const o=document.createElement('option');o.value=String(gi);o.textContent=g.title;$('summary-unit').append(o);}
  units();
- function matchesBank(q,bank=$('bank').value){
+ function matchesBank(q,bank=activeBank()){
   if(bank==='all')return true;
   if(bank==='gagam')return q.kind==='gagam-choice'||q.kind==='memory'&&q.gi<3;
   if(bank==='memory')return q.kind==='memory'&&(q.gi===3||q.gi===4);
@@ -253,12 +266,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   return q.kind===bank;
  }
  function matchesType(q){return q.options?$('type-mc').checked:$('type-short').checked;}
- function topicRank(q){const source=$('bank').value==='memory'?COMPOSITION_TOPICS:CONTENT_TOPICS;return source.findIndex(t=>t.key===questionTopic(q)?.key);}
+ function topicRank(q){const source=activeBank()==='memory'?COMPOSITION_TOPICS:CONTENT_TOPICS;return source.findIndex(t=>t.key===questionTopic(q)?.key);}
  function scope(){
   const selected=$('unit').value;
   return QUESTIONS.filter(q=>matchesBank(q)&&matchesType(q)&&(selected==='all'||questionTopic(q)?.key===selected)).sort((a,b)=>topicRank(a)-topicRank(b));
  }
- const practiceKey=()=>$('bank').value+':'+$('unit').value+':'+($('wrong').checked?'wrong':'all')+':types:'+($('type-mc').checked?'mc':'')+($('type-short').checked?'short':'');
+ const practiceKey=()=>activeBank()+':'+$('unit').value+':'+($('wrong').checked?'wrong':'all')+':types:'+($('type-mc').checked?'mc':'')+($('type-short').checked?'short':'');
  function baseItems(){return scope().filter(q=>!$('wrong').checked||state.history[q.id]?.lastCorrect===false);}
  function arrange(ids){
   const buckets=new Map();for(const id of ids){const q=QUESTIONS.find(q=>q.id===id);if(!q)continue;const rank=topicRank(q);if(!buckets.has(rank))buckets.set(rank,[]);buckets.get(rank).push(id);}
@@ -306,17 +319,13 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   const buckets=new Map();
   items.forEach((q,i)=>{const topic=questionTopic(q);if(!buckets.has(topic.key))buckets.set(topic.key,{topic,rows:[]});buckets.get(topic.key).rows.push({q,i});});
   for(const {topic,rows} of buckets.values()){
-   const group=document.createElement('details');group.className='topic-group';group.open=rows.some(({q})=>q===current);
-   const summary=document.createElement('summary');summary.textContent=topic.title+' · '+rows.length+'문제';group.append(summary);
-   const strip=document.createElement('div');strip.className='numbers';
    for(const {q,i} of rows){
     const number=localNumbers.get(q.id),b=document.createElement('button');b.type='button';b.textContent=String(number);b.dataset.question=q.id;
     b.className=(q===current?'current ':'')+(Object.hasOwn(s.answers,q.id)?s.answers[q.id]?'ok':'bad':'');
     if(Object.hasOwn(s.answers,q.id)){const mark=document.createElement('span');mark.className='number-mark';mark.textContent=s.answers[q.id]?'O':'X';b.append(mark);}
     b.setAttribute('aria-label',topic.title+' · '+number+'번 · '+q.stem);
-    if(q===current)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();focusCurrentAnswer();};strip.append(b);
+    if(q===current)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();focusCurrentAnswer();};nav.append(b);
    }
-   group.append(strip);nav.append(group);
   }
   const activeId=current?.id;
   requestAnimationFrame(()=>{
@@ -343,7 +352,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   $('round-complete-title').textContent=s.set+'세트 완료!';
   $('round-complete-detail').textContent='총 '+s.baseIds.length+'문제를 모두 맞혔습니다.'+(s.pass>1?' 오답 '+(s.pass-1)+'회차까지 마쳤습니다.':'');
   current=complete?null:items[pos]||null;graded=false;$('question').hidden=!current;$('empty').hidden=complete||!!current;if(!current)return;
-  numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=($('bank').value==='memory'?'약재 구성 · '+compositionTopic(current)?.title:GROUPS[current.gi].title)+' · '+(current.options?'객관식':'단답형')+(current.source?' · '+current.source+(current.kind==='original'?' · '+current.originalNo:' 기반 변형'):'');
+  numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=(activeBank()==='memory'?'약재 구성 · '+compositionTopic(current)?.title:GROUPS[current.gi].title)+' · '+(current.options?'객관식':'단답형')+(current.source?' · '+current.source+(current.kind==='original'?' · '+current.originalNo:' 기반 변형'):'');
   $('original-note').textContent=current.note||'';$('original-note').hidden=!current.note;
   $('topic-label').textContent=questionTopic(current).title+' · '+displayNumber(current)+'번';
   $('stem').textContent=current.stem;$('short-answer').value='';$('short-answer').readOnly=false;$('feedback').hidden=true;$('verdict').hidden=true;$('verdict').replaceChildren();$('next').hidden=true;$('reveal').hidden=false;
@@ -404,7 +413,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  }
  function tables(){
   const dest=$('tables');dest.replaceChildren();
-  if($('bank').value==='memory'){
+  if(activeBank()==='memory'){
    for(const topic of COMPOSITION_TOPICS){
     const h=document.createElement('h3');h.textContent=topic.title;dest.append(h);
     const wrap=document.createElement('div');wrap.className='table-wrap';
@@ -426,9 +435,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   const qs=QUESTIONS.filter(q=>state.history[q.id]?.attempts).sort((a,b)=>state.history[b.id].wrong-state.history[a.id].wrong);
   $('metrics').textContent='학습 '+qs.length+' / '+QUESTIONS.length+' · 오답 '+qs.reduce((s,q)=>s+state.history[q.id].wrong,0)+'회';const dest=$('stat-items');dest.replaceChildren();
   if(!qs.length)dest.textContent='아직 풀이 기록이 없습니다.';
-  for(const q of qs){const b=document.createElement('button');b.type='button';b.className='stat';b.textContent=q.stem+' · 오답 '+state.history[q.id].wrong+' / '+state.history[q.id].attempts+'회';b.onclick=()=>{$('bank').value=q.kind==='memory'?(q.gi<3?'gagam':q.gi===5?'dosing':'memory'):q.kind==='gagam-choice'?'gagam':q.kind;$('type-mc').checked=!!q.options;$('type-short').checked=!q.options;units();$('unit').value=questionTopic(q).key;$('wrong').checked=false;rebuild();pos=items.indexOf(q);select('quiz');};dest.append(b);}
+  for(const q of qs){const b=document.createElement('button');b.type='button';b.className='stat';b.textContent=q.stem+' · 오답 '+state.history[q.id].wrong+' / '+state.history[q.id].attempts+'회';b.onclick=()=>{$('bank').value=q.kind==='memory'?(q.gi<3?'gagam':q.gi===5?'dosing':'memory'):q.kind==='gagam-choice'?'gagam':q.kind;$('type-mc').checked=!!q.options;$('type-short').checked=!q.options;const targetBank=activeBank();units(targetBank+'|'+questionTopic(q,targetBank).key);$('wrong').checked=false;rebuild();pos=items.indexOf(q);select('quiz');};dest.append(b);}
  }
- function select(name){view=name;root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===name)));for(const id of ['quiz','summary','stats','reference'])$(id).hidden=id!==name;if(name==='quiz')render();if(name==='summary'){$('summary-unit').hidden=$('bank').value==='memory';tables();}if(name==='reference')showReference();if(name==='stats')stats();}
+ function select(name){view=name;root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===name)));for(const id of ['quiz','summary','stats','reference'])$(id).hidden=id!==name;if(name==='quiz')render();if(name==='summary'){$('summary-unit').hidden=activeBank()==='memory';tables();}if(name==='reference')showReference();if(name==='stats')stats();}
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{highlight=null;select(b.dataset.view);});
  $('bank').onchange=()=>{units();rebuild();};
  const changeTypes=()=>{units();rebuild();};$('type-mc').onchange=changeTypes;$('type-short').onchange=changeTypes;$('unit').onchange=rebuild;$('order').onchange=()=>{const s=practice();s.ids=arrange(s.ids);if($('order').value==='ordered')s.ids.sort((a,b)=>QUESTIONS.findIndex(q=>q.id===a)-QUESTIONS.findIndex(q=>q.id===b));save();rebuild();};$('wrong').onchange=rebuild;
