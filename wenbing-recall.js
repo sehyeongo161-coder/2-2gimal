@@ -1,9 +1,9 @@
 import { makeRound, roundFinished, settleRound } from './wenbing-round.js?v=20261210-5';
 import { GAGAM_CHOICES } from './wenbing-gagam-choice.js?v=20261210-5';
 import { DOCUMENTS, referencesFor, pageImage } from './wenbing-references.js?v=20261210-5';
-import { gradeShort } from './wenbing-short.js?v=20261210-4';
+import { gradeShort } from './wenbing-short.js?v=20261210-8';
 import { GAGAM_SPECS, gradeGagam } from './wenbing-gagam.js?v=20261210-3';
-import { GROUPS as MEMORY_GROUPS } from './wenbing-data.js?v=20261210-1';
+import { GROUPS as MEMORY_GROUPS } from './wenbing-data.js?v=20261210-8';
 import { PRACTICE_GROUPS } from './wenbing-practice-data.js?v=20261210-2';
 const GROUPS=[...MEMORY_GROUPS,...PRACTICE_GROUPS.map(g=>({title:g.title,columns:['문제','정답·해설'],rows:g.questions.map(q=>[q.stem,q.answer+'\n'+q.explanation])})),{title:'11. 가감법 객관식',columns:['문제','정답·해설'],rows:GAGAM_CHOICES.map(q=>[q.stem,q.answer+'\n'+q.explanation])}];
 export const QUESTIONS=[
@@ -24,7 +24,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  <div class="card summary-card"><div class="top"><h2>온병학 · 족보 연습</h2><span id="save-status" class="muted" role="status"></span></div><div class="top"><span id="progress" class="muted"></span><span id="attempts" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
  <div class="card"><nav class="nav" aria-label="온병학 학습 화면"><button type="button" data-view="quiz" aria-current="true">퀴즈</button><button type="button" data-view="summary" aria-current="false">암기표</button><button type="button" data-view="reference" aria-current="false">족보 PDF</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
  <section id="quiz"><div class="controls"><select id="bank" aria-label="학습 카테고리"><option value="practice">족보 기반 연습문제</option><option value="gagam">가감법</option><option value="memory">약재 구성</option><option value="dosing">복용법</option><option value="all">전체 문제</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="type-mc" type="checkbox" checked>객관식</label><label class="check"><input id="type-short" type="checkbox" checked>단답형</label><label class="check"><input id="wrong" type="checkbox">오답만</label><button id="restart" class="summary-action" type="button">↻ 새로고침</button><button id="shuffle" class="summary-action" type="button">⇄ 셔플</button></div>
- <p id="round-notice" class="writing-tip" role="status" aria-live="polite" style="white-space:pre-wrap"></p><div id="round-complete" class="empty" hidden><h3 id="round-complete-title"></h3><p id="round-complete-detail" class="muted"></p><button id="new-set" class="primary" type="button">새 세트 시작</button></div><div id="empty" class="empty" hidden>선택한 조건에 해당하는 문제가 없습니다. 카테고리나 문제 형식을 확인해 주세요.</div><div id="question"><nav id="numbers" class="numbers" aria-label="온병학 문제 번호"></nav><div class="top"><span id="position" class="muted"></span><div><button id="prior" type="button">이전</button> <button id="skip" type="button">다음</button></div></div><p id="meta" class="muted"></p><p id="stem" class="stem"></p><div id="verdict" class="verdict" role="status" hidden></div><div id="options"><div id="short-wrap"><label for="short-answer" class="muted">답을 떠올려 입력한 뒤 정답을 확인하세요. 단답형 연습문제는 입력 후 ‘채점하기’를 누르세요.</label><textarea id="short-answer" rows="3" placeholder="단답형 답 입력 (입력 없이 정답 확인도 가능)" aria-label="단답형 답 입력" style="display:block;width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd9e9;border-radius:10px;margin-top:10px;resize:vertical"></textarea></div><div id="gagam-fields" hidden><p class="muted">각 칸에 약재만 입력하세요. 순서 무관 · 한글/한자 가능 · 쉼표나 띄어쓰기로 구분 (붙여 써도 가능). 해당 없는 칸은 비워 두세요.</p><label style="display:block;margin-top:10px">+ 추가<textarea id="gagam-add" rows="2" aria-label="추가 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">− 제거<textarea id="gagam-remove" rows="2" aria-label="제거 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">감량<textarea id="gagam-reduce" rows="1" aria-label="감량 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><p class="muted">마황을 줄이는 것은 ‘감량’ 칸에 적습니다. 제거와 구별합니다.</p></div></div><div id="mc-options" aria-label="객관식 선지"></div><div class="actions"><button id="auto-grade" class="primary" type="button" hidden>채점하기</button><button id="reveal" type="button">정답 보기</button><button id="self-correct" type="button" hidden>O · 맞았습니다</button><button id="self-wrong" type="button" hidden>X · 틀렸습니다</button><button id="next" class="primary" type="button" hidden>다음 문제</button><button id="related" type="button">해당 부분 보기</button></div><div id="feedback" class="feedback" hidden aria-live="polite"></div></div></section>
+ <p id="round-notice" class="writing-tip" role="status" aria-live="polite" style="white-space:pre-wrap"></p><div id="round-complete" class="empty" hidden><h3 id="round-complete-title"></h3><p id="round-complete-detail" class="muted"></p><button id="new-set" class="primary" type="button">새 세트 시작</button></div><div id="empty" class="empty" hidden>선택한 조건에 해당하는 문제가 없습니다. 카테고리나 문제 형식을 확인해 주세요.</div><div id="question"><nav id="numbers" class="numbers" aria-label="온병학 문제 번호"></nav><div class="top"><span id="position" class="muted"></span><div><button id="prior" type="button">이전</button> <button id="skip" type="button">다음</button></div></div><p id="meta" class="muted"></p><p id="stem" class="stem"></p><div id="verdict" class="verdict" role="status" hidden></div><div id="options"><div id="short-wrap"><label for="short-answer" class="muted">약재 독음으로 입력하고 채점하기를 누르세요. 약재를 나열하는 답은 순서와 상관없이 채점합니다.</label><textarea id="short-answer" rows="3" placeholder="단답형 답 입력 (입력 없이 정답 확인도 가능)" aria-label="단답형 답 입력" style="display:block;width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd9e9;border-radius:10px;margin-top:10px;resize:vertical"></textarea></div><div id="gagam-fields" hidden><p class="muted">각 칸에 약재만 입력하세요. 순서 무관 · 한글/한자 가능 · 쉼표나 띄어쓰기로 구분 (붙여 써도 가능). 해당 없는 칸은 비워 두세요.</p><label style="display:block;margin-top:10px">+ 추가<textarea id="gagam-add" rows="2" aria-label="추가 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">− 제거<textarea id="gagam-remove" rows="2" aria-label="제거 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">감량<textarea id="gagam-reduce" rows="1" aria-label="감량 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><p class="muted">마황을 줄이는 것은 ‘감량’ 칸에 적습니다. 제거와 구별합니다.</p></div></div><div id="mc-options" aria-label="객관식 선지"></div><div class="actions"><button id="auto-grade" class="primary" type="button" hidden>채점하기</button><button id="reveal" type="button">정답 보기</button><button id="next" class="primary" type="button" hidden>다음 문제</button><button id="related" type="button">해당 부분 보기</button></div><div id="feedback" class="feedback" hidden aria-live="polite"></div></div></section>
  <section id="summary" hidden><div class="controls"><select id="summary-unit" aria-label="암기표 단원"><option value="all">전체 단원</option></select><button id="return" type="button">퀴즈로</button></div><div id="tables"></div></section>
 <section id="reference" hidden>
  <div class="top"><h3>족보 원문</h3><button id="reference-return" type="button">문제로 돌아가기</button></div>
@@ -133,9 +133,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   $('round-complete-detail').textContent='총 '+s.baseIds.length+'문제를 모두 맞혔습니다.'+(s.pass>1?' 오답 '+(s.pass-1)+'회차까지 마쳤습니다.':'');
   current=complete?null:items[pos]||null;graded=false;$('question').hidden=!current;$('empty').hidden=complete||!!current;if(!current)return;
   numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=GROUPS[current.gi].title+' · '+(current.options?'객관식':'단답형')+(current.source?' · '+current.source+' 기반 변형':'');
-  $('stem').textContent=current.stem;$('short-answer').value='';$('short-answer').readOnly=false;$('short-answer').placeholder=current.kind==='practice'?'답 입력 후 채점하기 (약재·증상 나열 순서 무관, 순서를 묻는 문제는 순서대로)':'단답형 답 입력';$('self-correct').hidden=true;$('self-wrong').hidden=true;$('feedback').hidden=true;$('verdict').hidden=true;$('verdict').replaceChildren();$('next').hidden=true;$('reveal').hidden=false;
+  $('stem').textContent=current.stem;$('short-answer').value='';$('short-answer').readOnly=false;$('short-answer').placeholder='예: 오미자 인삼 맥문동 · 약재 순서 무관';$('feedback').hidden=true;$('verdict').hidden=true;$('verdict').replaceChildren();$('next').hidden=true;$('reveal').hidden=false;
   const auto=!!GAGAM_SPECS[current.id];
-  $('short-wrap').hidden=auto;$('gagam-fields').hidden=!auto;$('auto-grade').hidden=!(auto||(!current.options&&current.kind==='practice'));
+  $('short-wrap').hidden=auto;$('gagam-fields').hidden=!auto;$('auto-grade').hidden=!!current.options;
   for(const kind of ['add','remove','reduce']){$('gagam-'+kind).value='';$('gagam-'+kind).readOnly=false;}
   $('options').hidden=!!current.options;$('mc-options').hidden=!current.options;$('mc-options').replaceChildren();
   if(current.options)choicesFor(current,shuffle).forEach((answer,i)=>{
@@ -146,8 +146,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  }
  function grade(answer,selected=null,autoResult=null){
   if(disposed||graded||!current)return;
-  const revealed=answer===null,correct=answer===true,manualReveal=revealed&&current.kind==='memory';
-  if(!manualReveal){
+  const revealed=answer===null,correct=answer===true;
+  {
    graded=true;
    const old=state.history[current.id]||{attempts:0,wrong:0};
    state.history[current.id]={attempts:old.attempts+1,wrong:old.wrong+(correct?0:1),lastCorrect:correct,lastAt:Date.now()};
@@ -161,9 +161,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   $('feedback').textContent='정답: '+current.answer+(current.explanation?'\n\n해설: '+current.explanation:'')+(autoResult?.details.length?'\n\n입력 확인:\n'+autoResult.details.join('\n'):'');
   if(current.options)for(const b of $('mc-options').children){b.disabled=true;b.classList.toggle('correct',b.dataset.answer===current.answer);b.classList.toggle('wrong',selected===b.dataset.answer&&selected!==current.answer);}
   $('feedback').hidden=false;$('reveal').hidden=true;
-  $('self-correct').hidden=!manualReveal;$('self-wrong').hidden=!manualReveal;
-  $('next').hidden=manualReveal;$('next').textContent=roundFinished(practice())?'회차 결과 보기':'다음 문제';
-  const target=manualReveal?$('self-correct'):$('next');
+  
+  $('next').hidden=false;$('next').textContent=roundFinished(practice())?'회차 결과 보기':'다음 문제';
+  const target=$('next');
   target.focus({preventScroll:true});
   const answered=current;
   requestAnimationFrame(()=>{
@@ -210,12 +210,12 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  const changeTypes=()=>{units();rebuild();};$('type-mc').onchange=changeTypes;$('type-short').onchange=changeTypes;$('unit').onchange=rebuild;$('order').onchange=()=>{const s=practice();s.ids=arrange(s.ids);if($('order').value==='ordered')s.ids.sort((a,b)=>QUESTIONS.findIndex(q=>q.id===a)-QUESTIONS.findIndex(q=>q.id===b));save();rebuild();};$('wrong').onchange=rebuild;
  $('restart').onclick=startNewSet;$('new-set').onclick=startNewSet;
  $('shuffle').onclick=()=>{$('order').value='random';const s=practice();s.ids=shuffle(s.ids);save();rebuild();};
- $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{if(graded)move(1);};$('reveal').onclick=()=>grade(null);
- $('auto-grade').onclick=()=>{
+ $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{if(graded)move(1);};$('reveal').onclick=()=>{if(current?.options)grade(null);else submitShort();};
+ const submitShort=()=>{
   const input=Object.fromEntries(['add','remove','reduce'].map(kind=>[kind,$('gagam-'+kind).value]));
   const result=GAGAM_SPECS[current?.id]?gradeGagam(current.id,input):gradeShort(current?.id,$('short-answer').value);if(result)grade(result.correct,null,result);
  };
- $('self-correct').onclick=()=>grade(true);$('self-wrong').onclick=()=>grade(false);
+ $('auto-grade').onclick=submitShort;
  $('related').onclick=()=>{const ref=referencesFor(current)[0];if(ref){referenceDoc=ref.doc;referencePage=ref.page;}referenceZoom=100;select('reference');};
  $('return').onclick=()=>select('quiz');$('summary-unit').onchange=()=>{highlight=null;tables();};
 

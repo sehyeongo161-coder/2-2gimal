@@ -92,7 +92,7 @@ async function ensureWenbing(){
  const targetUid=uid,epoch=wenbingEpoch,host=$('wenbing-host');
  host.textContent='문제를 불러오는 중…';
  wenbingLoading=(async()=>{
-  const {mountWenbing}=await import('./wenbing-recall.js?v=20261210-7');
+  const {mountWenbing}=await import('./wenbing-recall.js?v=20261210-8');
   if(!authenticated||uid!==targetUid||epoch!==wenbingEpoch)return;
   host.textContent='';
   const controller=await mountWenbing(host,{
