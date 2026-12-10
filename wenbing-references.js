@@ -632,7 +632,7 @@ const REFERENCES = {
     }
   ]
 };
-export function referencesFor(q){return REFERENCES[q?.id]||[];}
+export function referencesFor(q){return REFERENCES[q?.referenceId||q?.id]||[];}
 export function pageImage(doc,page){
  const info=DOCUMENTS[doc];if(!info||!Number.isInteger(page)||page<1||page>info.pages)throw new Error('INVALID_REFERENCE_PAGE');
  return './wenbing-references/past-'+doc+'-'+(doc==='18-21'?String(page).padStart(2,'0'):page)+'.jpg';
