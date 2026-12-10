@@ -1,15 +1,29 @@
 export const DOCUMENTS = {
   "22": {
     "id": "22",
-    "title": "22학번 족보",
+    "title": "22학번 복기 정리본",
     "file": "./wenbing-references/past-22.pdf",
     "pages": 7
   },
   "18-21": {
     "id": "18-21",
-    "title": "18·21학번 통합 족보",
+    "title": "18·21학번 족보 정리본",
     "file": "./wenbing-references/past-18-21.pdf",
     "pages": 20
+  },
+  "original18": {
+    "id": "original18",
+    "title": "18학번 족보 원본",
+    "file": "./wenbing-references/original-18.pdf",
+    "pages": 5,
+    "imagePrefix": "original-18-"
+  },
+  "original21": {
+    "id": "original21",
+    "title": "21학번 족보 원본",
+    "file": "./wenbing-references/original-21.pdf",
+    "pages": 2,
+    "imagePrefix": "original-21-"
   }
 };
 const REFERENCES = {
@@ -633,8 +647,9 @@ const REFERENCES = {
     }
   ]
 };
-export function referencesFor(q){return REFERENCES[q?.referenceId||q?.id]||[];}
+export function referencesFor(q){return q?.originalReference?[q.originalReference]:REFERENCES[q?.referenceId||q?.id]||[];}
 export function pageImage(doc,page){
  const info=DOCUMENTS[doc];if(!info||!Number.isInteger(page)||page<1||page>info.pages)throw new Error('INVALID_REFERENCE_PAGE');
+ if(info.imagePrefix)return './wenbing-references/'+info.imagePrefix+page+'.jpg';
  return './wenbing-references/past-'+doc+'-'+(doc==='18-21'?String(page).padStart(2,'0'):page)+'.jpg';
 }
