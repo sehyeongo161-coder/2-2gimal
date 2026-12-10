@@ -1,13 +1,11 @@
-import { GROUPS } from './wenbing-data.js?v=20261210-1';
-export const topic = text => {
- const last=[...text].at(-1)?.codePointAt(0);
- return text+((last>=0xac00&&last<=0xd7a3&&(last-0xac00)%28!==0)?'은':'는');
-};
-export const QUESTIONS=GROUPS.flatMap((g,gi)=>g.rows.flatMap((row,ri)=>row.slice(1).map((answer,ci)=>({id:`wen-${gi}-${ri}-${ci+1}`,gi,ri,column:ci+1,answer,stem:row[0],detail:row.map((v,i)=>g.columns[i]+': '+v).join('\n')}))));
-export function choicesFor(q,shuffle){
- const others=[...new Set(GROUPS[q.gi].rows.map(row=>row[q.column]))].filter(x=>x!==q.answer);
- return shuffle([q.answer,...shuffle(others).slice(0,3)]);
-}
+import { GROUPS as MEMORY_GROUPS } from './wenbing-data.js?v=20261210-1';
+import { PRACTICE_GROUPS } from './wenbing-practice-data.js?v=20261210-2';
+const GROUPS=[...MEMORY_GROUPS,...PRACTICE_GROUPS.map(g=>({title:g.title,columns:['문제','정답·해설'],rows:g.questions.map(q=>[q.stem,q.answer+'\n'+q.explanation])}))];
+export const QUESTIONS=[
+ ...MEMORY_GROUPS.flatMap((g,gi)=>g.rows.map((row,ri)=>({id:`wen-${gi}-${ri}-1`,gi,ri,answer:row[1],stem:row[0],kind:'memory'}))),
+ ...PRACTICE_GROUPS.flatMap((g,i)=>g.questions.map((q,ri)=>({...q,id:`wen-practice-${i}-${ri}`,gi:MEMORY_GROUPS.length+i,ri,kind:'practice',source:g.source})))
+];
+export function choicesFor(q,shuffle){return shuffle(q.options||[]);}
 export async function mountWenbing(host,adapter){
  const root=host.shadowRoot||host.attachShadow({mode:'open'});
  root.innerHTML=`<style>
@@ -15,12 +13,12 @@ export async function mountWenbing(host,adapter){
 .summary-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.summary-tools button{font-size:13px;min-height:36px;padding:6px 10px}.summary-tools .check{font-size:13px}.zoom-label{font-size:13px;color:#718094;min-width:42px;text-align:center}.image-viewer{height:78vh;min-height:400px;overflow:auto;border:1px solid #e0e6ee;border-radius:10px;background:#e9edf3;scroll-behavior:auto;overscroll-behavior:contain}.page-sheet{position:relative;width:100%;background:#fff;line-height:0}.page-sheet img{display:block;width:100%;height:auto;max-width:none}.highlight-layer{position:absolute;inset:0;pointer-events:none}.summary-highlight{position:absolute;background:rgba(255,222,74,.36);outline:1px solid rgba(213,153,20,.55);border-radius:2px;mix-blend-mode:multiply}.image-error{padding:24px;line-height:1.7;color:#a05c2b;font-size:14px}
  
 table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{text-align:left;vertical-align:top;padding:12px;border-bottom:1px solid #e0e6ee;word-break:keep-all}th{background:#f0f5fb}td:first-child{font-weight:700;width:24%}.table-wrap{overflow-x:auto;margin:16px 0 30px}#summary h3{margin-top:24px}.summary-row{background:#eaf2fc} .summary-card{background:linear-gradient(120deg,#f0f6ff,#fff)}.verdict{display:flex;align-items:center;gap:14px;margin:16px 0;padding:16px 20px;border:2px solid;border-radius:13px;font-size:22px;font-weight:850;line-height:1.4}.verdict-symbol{display:grid;place-items:center;flex:0 0 56px;width:56px;height:56px;border-radius:50%;font-size:38px;font-weight:900;background:#fff}.verdict.ok{color:#126136;background:#e3f5e9;border-color:#21864d}.verdict.bad{color:#a71d2a;background:#fff0f1;border-color:#d33145}.verdict.reveal{color:#244d83;background:#eaf2fc;border-color:#527bad}.option span:nth-child(2){flex:1}.option.correct{border:2px solid #21864d;color:#125e34;font-weight:750}.option.wrong{border:2px solid #d33145;color:#a71d2a;font-weight:750}.option-mark{display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;border-radius:50%;font-size:24px;font-weight:900;color:#fff;align-self:center}.correct .option-mark{background:#21864d}.wrong .option-mark{background:#c5243b}.numbers .ok,.numbers .bad{font-weight:850;border-width:2px}.number-mark{display:block;font-size:15px;font-weight:900;line-height:1.1}@media(max-width:590px){.verdict{padding:12px;font-size:20px}.verdict-symbol{flex-basis:48px;width:48px;height:48px;font-size:32px}}
-#quiz>.controls{display:grid;grid-template-columns:minmax(100px,1fr) auto auto auto auto;gap:8px;align-items:center}#quiz>.controls select{width:100%;max-width:100%;min-width:0;font-size:14px;padding:8px 24px 8px 10px}#quiz>.controls .check{white-space:nowrap;padding:0;font-size:13px}#quiz>.controls .summary-action{white-space:nowrap;font-size:13px;padding:8px 10px}@media(max-width:590px){#quiz>.controls{grid-template-columns:minmax(72px,1fr) auto auto auto;gap:6px}#quiz #unit{grid-column:1/-1}#quiz>.controls select{font-size:13px;padding-left:8px}#quiz>.controls .summary-action{font-size:12px;padding:8px}#quiz>.controls .check{font-size:12px}}
+#quiz>.controls{display:grid;grid-template-columns:minmax(100px,1fr) auto auto auto auto;gap:8px;align-items:center}#quiz>.controls select{width:100%;max-width:100%;min-width:0;font-size:14px;padding:8px 24px 8px 10px}#quiz>.controls .check{white-space:nowrap;padding:0;font-size:13px}#quiz>.controls .summary-action{white-space:nowrap;font-size:13px;padding:8px 10px}@media(max-width:590px){#quiz>.controls{grid-template-columns:minmax(72px,1fr) auto auto auto;gap:6px}#quiz #unit,#quiz #bank{grid-column:1/-1}#quiz>.controls select{font-size:13px;padding-left:8px}#quiz>.controls .summary-action{font-size:12px;padding:8px}#quiz>.controls .check{font-size:12px}}
 .numbers{position:relative}#question{scroll-margin-top:16px}</style>
- <div class="card summary-card"><div class="top"><h2>온병학 · 암기표</h2><span id="save-status" class="muted" role="status"></span></div><div class="top"><span id="progress" class="muted"></span><span id="attempts" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
+ <div class="card summary-card"><div class="top"><h2>온병학 · 족보 연습</h2><span id="save-status" class="muted" role="status"></span></div><div class="top"><span id="progress" class="muted"></span><span id="attempts" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
  <div class="card"><nav class="nav" aria-label="온병학 학습 화면"><button type="button" data-view="quiz" aria-current="true">퀴즈</button><button type="button" data-view="summary" aria-current="false">암기표</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
- <section id="quiz"><div class="controls"><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong" type="checkbox">오답만</label><button id="restart" class="summary-action" type="button">↻ 새로고침</button><button id="shuffle" class="summary-action" type="button">⇄ 셔플</button></div>
- <div id="empty" class="empty" hidden>해당하는 문제가 없습니다.</div><div id="question"><nav id="numbers" class="numbers" aria-label="온병학 문제 번호"></nav><div class="top"><span id="position" class="muted"></span><div><button id="prior" type="button">이전</button> <button id="skip" type="button">다음</button></div></div><p id="meta" class="muted"></p><p id="stem" class="stem"></p><div id="verdict" class="verdict" role="status" hidden></div><div id="options"><label for="short-answer" class="muted">답을 떠올려 입력한 뒤 정답을 확인하세요. 한자·약재 순서는 직접 비교합니다.</label><textarea id="short-answer" rows="3" placeholder="단답형 답 입력 (입력 없이 정답 확인도 가능)" aria-label="단답형 답 입력" style="display:block;width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd9e9;border-radius:10px;margin-top:10px;resize:vertical"></textarea></div><div class="actions"><button id="reveal" type="button">정답 보기</button><button id="self-correct" type="button" hidden>O · 맞았습니다</button><button id="self-wrong" type="button" hidden>X · 틀렸습니다</button><button id="next" class="primary" type="button" hidden>다음 문제</button><button id="related" type="button">해당 부분 정리</button></div><div id="feedback" class="feedback" hidden aria-live="polite"></div></div></section>
+ <section id="quiz"><div class="controls"><select id="bank" aria-label="학습 유형"><option value="practice">족보 기반 연습문제</option><option value="memory">가감법·약재 단답형</option><option value="all">전체 문제</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong" type="checkbox">오답만</label><button id="restart" class="summary-action" type="button">↻ 새로고침</button><button id="shuffle" class="summary-action" type="button">⇄ 셔플</button></div>
+ <div id="empty" class="empty" hidden>해당하는 문제가 없습니다.</div><div id="question"><nav id="numbers" class="numbers" aria-label="온병학 문제 번호"></nav><div class="top"><span id="position" class="muted"></span><div><button id="prior" type="button">이전</button> <button id="skip" type="button">다음</button></div></div><p id="meta" class="muted"></p><p id="stem" class="stem"></p><div id="verdict" class="verdict" role="status" hidden></div><div id="options"><label for="short-answer" class="muted">답을 떠올려 입력한 뒤 정답을 확인하세요. 한자·약재 순서는 직접 비교합니다.</label><textarea id="short-answer" rows="3" placeholder="단답형 답 입력 (입력 없이 정답 확인도 가능)" aria-label="단답형 답 입력" style="display:block;width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd9e9;border-radius:10px;margin-top:10px;resize:vertical"></textarea></div><div id="mc-options" aria-label="객관식 선지"></div><div class="actions"><button id="reveal" type="button">정답 보기</button><button id="self-correct" type="button" hidden>O · 맞았습니다</button><button id="self-wrong" type="button" hidden>X · 틀렸습니다</button><button id="next" class="primary" type="button" hidden>다음 문제</button><button id="related" type="button">해당 부분 정리</button></div><div id="feedback" class="feedback" hidden aria-live="polite"></div></div></section>
  <section id="summary" hidden><div class="controls"><select id="summary-unit" aria-label="암기표 단원"><option value="all">전체 단원</option></select><button id="return" type="button">퀴즈로</button></div><div id="tables"></div></section>
  <section id="stats" hidden><h3>내 오답 통계</h3><div id="metrics" class="stats-metrics"></div><div id="stat-items"></div></section></div>`;
  const $=id=>root.getElementById(id),key='final-2026-wenbing-v1:'+adapter.uid;
@@ -44,9 +42,20 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   return chain;
  }
  function save(){state.updatedAt=Date.now();pending=true;try{localStorage.setItem(key,JSON.stringify(state));}catch{}void flush();}
- for(const [gi,g] of GROUPS.entries())for(const id of ['unit','summary-unit']){const o=document.createElement('option');o.value=String(gi);o.textContent=g.title;$(id).append(o);}
- function scope(){return QUESTIONS.filter(q=>$('unit').value==='all'||q.gi===Number($('unit').value));}
- const practiceKey=()=>$('unit').value+':'+($('wrong').checked?'wrong':'all');
+ function units(){
+  const selected=$('bank').value;
+  $('unit').replaceChildren();
+  const all=document.createElement('option');all.value='all';all.textContent='전체 단원';$('unit').append(all);
+  for(const [gi,g] of GROUPS.entries()){
+   if(selected==='memory'&&gi>=MEMORY_GROUPS.length||selected==='practice'&&gi<MEMORY_GROUPS.length)continue;
+   const o=document.createElement('option');o.value=String(gi);o.textContent=g.title;$('unit').append(o);
+  }
+  $('unit').value='all';
+ }
+ for(const [gi,g] of GROUPS.entries()){const o=document.createElement('option');o.value=String(gi);o.textContent=g.title;$('summary-unit').append(o);}
+ units();
+ function scope(){return QUESTIONS.filter(q=>($('bank').value==='all'||q.kind===$('bank').value)&&($('unit').value==='all'||q.gi===Number($('unit').value)));}
+ const practiceKey=()=>$('bank').value+':'+$('unit').value+':'+($('wrong').checked?'wrong':'all');
  function baseItems(){return scope().filter(q=>!$('wrong').checked||state.history[q.id]?.lastCorrect===false);}
  function practice(){
   const key=practiceKey(),allowed=new Set(scope().map(q=>q.id));
@@ -100,11 +109,16 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  }
  function render(){
   metrics();current=items[pos]||null;graded=false;$('question').hidden=!current;$('empty').hidden=!!current;if(!current)return;
-  numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=GROUPS[current.gi].title;
+  numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=GROUPS[current.gi].title+' · '+(current.options?'객관식':'단답형')+(current.source?' · '+current.source+' 기반 변형':'');
   $('stem').textContent=current.stem;$('short-answer').value='';$('short-answer').readOnly=false;$('self-correct').hidden=true;$('self-wrong').hidden=true;$('feedback').hidden=true;$('verdict').hidden=true;$('verdict').replaceChildren();$('next').hidden=true;$('reveal').hidden=false;
-
+  $('options').hidden=!!current.options;$('mc-options').hidden=!current.options;$('mc-options').replaceChildren();
+  if(current.options)choicesFor(current,shuffle).forEach((answer,i)=>{
+   const b=document.createElement('button');b.type='button';b.className='option';b.dataset.answer=answer;
+   const n=document.createElement('span');n.textContent=String(i+1);const t=document.createElement('span');t.textContent=answer;
+   b.append(n,t);b.onclick=()=>grade(answer===current.answer,answer);$('mc-options').append(b);
+  });
  }
- function grade(answer){
+ function grade(answer,selected=null){
   if(disposed||graded||!current)return;
   const revealed=answer===null,correct=answer===true;
   if(!revealed){
@@ -118,7 +132,8 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   $('short-answer').readOnly=true;
   const verdict=$('verdict');verdict.className='verdict '+(revealed?'reveal':correct?'ok':'bad');
   verdict.textContent=revealed?'정답 확인 · 직접 비교한 뒤 O/X를 눌러 주세요':correct?'O · 맞았습니다':'X · 다시 외워보세요';verdict.hidden=false;
-  $('feedback').textContent='정답: '+current.answer;
+  $('feedback').textContent='정답: '+current.answer+(current.explanation?'\n\n해설: '+current.explanation:'');
+  if(current.options)for(const b of $('mc-options').children){b.disabled=true;b.classList.toggle('correct',b.dataset.answer===current.answer);b.classList.toggle('wrong',selected===b.dataset.answer&&selected!==current.answer);}
   $('feedback').hidden=false;$('reveal').hidden=true;
   $('self-correct').hidden=!revealed;$('self-wrong').hidden=!revealed;
   $('next').hidden=revealed;
@@ -166,11 +181,11 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   const qs=QUESTIONS.filter(q=>state.history[q.id]?.attempts).sort((a,b)=>state.history[b.id].wrong-state.history[a.id].wrong);
   $('metrics').textContent='학습 '+qs.length+' / '+QUESTIONS.length+' · 오답 '+qs.reduce((s,q)=>s+state.history[q.id].wrong,0)+'회';const dest=$('stat-items');dest.replaceChildren();
   if(!qs.length)dest.textContent='아직 풀이 기록이 없습니다.';
-  for(const q of qs){const b=document.createElement('button');b.type='button';b.className='stat';b.textContent=q.stem+' · 오답 '+state.history[q.id].wrong+' / '+state.history[q.id].attempts+'회';b.onclick=()=>{$('unit').value=String(q.gi);$('wrong').checked=false;rebuild();pos=items.indexOf(q);select('quiz');};dest.append(b);}
+  for(const q of qs){const b=document.createElement('button');b.type='button';b.className='stat';b.textContent=q.stem+' · 오답 '+state.history[q.id].wrong+' / '+state.history[q.id].attempts+'회';b.onclick=()=>{$('bank').value=q.kind;units();$('unit').value=String(q.gi);$('wrong').checked=false;rebuild();pos=items.indexOf(q);select('quiz');};dest.append(b);}
  }
  function select(name){view=name;root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===name)));for(const id of ['quiz','summary','stats'])$(id).hidden=id!==name;if(name==='quiz')render();if(name==='summary')tables();if(name==='stats')stats();}
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{highlight=null;select(b.dataset.view);});
- $('unit').onchange=rebuild;$('order').onchange=rebuild;$('wrong').onchange=rebuild;
+ $('bank').onchange=()=>{units();rebuild();};$('unit').onchange=rebuild;$('order').onchange=rebuild;$('wrong').onchange=rebuild;
  $('restart').onclick=()=>{for(const q of scope())delete state.round[q.id];delete state.practice[practiceKey()];save();rebuild();};
  $('shuffle').onclick=()=>{$('order').value='random';const s=practice();s.ids=shuffle(s.ids);save();rebuild();};
  $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{if(graded)move(1);};$('reveal').onclick=()=>grade(null);
