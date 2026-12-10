@@ -1,10 +1,10 @@
 import { VARIANT_GROUPS } from './wenbing-variant-data.js?v=20261210-10';
 import { makeRound, roundFinished, settleRound } from './wenbing-round.js?v=20261210-5';
 import { GAGAM_CHOICES } from './wenbing-gagam-choice.js?v=20261210-5';
-import { DOCUMENTS, referencesFor, pageImage } from './wenbing-references.js?v=20261210-5';
-import { gradeShort } from './wenbing-short.js?v=20261210-10';
+import { DOCUMENTS, referencesFor, pageImage } from './wenbing-references.js?v=20261210-11';
+import { gradeShort } from './wenbing-short.js?v=20261210-11';
 import { GAGAM_SPECS, gradeGagam } from './wenbing-gagam.js?v=20261210-3';
-import { GROUPS as MEMORY_GROUPS } from './wenbing-data.js?v=20261210-8';
+import { GROUPS as MEMORY_GROUPS } from './wenbing-data.js?v=20261210-11';
 import { PRACTICE_GROUPS } from './wenbing-practice-data.js?v=20261210-2';
 const GROUPS=[...MEMORY_GROUPS,...PRACTICE_GROUPS.map(g=>({title:g.title,columns:['문제','정답·해설'],rows:g.questions.map(q=>[q.stem,q.answer+'\n'+q.explanation])})),{title:'11. 가감법 객관식',columns:['문제','정답·해설'],rows:GAGAM_CHOICES.map(q=>[q.stem,q.answer+'\n'+q.explanation])},...VARIANT_GROUPS.map(g=>({title:g.title,columns:['문제','정답·해설'],rows:g.questions.map(q=>[q.stem,q.answer+'\n'+q.explanation])}))];
 export const QUESTIONS=[
@@ -13,6 +13,81 @@ export const QUESTIONS=[
  ...GAGAM_CHOICES.map((q,ri)=>({...q,gi:MEMORY_GROUPS.length+PRACTICE_GROUPS.length,ri})),
  ...VARIANT_GROUPS.flatMap((g,i)=>g.questions.map((q,ri)=>({...q,gi:MEMORY_GROUPS.length+PRACTICE_GROUPS.length+1+i,ri,source:g.source})))
 ];
+export const COMPOSITION_TOPICS=[
+  {
+    "key": "rx-eungyo",
+    "title": "1. 은교산",
+    "ids": [
+      "wen-4-0-1"
+    ]
+  },
+  {
+    "key": "rx-wigyeong",
+    "title": "2. 위경탕",
+    "ids": [
+      "wen-4-1-1"
+    ]
+  },
+  {
+    "key": "rx-seonbaek",
+    "title": "3. 선백승기탕",
+    "ids": [
+      "wen-4-2-1"
+    ]
+  },
+  {
+    "key": "rx-soham",
+    "title": "4. 소함흉탕가지실",
+    "ids": [
+      "wen-4-3-1"
+    ]
+  },
+  {
+    "key": "rx-baekho",
+    "title": "5. 백호탕",
+    "ids": [
+      "wen-3-0-1"
+    ]
+  },
+  {
+    "key": "rx-cheonggung",
+    "title": "6. 청궁탕",
+    "ids": [
+      "wen-3-5-1"
+    ]
+  },
+  {
+    "key": "rx-sambo",
+    "title": "7. 개규삼보",
+    "ids": [
+      "wen-3-3-1"
+    ]
+  },
+  {
+    "key": "rx-saengmaek",
+    "title": "8. 생맥산",
+    "ids": [
+      "wen-3-1-1",
+      "wen-3-2-1"
+    ]
+  },
+  {
+    "key": "rx-sasam",
+    "title": "9. 사삼맥동탕",
+    "ids": [
+      "wen-3-6-1"
+    ]
+  },
+  {
+    "key": "rx-ojeup",
+    "title": "10. 오즙음",
+    "ids": [
+      "wen-3-4-1"
+    ]
+  }
+];
+export function compositionRank(q){const i=COMPOSITION_TOPICS.findIndex(t=>t.ids.includes(q.id));return i<0?999:i;}
+function compositionTopic(q){return COMPOSITION_TOPICS.find(t=>t.ids.includes(q.id));}
 export function choicesFor(q,shuffle){return shuffle(q.options||[]);}
 export function bindAnswerEnter(field,submit,canSubmit=()=>true){
  let composing=false,pending=false;
@@ -80,6 +155,10 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   const selected=$('bank').value;
   $('unit').replaceChildren();
   const all=document.createElement('option');all.value='all';all.textContent='전체 단원';$('unit').append(all);
+  if(selected==='memory'){
+   for(const topic of COMPOSITION_TOPICS){if(!QUESTIONS.some(q=>topic.ids.includes(q.id)&&matchesType(q)))continue;const o=document.createElement('option');o.value=topic.key;o.textContent=topic.title;$('unit').append(o);}
+   $('unit').value='all';return;
+  }
   for(const [gi,g] of GROUPS.entries()){
    if(!QUESTIONS.some(q=>q.gi===gi&&matchesBank(q,selected)&&matchesType(q)))continue;
    const o=document.createElement('option');o.value=String(gi);o.textContent=g.title;$('unit').append(o);
@@ -96,7 +175,11 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   return q.kind===bank;
  }
  function matchesType(q){return q.options?$('type-mc').checked:$('type-short').checked;}
- function scope(){return QUESTIONS.filter(q=>matchesBank(q)&&matchesType(q)&&($('unit').value==='all'||q.gi===Number($('unit').value)));}
+ function scope(){
+  const selected=$('unit').value,composition=$('bank').value==='memory';
+  const qs=QUESTIONS.filter(q=>matchesBank(q)&&matchesType(q)&&(selected==='all'||(composition?compositionTopic(q)?.key===selected:q.gi===Number(selected))));
+  return composition?qs.sort((a,b)=>compositionRank(a)-compositionRank(b)):qs;
+ }
  const practiceKey=()=>$('bank').value+':'+$('unit').value+':'+($('wrong').checked?'wrong':'all')+':types:'+($('type-mc').checked?'mc':'')+($('type-short').checked?'short':'');
  function baseItems(){return scope().filter(q=>!$('wrong').checked||state.history[q.id]?.lastCorrect===false);}
  function arrange(ids){return $('order').value==='random'?shuffle(ids):[...ids];}
@@ -112,6 +195,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
    const added=baseItems().map(q=>q.id).filter(id=>!s.baseIds.includes(id));
    if(added.length){s.baseIds.push(...added);s.ids=arrange([...s.ids,...added]);s.phase='active';s.notice='';}
   }
+  if($('bank').value==='memory'&&$('order').value==='ordered')s.ids.sort((a,b)=>compositionRank({id:a})-compositionRank({id:b}));
   return s;
  }
  function practiceItems(s){return s.ids.map(id=>QUESTIONS.find(q=>q.id===id)).filter(Boolean);}
@@ -134,12 +218,13 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   $('attempts').textContent='누적 '+qs.reduce((n,q)=>n+(state.history[q.id]?.attempts||0),0)+'회';
   $('progress-bar').style.width=(total?done/total*100:0)+'%';
  }
+ function displayNumber(q){return $('bank').value==='memory'?scope().indexOf(q)+1:QUESTIONS.indexOf(q)+1;}
  function numbers(){
   const nav=$('numbers');nav.replaceChildren();
-  items.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(QUESTIONS.indexOf(q)+1);
+  items.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(displayNumber(q));
    b.className=(q===current?'current ':'')+(Object.hasOwn(practice().answers,q.id)?practice().answers[q.id]?'ok':'bad':'');
    if(Object.hasOwn(practice().answers,q.id)){const mark=document.createElement('span');mark.className='number-mark';mark.textContent=practice().answers[q.id]?'O':'X';b.append(mark);}
-   b.setAttribute('aria-label',String(QUESTIONS.indexOf(q)+1)+' · '+q.stem+(Object.hasOwn(practice().answers,q.id)?practice().answers[q.id]?' · 정답':' · 오답':''));if(q===current)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();};nav.append(b);
+   b.setAttribute('aria-label',String(displayNumber(q))+' · '+q.stem+(Object.hasOwn(practice().answers,q.id)?practice().answers[q.id]?' · 정답':' · 오답':''));if(q===current)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();};nav.append(b);
   });
   const activeId=current?.id;
   requestAnimationFrame(()=>{
@@ -156,7 +241,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   $('round-complete-title').textContent=s.set+'세트 완료!';
   $('round-complete-detail').textContent='총 '+s.baseIds.length+'문제를 모두 맞혔습니다.'+(s.pass>1?' 오답 '+(s.pass-1)+'회차까지 마쳤습니다.':'');
   current=complete?null:items[pos]||null;graded=false;$('question').hidden=!current;$('empty').hidden=complete||!!current;if(!current)return;
-  numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=GROUPS[current.gi].title+' · '+(current.options?'객관식':'단답형')+(current.source?' · '+current.source+' 기반 변형':'');
+  numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=($('bank').value==='memory'?'약재 구성 · '+compositionTopic(current)?.title:GROUPS[current.gi].title)+' · '+(current.options?'객관식':'단답형')+(current.source?' · '+current.source+' 기반 변형':'');
   $('stem').textContent=current.stem;$('short-answer').value='';$('short-answer').readOnly=false;$('feedback').hidden=true;$('verdict').hidden=true;$('verdict').replaceChildren();$('next').hidden=true;$('reveal').hidden=false;
   const auto=!!GAGAM_SPECS[current.id];
   $('short-wrap').hidden=auto;$('gagam-fields').hidden=!auto;$('auto-grade').hidden=!!current.options;
@@ -215,6 +300,17 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  }
  function tables(){
   const dest=$('tables');dest.replaceChildren();
+  if($('bank').value==='memory'){
+   for(const topic of COMPOSITION_TOPICS){
+    const h=document.createElement('h3');h.textContent=topic.title;dest.append(h);
+    const wrap=document.createElement('div');wrap.className='table-wrap';
+    const table=document.createElement('table'),head=table.createTHead().insertRow();
+    for(const label of ['문제','정답']){const th=document.createElement('th');th.textContent=label;head.append(th);}
+    const body=table.createTBody();
+    for(const id of topic.ids){const q=QUESTIONS.find(q=>q.id===id);if(!q)continue;const row=body.insertRow();row.insertCell().textContent=q.stem;row.insertCell().textContent=q.answer;}
+    wrap.append(table);dest.append(wrap);
+   }return;
+  }
   GROUPS.forEach((g,gi)=>{if($('summary-unit').value!=='all'&&gi!==Number($('summary-unit').value))return;
    const h=document.createElement('h3');h.textContent=g.title;dest.append(h);const wrap=document.createElement('div');wrap.className='table-wrap';const table=document.createElement('table'),head=table.createTHead().insertRow();
    for(const name of g.columns){const th=document.createElement('th');th.scope='col';th.textContent=name;head.append(th);}
@@ -226,9 +322,9 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   const qs=QUESTIONS.filter(q=>state.history[q.id]?.attempts).sort((a,b)=>state.history[b.id].wrong-state.history[a.id].wrong);
   $('metrics').textContent='학습 '+qs.length+' / '+QUESTIONS.length+' · 오답 '+qs.reduce((s,q)=>s+state.history[q.id].wrong,0)+'회';const dest=$('stat-items');dest.replaceChildren();
   if(!qs.length)dest.textContent='아직 풀이 기록이 없습니다.';
-  for(const q of qs){const b=document.createElement('button');b.type='button';b.className='stat';b.textContent=q.stem+' · 오답 '+state.history[q.id].wrong+' / '+state.history[q.id].attempts+'회';b.onclick=()=>{$('bank').value=q.kind==='memory'?(q.gi<3?'gagam':q.gi===5?'dosing':'memory'):q.kind==='gagam-choice'?'gagam':q.kind;$('type-mc').checked=!!q.options;$('type-short').checked=!q.options;units();$('unit').value=String(q.gi);$('wrong').checked=false;rebuild();pos=items.indexOf(q);select('quiz');};dest.append(b);}
+  for(const q of qs){const b=document.createElement('button');b.type='button';b.className='stat';b.textContent=q.stem+' · 오답 '+state.history[q.id].wrong+' / '+state.history[q.id].attempts+'회';b.onclick=()=>{$('bank').value=q.kind==='memory'?(q.gi<3?'gagam':q.gi===5?'dosing':'memory'):q.kind==='gagam-choice'?'gagam':q.kind;$('type-mc').checked=!!q.options;$('type-short').checked=!q.options;units();$('unit').value=$('bank').value==='memory'?compositionTopic(q).key:String(q.gi);$('wrong').checked=false;rebuild();pos=items.indexOf(q);select('quiz');};dest.append(b);}
  }
- function select(name){view=name;root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===name)));for(const id of ['quiz','summary','stats','reference'])$(id).hidden=id!==name;if(name==='quiz')render();if(name==='summary')tables();if(name==='reference')showReference();if(name==='stats')stats();}
+ function select(name){view=name;root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===name)));for(const id of ['quiz','summary','stats','reference'])$(id).hidden=id!==name;if(name==='quiz')render();if(name==='summary'){$('summary-unit').hidden=$('bank').value==='memory';tables();}if(name==='reference')showReference();if(name==='stats')stats();}
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{highlight=null;select(b.dataset.view);});
  $('bank').onchange=()=>{units();rebuild();};
  const changeTypes=()=>{units();rebuild();};$('type-mc').onchange=changeTypes;$('type-short').onchange=changeTypes;$('unit').onchange=rebuild;$('order').onchange=()=>{const s=practice();s.ids=arrange(s.ids);if($('order').value==='ordered')s.ids.sort((a,b)=>QUESTIONS.findIndex(q=>q.id===a)-QUESTIONS.findIndex(q=>q.id===b));save();rebuild();};$('wrong').onchange=rebuild;

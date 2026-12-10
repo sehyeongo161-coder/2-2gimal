@@ -13,6 +13,7 @@ export const DOCUMENTS = {
   }
 };
 const REFERENCES = {
+  "wen-3-6-1":[{"doc":"18-21","page":20}],
   "wen-0-0-1": [
     {
       "doc": "18-21",
