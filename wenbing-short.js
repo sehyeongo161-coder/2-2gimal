@@ -17,8 +17,8 @@ const SPECS={
  'wen-practice-3-5':{terms:[['인삼','人蔘'],['맥문동','麥門冬','맥동','麥冬'],['오미자','五味子'],['익기렴음','익기염음','益氣斂陰']]}
 };
 const normalize=s=>String(s||'').normalize('NFKC').replace(/(?:구성약재|구성약물|구성|약재|효능|효과|정답|답안)\s*[:：]?/gu,'').replace(/[\s,，、·ㆍ.。;；:：()（）/→➡➜>+＝=\-]+/gu,'');
-export function gradeShort(id,input){
- const spec=SPECS[id];if(!spec)return null;
+export function gradeShort(id,input,overrideSpec=null){
+ const spec=overrideSpec||SPECS[id];if(!spec)return null;
  const terms=spec.terms.map(xs=>xs.map(normalize)),lexicon=terms.flatMap((xs,index)=>xs.map(alias=>({index,alias}))).sort((a,b)=>b.alias.length-a.alias.length);
  let value=normalize(input);if(spec.dosing)value=value.replace(/(?:달인물|달인것|탕하|湯下|탕|湯|물)$/u,'');let unknown='',seen=[];
  while(value){
@@ -30,7 +30,7 @@ export function gradeShort(id,input){
  if(spec.minimum){if(seen.length<spec.minimum)details.push('서로 다른 약재 '+spec.minimum+'가지 필요 · 현재 '+seen.length+'가지');}
  else if(missing.length)details.push('누락: '+missing.map(i=>spec.terms[i][0]).join('·'));
  if(unknown)details.push('불필요하거나 인식하지 못한 입력: '+unknown);
- if(spec.ordered&&seen.some((v,i)=>v!==i))details.push('순서: 상국음 → 은교산 → 백호탕');
+ if(spec.ordered&&seen.some((v,i)=>v!==i))details.push('순서: '+spec.terms.map(xs=>xs[0]).join(' → '));
  return {correct:details.length===0,details};
 }
 export const SHORT_AUTO_IDS=Object.keys(SPECS);
