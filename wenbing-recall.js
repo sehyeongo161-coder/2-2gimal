@@ -202,7 +202,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  function advancePractice(s){return settleRound(s,{random:$('order').value==='random',shuffle});}
  function rebuild(){
   const s=practice();advancePractice(s);items=practiceItems(s);
-  const next=items.findIndex(q=>!Object.hasOwn(s.answers,q.id));pos=Math.max(0,next);save();render();
+  const next=items.findIndex(q=>!Object.hasOwn(s.answers,q.id));pos=Math.max(0,next);save();render();focusCurrentAnswer();
  }
  function startNewSet(){
   const prior=practice();if($('wrong').checked)$('wrong').checked=false;
@@ -224,7 +224,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   items.forEach((q,i)=>{const b=document.createElement('button');b.type='button';b.textContent=String(displayNumber(q));
    b.className=(q===current?'current ':'')+(Object.hasOwn(practice().answers,q.id)?practice().answers[q.id]?'ok':'bad':'');
    if(Object.hasOwn(practice().answers,q.id)){const mark=document.createElement('span');mark.className='number-mark';mark.textContent=practice().answers[q.id]?'O':'X';b.append(mark);}
-   b.setAttribute('aria-label',String(displayNumber(q))+' · '+q.stem+(Object.hasOwn(practice().answers,q.id)?practice().answers[q.id]?' · 정답':' · 오답':''));if(q===current)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();};nav.append(b);
+   b.setAttribute('aria-label',String(displayNumber(q))+' · '+q.stem+(Object.hasOwn(practice().answers,q.id)?practice().answers[q.id]?' · 정답':' · 오답':''));if(q===current)b.setAttribute('aria-current','step');b.onclick=()=>{pos=i;render();focusCurrentAnswer();};nav.append(b);
   });
   const activeId=current?.id;
   requestAnimationFrame(()=>{
@@ -234,6 +234,16 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
    const target=nav.scrollLeft+button.left-strip.left-(nav.clientLeft||0)-(nav.clientWidth-button.width)/2;
    nav.scrollLeft=Math.max(0,Math.min(target,nav.scrollWidth-nav.clientWidth));
   });
+ }
+ function focusCurrentAnswer(){
+  if(disposed||view!=='quiz'||host.closest('[hidden]'))return;
+  if(practice().phase==='done'){$('new-set').focus({preventScroll:true});return;}
+  if(!current)return;
+  if(graded){$('next').focus({preventScroll:true});return;}
+  if(current.options){$('mc-options').children[0]?.focus({preventScroll:true});return;}
+  const spec=GAGAM_SPECS[current.id];
+  const field=spec?$('gagam-'+(['add','remove','reduce'].find(kind=>spec[kind]?.length)||'add')):$('short-answer');
+  field.focus({preventScroll:true});
  }
  function render(){
   metrics();const s=practice(),complete=s.phase==='done';
@@ -292,7 +302,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
    for(let step=1;step<=items.length;step++){const i=(pos+step)%items.length;if(!Object.hasOwn(s.answers,items[i].id)){target=i;break;}}
    pos=target;
   }else pos=(pos+delta+items.length)%items.length;
-  save();render();const opened=current;
+  save();render();focusCurrentAnswer();const opened=current;
   requestAnimationFrame(()=>{
    if(disposed||view!=='quiz'||current!==opened||host.closest('[hidden]'))return;
    (practice().phase==='done'?$('round-complete'):$('question')).scrollIntoView({block:'start',behavior:'smooth'});
@@ -330,7 +340,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  const changeTypes=()=>{units();rebuild();};$('type-mc').onchange=changeTypes;$('type-short').onchange=changeTypes;$('unit').onchange=rebuild;$('order').onchange=()=>{const s=practice();s.ids=arrange(s.ids);if($('order').value==='ordered')s.ids.sort((a,b)=>QUESTIONS.findIndex(q=>q.id===a)-QUESTIONS.findIndex(q=>q.id===b));save();rebuild();};$('wrong').onchange=rebuild;
  $('restart').onclick=startNewSet;$('new-set').onclick=startNewSet;
  $('shuffle').onclick=()=>{$('order').value='random';const s=practice();s.ids=shuffle(s.ids);save();rebuild();};
- $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{if(graded)move(1);};$('reveal').onclick=()=>{if(current?.options)grade(null);else submitShort();};
+ $('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{if(graded)move(1);};$('next').onkeydown=event=>{if(event.key!=='Enter')return;event.preventDefault();if(!event.repeat&&!event.isComposing&&graded)move(1);};$('reveal').onclick=()=>{if(current?.options)grade(null);else submitShort();};
  const submitShort=()=>{
   const input=Object.fromEntries(['add','remove','reduce'].map(kind=>[kind,$('gagam-'+kind).value]));
   const result=GAGAM_SPECS[current?.id]?gradeGagam(current.id,input):gradeShort(current?.id,$('short-answer').value,current?.grading);if(result)grade(result.correct,null,result);
