@@ -12,6 +12,24 @@ export const QUESTIONS=[
  ...GAGAM_CHOICES.map((q,ri)=>({...q,gi:MEMORY_GROUPS.length+PRACTICE_GROUPS.length,ri}))
 ];
 export function choicesFor(q,shuffle){return shuffle(q.options||[]);}
+export function bindAnswerEnter(field,submit,canSubmit=()=>true){
+ let composing=false,pending=false;
+ const attempt=()=>{if(canSubmit())submit();};
+ field.addEventListener('compositionstart',()=>{composing=true;pending=false;});
+ field.addEventListener('compositionend',()=>{
+  composing=false;
+  if(pending){pending=false;setTimeout(attempt,0);}
+ });
+ field.addEventListener('keydown',event=>{
+  if(event.key!=='Enter'||event.shiftKey||event.repeat)return;
+  if(composing||event.isComposing||event.keyCode===229){pending=true;return;}
+  event.preventDefault();attempt();
+ });
+ field.addEventListener('keyup',event=>{
+  if(event.key==='Enter'&&pending&&!composing){pending=false;setTimeout(attempt,0);}
+ });
+}
+
 export async function mountWenbing(host,adapter){
  const root=host.shadowRoot||host.attachShadow({mode:'open'});
  root.innerHTML=`<style>
@@ -24,7 +42,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
  <div class="card summary-card"><div class="top"><h2>온병학 · 족보 연습</h2><span id="save-status" class="muted" role="status"></span></div><div class="top"><span id="progress" class="muted"></span><span id="attempts" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
  <div class="card"><nav class="nav" aria-label="온병학 학습 화면"><button type="button" data-view="quiz" aria-current="true">퀴즈</button><button type="button" data-view="summary" aria-current="false">암기표</button><button type="button" data-view="reference" aria-current="false">족보 PDF</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
  <section id="quiz"><div class="controls"><select id="bank" aria-label="학습 카테고리"><option value="practice">족보 기반 연습문제</option><option value="gagam">가감법</option><option value="memory">약재 구성</option><option value="dosing">복용법</option><option value="all">전체 문제</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="type-mc" type="checkbox" checked>객관식</label><label class="check"><input id="type-short" type="checkbox" checked>단답형</label><label class="check"><input id="wrong" type="checkbox">오답만</label><button id="restart" class="summary-action" type="button">↻ 새로고침</button><button id="shuffle" class="summary-action" type="button">⇄ 셔플</button></div>
- <p id="round-notice" class="writing-tip" role="status" aria-live="polite" style="white-space:pre-wrap"></p><div id="round-complete" class="empty" hidden><h3 id="round-complete-title"></h3><p id="round-complete-detail" class="muted"></p><button id="new-set" class="primary" type="button">새 세트 시작</button></div><div id="empty" class="empty" hidden>선택한 조건에 해당하는 문제가 없습니다. 카테고리나 문제 형식을 확인해 주세요.</div><div id="question"><nav id="numbers" class="numbers" aria-label="온병학 문제 번호"></nav><div class="top"><span id="position" class="muted"></span><div><button id="prior" type="button">이전</button> <button id="skip" type="button">다음</button></div></div><p id="meta" class="muted"></p><p id="stem" class="stem"></p><div id="verdict" class="verdict" role="status" hidden></div><div id="options"><div id="short-wrap"><label for="short-answer" class="muted">약재 독음으로 입력하고 채점하기를 누르세요. 약재를 나열하는 답은 순서와 상관없이 채점합니다.</label><textarea id="short-answer" rows="3" placeholder="단답형 답 입력 (입력 없이 정답 확인도 가능)" aria-label="단답형 답 입력" style="display:block;width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd9e9;border-radius:10px;margin-top:10px;resize:vertical"></textarea></div><div id="gagam-fields" hidden><p class="muted">각 칸에 약재만 입력하세요. 순서 무관 · 한글/한자 가능 · 쉼표나 띄어쓰기로 구분 (붙여 써도 가능). 해당 없는 칸은 비워 두세요.</p><label style="display:block;margin-top:10px">+ 추가<textarea id="gagam-add" rows="2" aria-label="추가 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">− 제거<textarea id="gagam-remove" rows="2" aria-label="제거 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">감량<textarea id="gagam-reduce" rows="1" aria-label="감량 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><p class="muted">마황을 줄이는 것은 ‘감량’ 칸에 적습니다. 제거와 구별합니다.</p></div></div><div id="mc-options" aria-label="객관식 선지"></div><div class="actions"><button id="auto-grade" class="primary" type="button" hidden>채점하기</button><button id="reveal" type="button">정답 보기</button><button id="next" class="primary" type="button" hidden>다음 문제</button><button id="related" type="button">해당 부분 보기</button></div><div id="feedback" class="feedback" hidden aria-live="polite"></div></div></section>
+ <p id="round-notice" class="writing-tip" role="status" aria-live="polite" style="white-space:pre-wrap"></p><div id="round-complete" class="empty" hidden><h3 id="round-complete-title"></h3><p id="round-complete-detail" class="muted"></p><button id="new-set" class="primary" type="button">새 세트 시작</button></div><div id="empty" class="empty" hidden>선택한 조건에 해당하는 문제가 없습니다. 카테고리나 문제 형식을 확인해 주세요.</div><div id="question"><nav id="numbers" class="numbers" aria-label="온병학 문제 번호"></nav><div class="top"><span id="position" class="muted"></span><div><button id="prior" type="button">이전</button> <button id="skip" type="button">다음</button></div></div><p id="meta" class="muted"></p><p id="stem" class="stem"></p><div id="verdict" class="verdict" role="status" hidden></div><div id="options"><div id="short-wrap"><label for="short-answer" class="muted">약재 독음으로 입력하고 채점하기를 누르세요. 약재를 나열하는 답은 순서와 상관없이 채점합니다.</label><textarea id="short-answer" rows="3" aria-label="단답형 답 입력" style="display:block;width:100%;font:inherit;font-size:16px;padding:12px;border:1px solid #cbd9e9;border-radius:10px;margin-top:10px;resize:vertical"></textarea></div><div id="gagam-fields" hidden><p class="muted">각 칸에 약재만 입력하세요. 순서 무관 · 한글/한자 가능 · 쉼표나 띄어쓰기로 구분 (붙여 써도 가능). 해당 없는 칸은 비워 두세요.</p><label style="display:block;margin-top:10px">+ 추가<textarea id="gagam-add" rows="2" aria-label="추가 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">− 제거<textarea id="gagam-remove" rows="2" aria-label="제거 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><label style="display:block;margin-top:10px">감량<textarea id="gagam-reduce" rows="1" aria-label="감량 약재" style="display:block;width:100%;font:inherit;font-size:16px;padding:10px;border:1px solid #cbd9e9;border-radius:10px"></textarea></label><p class="muted">마황을 줄이는 것은 ‘감량’ 칸에 적습니다. 제거와 구별합니다.</p></div></div><div id="mc-options" aria-label="객관식 선지"></div><div class="actions"><button id="auto-grade" class="primary" type="button" hidden>채점하기</button><button id="reveal" type="button">정답 보기</button><button id="next" class="primary" type="button" hidden>다음 문제</button><button id="related" type="button">해당 부분 보기</button></div><div id="feedback" class="feedback" hidden aria-live="polite"></div></div></section>
  <section id="summary" hidden><div class="controls"><select id="summary-unit" aria-label="암기표 단원"><option value="all">전체 단원</option></select><button id="return" type="button">퀴즈로</button></div><div id="tables"></div></section>
 <section id="reference" hidden>
  <div class="top"><h3>족보 원문</h3><button id="reference-return" type="button">문제로 돌아가기</button></div>
@@ -133,7 +151,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   $('round-complete-detail').textContent='총 '+s.baseIds.length+'문제를 모두 맞혔습니다.'+(s.pass>1?' 오답 '+(s.pass-1)+'회차까지 마쳤습니다.':'');
   current=complete?null:items[pos]||null;graded=false;$('question').hidden=!current;$('empty').hidden=complete||!!current;if(!current)return;
   numbers();$('position').textContent=(pos+1)+' / '+items.length;$('meta').textContent=GROUPS[current.gi].title+' · '+(current.options?'객관식':'단답형')+(current.source?' · '+current.source+' 기반 변형':'');
-  $('stem').textContent=current.stem;$('short-answer').value='';$('short-answer').readOnly=false;$('short-answer').placeholder='예: 오미자 인삼 맥문동 · 약재 순서 무관';$('feedback').hidden=true;$('verdict').hidden=true;$('verdict').replaceChildren();$('next').hidden=true;$('reveal').hidden=false;
+  $('stem').textContent=current.stem;$('short-answer').value='';$('short-answer').readOnly=false;$('feedback').hidden=true;$('verdict').hidden=true;$('verdict').replaceChildren();$('next').hidden=true;$('reveal').hidden=false;
   const auto=!!GAGAM_SPECS[current.id];
   $('short-wrap').hidden=auto;$('gagam-fields').hidden=!auto;$('auto-grade').hidden=!!current.options;
   for(const kind of ['add','remove','reduce']){$('gagam-'+kind).value='';$('gagam-'+kind).readOnly=false;}
@@ -216,6 +234,7 @@ table{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}th,td{t
   const result=GAGAM_SPECS[current?.id]?gradeGagam(current.id,input):gradeShort(current?.id,$('short-answer').value);if(result)grade(result.correct,null,result);
  };
  $('auto-grade').onclick=submitShort;
+ for(const id of ['short-answer','gagam-add','gagam-remove','gagam-reduce'])bindAnswerEnter($(id),submitShort,()=>!disposed&&!graded&&view==='quiz'&&!!current&&!current.options);
  $('related').onclick=()=>{const ref=referencesFor(current)[0];if(ref){referenceDoc=ref.doc;referencePage=ref.page;}referenceZoom=100;select('reference');};
  $('return').onclick=()=>select('quiz');$('summary-unit').onchange=()=>{highlight=null;tables();};
 
