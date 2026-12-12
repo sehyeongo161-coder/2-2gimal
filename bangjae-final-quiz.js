@@ -71,7 +71,7 @@ if (host) {
     '<div class="controls"><select id="bj-order" aria-label="문제 순서"><option value="ordered">순서대로</option>',
     '<option value="random">무작위</option></select>',
     '<label class="checkbox"><input type="checkbox" id="bj-wrong">오답만</label>',
-    '<button type="button" id="bj-refresh" class="summary-action" title="현재 세트를 첫 문제부터 다시 시작 · 오답 통계 유지">↻ 새로고침</button>',
+    '<button type="button" id="bj-refresh" class="summary-action" title="정답·오답과 누적 풀이 기록을 모두 초기화하고 처음부터 시작">↻ 새로고침</button>',
     '<button type="button" id="bj-shuffle" class="summary-action" title="문제 순서 섞기 · 풀이 기록 유지">⇄ 셔플</button>',
     '</div>',
     '<p id="bj-cloud-warning" class="support" style="color:#a43932;font-size:12px" hidden></p>',
@@ -117,6 +117,7 @@ if (host) {
     return name?'final-2026-bangjae-v1:'+name:null;
   };
   let history={},order=FORMULAS.map(q=>q.id),position=0,graded=false,view='quiz';
+  let resetAt=0;
   let userId='',ready=false,loading=null,saveTimer=null,saveChain=Promise.resolve(),revision=0,pendingUpload=false;
   const cloudRef=id=>doc(quizDb,'users',id,'progress',encodeURIComponent(CLOUD_PROGRESS_ID));
   function unpackHistory(raw){
@@ -128,11 +129,14 @@ if (host) {
         FORMULA_IDS.has(key)&&entry&&typeof entry==='object'&&!Array.isArray(entry)&&Number(entry.attempts)>0));
     }catch{return {}}
   }
+  function resetTime(raw){
+    try{const data=typeof raw==='string'?JSON.parse(raw):raw;return Math.max(0,Number(data?.resetAt)||0)}catch{return 0}
+  }
   function mergeHistory(...sources){
     const merged={};
     for(const source of sources){
       for(const [key,entry] of Object.entries(source||{})){
-        if(!FORMULA_IDS.has(key)||!entry)continue;
+        if(!FORMULA_IDS.has(key)||!entry||(resetAt>0&&Number(entry.lastAt||0)<=resetAt))continue;
         if(!merged[key]||Number(entry.lastAt||0)>=Number(merged[key].lastAt||0))merged[key]={...entry};
       }
     }
@@ -140,11 +144,11 @@ if (host) {
   }
   function localHistory(key){
     if(!key)return {};
-    try{return unpackHistory(localStorage.getItem(key)||'null')}catch{return {}}
+    try{const raw=localStorage.getItem(key)||'null';resetAt=Math.max(resetAt,resetTime(raw));return unpackHistory(raw)}catch{return {}}
   }
   function keepLocal(){
     if(!userId)return;
-    try{localStorage.setItem(storeKey(),JSON.stringify({history,updatedAt:Date.now()}))}catch{}
+    try{localStorage.setItem(storeKey(),JSON.stringify({history,resetAt,updatedAt:Date.now()}))}catch{}
   }
   function warning(text=''){
     const el=$('bj-cloud-warning');el.hidden=!text;el.textContent=text;
@@ -164,9 +168,11 @@ if (host) {
       const seenRevision=revision,ref=cloudRef(savingUid);
       const snap=await getDoc(ref);
       if(quizAuth.currentUser?.uid!==savingUid)return;
-      history=mergeHistory(unpackHistory(snap.exists()?snap.data().payload:null),history);
+      const remotePayload=snap.exists()?snap.data().payload:null;
+      resetAt=Math.max(resetAt,resetTime(remotePayload));
+      history=mergeHistory(unpackHistory(remotePayload),history);
       keepLocal();
-      await setDoc(ref,{payload:JSON.stringify({schema:1,history,updatedAt:Date.now()}),updatedAt:serverTimestamp()});
+      await setDoc(ref,{payload:JSON.stringify({schema:2,history,resetAt,updatedAt:Date.now()}),updatedAt:serverTimestamp()});
       if(revision===seenRevision)pendingUpload=false;
       warning();metrics();
       if(!host.hidden&&view==='quiz')renderNumberStrip(currentQuestion());
@@ -187,7 +193,9 @@ if (host) {
       let remoteHistory={},cloudAvailable=false;
       try{
         const snap=await getDoc(cloudRef(activeUid));
-        remoteHistory=unpackHistory(snap.exists()?snap.data().payload:null);
+        const remotePayload=snap.exists()?snap.data().payload:null;
+        resetAt=Math.max(resetAt,resetTime(remotePayload));
+        remoteHistory=unpackHistory(remotePayload);
         cloudAvailable=true;warning();
       }catch(error){
         console.warn('방제학 Firebase 조회:',error);
@@ -196,7 +204,7 @@ if (host) {
       if(quizAuth.currentUser?.uid!==activeUid)return;
       history=mergeHistory(previousHistory,browserHistory,remoteHistory);
       ready=true;keepLocal();
-      if(cloudAvailable&&Object.keys(history).some(key=>JSON.stringify(history[key])!==JSON.stringify(remoteHistory[key])))save();
+      if(cloudAvailable&&(resetAt>0||Object.keys(history).some(key=>JSON.stringify(history[key])!==JSON.stringify(remoteHistory[key]))))save();
       if(!host.hidden)selectView(view);
     })();
     try{await loading}finally{loading=null}
@@ -317,7 +325,7 @@ if (host) {
     panel.hidden=false;
     const prev=history[q.id]||{attempts:0,wrong:0,reveals:0};
     history[q.id]={attempts:prev.attempts+1,wrong:prev.wrong+(correct?0:1),
-      reveals:prev.reveals+(reveal?1:0),lastCorrect:correct,lastAt:Date.now()};
+      reveals:prev.reveals+(reveal?1:0),lastCorrect:correct,lastAt:Math.max(Date.now(),resetAt+1)};
     save();metrics();renderNumberStrip(q);graded=true;
     $('bj-answer').disabled=true;$('bj-check').hidden=true;$('bj-reveal').hidden=true;
     $('bj-next').hidden=false;$('bj-next').focus({preventScroll:true});
@@ -342,7 +350,10 @@ if (host) {
     if(!appleTouchKeyboard)$('bj-answer').focus({preventScroll:true});
   }
   function refreshSet(){
-    if(!ready)return;
+    if(!ready||quizAuth.currentUser?.uid!==userId)return;
+    resetAt=Math.max(Date.now(),resetAt+1);history={};
+    $('bj-wrong').checked=false;
+    save();void flushSave();
     if($('bj-order').value==='random')shuffled();
     else order=FORMULAS.map(q=>q.id);
     position=0;refreshQuestion();
@@ -434,7 +445,7 @@ if (host) {
   host.querySelectorAll('[data-bj-view]').forEach(btn=>btn.onclick=()=>selectView(btn.dataset.bjView));
   document.addEventListener('bangjae:show',()=>{
     const activeUid=quizAuth.currentUser?.uid||'';
-    if(activeUid!==userId){userId=activeUid;history={};ready=false;pendingUpload=false;}
+    if(activeUid!==userId){userId=activeUid;history={};resetAt=0;ready=false;pendingUpload=false;}
     selectView(view);void load();
   });
   window.addEventListener('online',()=>{if(userId&&quizAuth.currentUser?.uid===userId)void load().then(()=>flushSave());});
