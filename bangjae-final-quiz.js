@@ -1,4 +1,4 @@
-import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261212-single-prescription';
+import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261212-final-pdf';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
@@ -18,6 +18,9 @@ const ALIAS = {
   '백질려':['질려'], '축사':['사인','축사인'], '아교주':['아교']
 };
 Object.assign(ALIAS,{
+  '보골지':['파고지'],'백강잠':['강잠','백잠'],'구판':['귀판'],
+  '자석':['대자석'],'진구':['진교'],'사인':['축사','축사인'],
+  '아교':['아교주'],
   '건갈':['갈근'],'파고지':['보골지'],'건소엽':['소엽','자소엽'],
   '적작':['적작약'],'구인':['지룡'],'백복':['백복령'],
   '백잠':['백강잠','강잠'],'선각':['선퇴','선태'],
