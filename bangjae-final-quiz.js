@@ -434,14 +434,26 @@ if (host) {
     answer.blur();
     setTimeout(()=>{if(!host.hidden&&view==='quiz'&&!graded&&currentQuestion()===question&&(document.activeElement===document.body||document.activeElement===document.documentElement))grade();},60);
   });
-  $('bj-next').addEventListener('keydown',e=>{
-    if(e.key!=='Enter'||e.isComposing||e.keyCode===229)return;
-    e.preventDefault();
-    if(!appleTouchKeyboard){move(1);return;}
-    if(!e.repeat)nextArmed=true;
+  // Capture a fresh Enter press after grading, even if focus left the next button.
+  let enterNextQuestion=null;
+  document.addEventListener('keydown',e=>{
+    nextArmed=false;enterNextQuestion=null;
+    if(e.key!=='Enter'||e.shiftKey||e.repeat||e.defaultPrevented||
+      composing||e.isComposing||e.keyCode===229||host.hidden||view!=='quiz'||
+      !graded||!ready||quizAuth.currentUser?.uid!==userId)return;
+    const control=e.target?.closest?.('button,input,textarea,select,a,[contenteditable="true"],[role="button"]');
+    if(control&&control!==$('bj-next'))return;
+    e.preventDefault();nextArmed=true;enterNextQuestion=currentQuestion();
   });
-  $('bj-next').addEventListener('keyup',e=>{if(appleTouchKeyboard&&e.key==='Enter'&&nextArmed){nextArmed=false;e.preventDefault();$('bj-next').blur();move(1);}});
-  $('bj-next').addEventListener('blur',()=>{nextArmed=false;});
+  document.addEventListener('keyup',e=>{
+    if(e.key!=='Enter'||!nextArmed)return;
+    const question=enterNextQuestion;nextArmed=false;enterNextQuestion=null;
+    if(e.shiftKey||e.isComposing||e.keyCode===229||composing||host.hidden||
+      view!=='quiz'||!graded||!ready||quizAuth.currentUser?.uid!==userId||
+      currentQuestion()!==question)return;
+    e.preventDefault();$('bj-next').blur();move(1);
+  });
+  window.addEventListener('blur',()=>{nextArmed=false;enterNextQuestion=null;});
   host.querySelectorAll('[data-bj-view]').forEach(btn=>btn.onclick=()=>selectView(btn.dataset.bjView));
   document.addEventListener('bangjae:show',()=>{
     const activeUid=quizAuth.currentUser?.uid||'';
