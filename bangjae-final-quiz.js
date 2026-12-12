@@ -37,6 +37,16 @@ if (host) {
   const quizAuth=getAuth(app),quizDb=getFirestore(app);
   const CLOUD_PROGRESS_ID='final-2026-bangjae-v1';
   const FORMULA_IDS=new Set(FORMULAS.map(q=>q.id));
+  const feedbackStyle=document.createElement('style');
+  feedbackStyle.textContent=`
+    #bangjae-area .bj-herb-correct{color:#175cc4!important;-webkit-text-fill-color:#175cc4;font-weight:750}
+    #bangjae-area .bj-herb-wrong{color:#c52e36!important;-webkit-text-fill-color:#c52e36;font-weight:750}
+    #bj-answer-graded{width:100%;padding:10px 14px;min-height:48px;border:1px solid #cbd9e9;border-radius:11px;background:#f5f8fc;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+    #bj-answer-graded .bj-herb-wrong{text-decoration:underline;text-decoration-style:wavy;text-underline-offset:4px}
+    #bangjae-area .bj-color-key{font-size:13px;margin:10px 0}
+    #bj-answer-graded,#bj-title{scroll-margin-top:20px}
+    #bangjae-area .feedback-good{color:#175cc4}
+  `;
   host.innerHTML = [
     '<div class="summary-card"><div class="summary-title"><strong>방제학 · 실습 처방 구성</strong>',
     '<div class="summary-metrics"><span id="bj-progress"></span><span id="bj-attempts"></span></div></div>',
@@ -71,6 +81,11 @@ if (host) {
     '<div id="bj-stats-items" class="stats-list"></div></section>',
     '</div>'
   ].join('');
+  host.prepend(feedbackStyle);
+  const gradedAnswer=document.createElement('div');
+  gradedAnswer.id='bj-answer-graded';gradedAnswer.hidden=true;
+  gradedAnswer.setAttribute('role','group');gradedAnswer.setAttribute('aria-label','내 답안 채점 결과');
+  $('bj-answer').after(gradedAnswer);
   const normalize = text => String(text || '').normalize('NFKC').toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
   const escape = text => String(text).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   function options(name) {
@@ -233,6 +248,7 @@ if (host) {
     $('bj-title').textContent=displayNumber(q)+'. '+q.name+' ('+q.hanja+')';
     $('bj-source').textContent=q.source?'출전 · '+q.source:'실습시험 처방';
     if(document.activeElement===$('bj-answer'))$('bj-answer').blur();
+    $('bj-answer').hidden=false;gradedAnswer.hidden=true;gradedAnswer.replaceChildren();
     $('bj-answer').value=''; $('bj-answer').disabled=!ready;
     $('bj-check').disabled=!ready;$('bj-reveal').disabled=!ready;
     $('bj-feedback').hidden=true; $('bj-feedback').replaceChildren();
@@ -240,29 +256,50 @@ if (host) {
     $('bj-prior').disabled=items.length<=1; $('bj-skip').disabled=items.length<=1;
     graded=false;
   }
-  function resultRow(parent, label, content){
+  function herbSpan(text,correct){
+    const span=document.createElement('span');
+    span.className=correct?'bj-herb-correct':'bj-herb-wrong';
+    span.textContent=text;span.title=correct?'맞은 약재':'빠진 약재 또는 잘못 입력한 약재';
+    return span;
+  }
+  function resultRow(parent,label,items){
     const node=document.createElement('div');node.className='result-row';
     const cap=document.createElement('strong');cap.textContent=label;
-    const val=document.createElement('div');val.textContent=content;val.style.fontFamily='Pretendard,sans-serif';val.style.fontSize='15px';
+    const val=document.createElement('div');val.style.fontFamily='Pretendard,sans-serif';val.style.fontSize='15px';
+    items.forEach((item,i)=>{if(i)val.append(document.createTextNode(' · '));val.append(herbSpan(item.text,item.correct));});
     node.append(cap,val);parent.append(node);
+  }
+  function scrollQuizTo(element){
+    const question=currentQuestion(),wasGraded=graded;
+    const run=()=>{if(!host.hidden&&view==='quiz'&&currentQuestion()===question&&graded===wasGraded)
+      element.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth',block:'start'});};
+    requestAnimationFrame(run);
+    if(appleTouchKeyboard)setTimeout(run,320);
   }
   function grade(reveal=false){
     if(graded||!ready||quizAuth.currentUser?.uid!==userId)return;
     const q=currentQuestion();if(!q)return;
-    const tokens=reveal?[]:tokenList($('bj-answer').value),remaining=[...tokens],missing=[];
+    const raw=$('bj-answer').value,tokens=tokenList(raw),remaining=tokens.map((text,index)=>({text,index})),missing=[],matchedIndices=new Set(),matchedHerbs=new Set();
     for(const herb of q.herbs){
-      const idx=remaining.findIndex(v=>matches(v,herb));
-      if(idx>=0)remaining.splice(idx,1);else missing.push(herb);
+      const idx=remaining.findIndex(v=>matches(v.text,herb));
+      if(idx>=0){matchedIndices.add(remaining[idx].index);matchedHerbs.add(herb);remaining.splice(idx,1);}else missing.push(herb);
     }
     const correct=!reveal&&missing.length===0&&remaining.length===0;
     const panel=$('bj-feedback');panel.replaceChildren();
     const heading=document.createElement('h3');heading.className=correct?'feedback-good':'feedback-bad';
     heading.textContent=correct?'O · 정답':reveal?'정답 확인':'X · 오답';panel.append(heading);
-    resultRow(panel,'정답 구성 ('+q.herbs.length+'미)',q.herbs.map(x=>x.replace('/',' 또는 ')).join(' · '));
-    if(!reveal){
-      if(missing.length)resultRow(panel,'빠진 약재',missing.map(x=>x.replace('/',' 또는 ')).join(' · '));
-      if(remaining.length)resultRow(panel,'추가 입력',remaining.join(' · '));
+    const key=document.createElement('p');key.className='bj-color-key';
+    key.append(herbSpan('파랑: 맞은 약재',true),document.createTextNode(' · '),herbSpan('빨강: 누락·오입력',false));panel.append(key);
+    resultRow(panel,'정답 구성 ('+q.herbs.length+'미)',q.herbs.map(text=>({text:text.replace('/',' 또는 '),correct:matchedHerbs.has(text)})));
+    if(missing.length)resultRow(panel,'빠진 약재',missing.map(text=>({text:text.replace('/',' 또는 '),correct:false})));
+    if(remaining.length)resultRow(panel,'추가 입력',remaining.map(item=>({text:item.text,correct:false})));
+    let tokenIndex=0;gradedAnswer.replaceChildren();
+    for(const part of raw.split(/([\s,，、;；·ㆍ]+)/)){
+      if(!part)continue;
+      gradedAnswer.append(/^[\s,，、;；·ㆍ]+$/.test(part)?document.createTextNode(part):herbSpan(part,matchedIndices.has(tokenIndex++)));
     }
+    if(!tokens.length)gradedAnswer.textContent='입력한 답안이 없습니다.';
+    $('bj-answer').hidden=true;gradedAnswer.hidden=false;
     panel.hidden=false;
     const prev=history[q.id]||{attempts:0,wrong:0,reveals:0};
     history[q.id]={attempts:prev.attempts+1,wrong:prev.wrong+(correct?0:1),
@@ -270,10 +307,12 @@ if (host) {
     save();metrics();renderNumberStrip(q);graded=true;
     $('bj-answer').disabled=true;$('bj-check').hidden=true;$('bj-reveal').hidden=true;
     $('bj-next').hidden=false;$('bj-next').focus({preventScroll:true});
+    scrollQuizTo(gradedAnswer);
   }
   function move(delta){
     const items=sequence();if(!items.length)return;
     position=(position+delta+items.length)%items.length;renderQuiz();
+    scrollQuizTo($('bj-title'));
     if(!host.hidden&&view==='quiz'){
       if(appleTouchKeyboard){const q=currentQuestion();setTimeout(()=>{if(!host.hidden&&view==='quiz'&&!graded&&currentQuestion()===q&&(document.activeElement===document.body||document.activeElement===$('bj-next'))) $('bj-answer').focus({preventScroll:true});},60);}
       else $('bj-answer').focus({preventScroll:true});
