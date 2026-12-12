@@ -1,4 +1,4 @@
-import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261212-full-audit';
+import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261212-single-prescription';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
@@ -67,7 +67,7 @@ if (host) {
     '<button class="bj-view" data-bj-view="list" aria-current="false">전체 목록</button>',
     '<button class="bj-view" data-bj-view="stats" aria-current="false">내 오답 통계</button></nav>',
     '<section id="bj-quiz"><div class="study-head"><div><h2>처방 구성 암기</h2>',
-    '<p class="muted" style="font-size:13px">61~100번 · 40개 처방 · 출전 구분 45문항</p></div></div>',
+    '<p class="muted" style="font-size:13px">61~100번 · 40개 처방 · 40문항</p></div></div>',
     '<div class="controls"><select id="bj-order" aria-label="문제 순서"><option value="ordered">순서대로</option>',
     '<option value="random">무작위</option></select>',
     '<label class="checkbox"><input type="checkbox" id="bj-wrong">오답만</label>',
@@ -89,7 +89,7 @@ if (host) {
     '<button class="primary" type="button" id="bj-next" hidden>다음 문제 →</button></div>',
     '<div class="answer-feedback" id="bj-feedback" hidden aria-live="polite"></div></div></section>',
     '<section id="bj-list" hidden><div class="list-top"><h2>전체 처방</h2>',
-    '<span class="muted">40개 처방 · 45문항</span></div><div id="bj-list-items" class="clauses-list"></div></section>',
+    '<span class="muted">40개 처방 · 40문항</span></div><div id="bj-list-items" class="clauses-list"></div></section>',
     '<section id="bj-stats" hidden><h2>내 오답 통계</h2><div id="bj-metrics" class="stats-summary"></div>',
     '<div id="bj-stats-items" class="stats-list"></div></section>',
     '</div>'
@@ -219,9 +219,9 @@ if (host) {
     const correct=FORMULAS.filter(q=>history[q.id]?.lastCorrect===true).length;
     const attempts=attempted.reduce((n,q)=>n+history[q.id].attempts,0);
     const wrong=attempted.reduce((n,q)=>n+(history[q.id].wrong||0),0);
-    $('bj-progress').textContent='최근 정답 '+correct+' / 45';
+    $('bj-progress').textContent='최근 정답 '+correct+' / '+FORMULAS.length;
     $('bj-attempts').textContent='누적 '+attempts+'회';
-    $('bj-bar').style.width=(correct/45*100)+'%';
+    $('bj-bar').style.width=(correct/FORMULAS.length*100)+'%';
     return {attempted:attempted.length,correct,attempts,wrong};
   }
   function displayNumber(q){
@@ -397,7 +397,7 @@ if (host) {
   function renderStats(){
     const s=metrics(),dest=$('bj-stats-items');dest.replaceChildren();
     $('bj-metrics').innerHTML=[
-      ['학습한 문항',s.attempted+' / 45'],['누적 풀이',s.attempts+'회'],
+      ['학습한 문항',s.attempted+' / '+FORMULAS.length],['누적 풀이',s.attempts+'회'],
       ['오답·정답 확인',s.wrong+'회'],['최근 정답',s.correct+'문항']
     ].map(([label,value])=>'<div class="metric"><strong>'+value+'</strong><span>'+label+'</span></div>').join('');
     const tried=FORMULAS.filter(q=>history[q.id]?.attempts).sort((a,b)=>history[b.id].wrong-history[a.id].wrong);
