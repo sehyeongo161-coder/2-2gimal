@@ -1,4 +1,4 @@
-import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261212-danggwisusan-yukgye';
+import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261212-full-audit';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
@@ -17,7 +17,17 @@ const ALIAS = {
   '선퇴':['선태'], '초결명':['결명자'], '감국':['국화'],
   '백질려':['질려'], '축사':['사인','축사인'], '아교주':['아교']
 };
+Object.assign(ALIAS,{
+  '건갈':['갈근'],'파고지':['보골지'],'건소엽':['소엽','자소엽'],
+  '적작':['적작약'],'구인':['지룡'],'백복':['백복령'],
+  '백잠':['백강잠','강잠'],'선각':['선퇴','선태'],
+  '강잠':['백강잠'],'생자석':['생대자석','대자석'],
+  '생백작':['생백작약','백작약']
+});
 const EXTRA_HANJA = {
+  '건갈':'乾葛','파고지':'破故紙','건소엽':'乾蘇葉','적작':'赤芍',
+  '구인':'蚯蚓','조금':'條芩','백복':'白茯','백잠':'白蠶','선각':'蟬殼',
+  '강잠':'殭蠶','생자석':'生赭石','생백작':'生白芍',
   '용담초':'龍膽草', '생건지황':'生乾地黃','소맥':'小麥','이당':'飴糖',
   '반하곡':'半夏麯','자소자':'紫蘇子','당귀미':'當歸尾',
   '생황기':'生黃芪','흑강':'黑薑','아교주':'阿膠珠','호마':'胡麻',
@@ -61,6 +71,8 @@ if (host) {
     '<div class="controls"><select id="bj-order" aria-label="문제 순서"><option value="ordered">순서대로</option>',
     '<option value="random">무작위</option></select>',
     '<label class="checkbox"><input type="checkbox" id="bj-wrong">오답만</label>',
+    '<button type="button" id="bj-refresh" class="summary-action" title="현재 답안과 채점 표시를 지우고 다시 풀기 · 오답 통계 유지">↻ 새로고침</button>',
+    '<button type="button" id="bj-shuffle" class="summary-action" title="문제 순서 섞기 · 풀이 기록 유지">⇄ 셔플</button>',
     '<button type="button" id="bj-reset">처음부터</button></div>',
     '<p id="bj-cloud-warning" class="support" style="color:#a43932;font-size:12px" hidden></p>',
     '<div id="bj-empty" class="empty" hidden><h3>풀 문제가 없습니다.</h3>',
@@ -243,6 +255,7 @@ if (host) {
     metrics();
     const items=sequence(), q=currentQuestion();
     $('bj-question').hidden=!q; $('bj-empty').hidden=!!q;
+    $('bj-refresh').disabled=!ready||!q;$('bj-shuffle').disabled=!ready||!q;
     if(!q)return;
     renderNumberStrip(q);
     $('bj-position').textContent=(position+1)+' / '+items.length;
@@ -323,6 +336,22 @@ if (host) {
     order=FORMULAS.map(q=>q.id);
     for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
   }
+  function refreshQuestion(){
+    if(!ready||!currentQuestion())return;
+    renderQuiz();scrollQuizTo($('bj-title'));
+    if(!appleTouchKeyboard)$('bj-answer').focus({preventScroll:true});
+  }
+  function shuffleQuestions(){
+    if(!ready||!sequence().length)return;
+    const previous=currentQuestion()?.id;
+    shuffled();$('bj-order').value='random';position=0;
+    const available=sequence();
+    if(available.length>1&&available[0].id===previous){
+      const first=order.indexOf(available[0].id),second=order.indexOf(available[1].id);
+      [order[first],order[second]]=[order[second],order[first]];
+    }
+    refreshQuestion();
+  }
   function selectView(name){
     view=name;
     host.querySelectorAll('[data-bj-view]').forEach(btn=>btn.setAttribute('aria-current',String(btn.dataset.bjView===name)));
@@ -366,6 +395,7 @@ if (host) {
   }
   $('bj-order').onchange=e=>{if(e.target.value==='random')shuffled();else order=FORMULAS.map(q=>q.id);position=0;renderQuiz()};
   $('bj-wrong').onchange=()=>{position=0;renderQuiz()};
+  $('bj-refresh').onclick=refreshQuestion;$('bj-shuffle').onclick=shuffleQuestions;
   $('bj-reset').onclick=()=>{if($('bj-order').value==='random')shuffled();position=0;renderQuiz()};
   $('bj-prior').onclick=()=>move(-1);$('bj-skip').onclick=()=>move(1);$('bj-next').onclick=()=>move(1);
   $('bj-check').onclick=()=>grade();$('bj-reveal').onclick=()=>grade(true);
