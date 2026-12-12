@@ -1,4 +1,4 @@
-import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js';
+import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261212-danggwisusan-yukgye';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
