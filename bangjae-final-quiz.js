@@ -71,9 +71,9 @@ if (host) {
     '<div class="controls"><select id="bj-order" aria-label="문제 순서"><option value="ordered">순서대로</option>',
     '<option value="random">무작위</option></select>',
     '<label class="checkbox"><input type="checkbox" id="bj-wrong">오답만</label>',
-    '<button type="button" id="bj-refresh" class="summary-action" title="현재 답안과 채점 표시를 지우고 다시 풀기 · 오답 통계 유지">↻ 새로고침</button>',
+    '<button type="button" id="bj-refresh" class="summary-action" title="현재 세트를 첫 문제부터 다시 시작 · 오답 통계 유지">↻ 새로고침</button>',
     '<button type="button" id="bj-shuffle" class="summary-action" title="문제 순서 섞기 · 풀이 기록 유지">⇄ 셔플</button>',
-    '<button type="button" id="bj-reset">처음부터</button></div>',
+    '</div>',
     '<p id="bj-cloud-warning" class="support" style="color:#a43932;font-size:12px" hidden></p>',
     '<div id="bj-empty" class="empty" hidden><h3>풀 문제가 없습니다.</h3>',
     '<p>오답만 필터를 해제해 주세요.</p></div>',
@@ -341,6 +341,12 @@ if (host) {
     renderQuiz();scrollQuizTo($('bj-title'));
     if(!appleTouchKeyboard)$('bj-answer').focus({preventScroll:true});
   }
+  function refreshSet(){
+    if(!ready)return;
+    if($('bj-order').value==='random')shuffled();
+    else order=FORMULAS.map(q=>q.id);
+    position=0;refreshQuestion();
+  }
   function shuffleQuestions(){
     if(!ready||!sequence().length)return;
     const previous=currentQuestion()?.id;
@@ -395,8 +401,7 @@ if (host) {
   }
   $('bj-order').onchange=e=>{if(e.target.value==='random')shuffled();else order=FORMULAS.map(q=>q.id);position=0;renderQuiz()};
   $('bj-wrong').onchange=()=>{position=0;renderQuiz()};
-  $('bj-refresh').onclick=refreshQuestion;$('bj-shuffle').onclick=shuffleQuestions;
-  $('bj-reset').onclick=()=>{if($('bj-order').value==='random')shuffled();position=0;renderQuiz()};
+  $('bj-refresh').onclick=refreshSet;$('bj-shuffle').onclick=shuffleQuestions;
   $('bj-prior').onclick=()=>move(-1);$('bj-skip').onclick=()=>move(1);$('bj-next').onclick=()=>move(1);
   $('bj-check').onclick=()=>grade();$('bj-reveal').onclick=()=>grade(true);
   let composing=false,enterArmed=false,nextArmed=false;
