@@ -396,7 +396,7 @@ export const FORMULAS = [
    "소엽",
    "감초",
    "천궁",
-   "황금"
+   "조금"
   ]
  },
  {
@@ -783,3 +783,5 @@ export const HERB_HANJA = {
 
 // Ingredient spellings in the user-provided final 61–100 reference.
 Object.assign(HERB_HANJA,{'육두구':'肉豆蔲','침향':'沈香','백부자':'白附子','자석':'赭石','구판':'龜板','진구':'秦艽','동과자':'冬瓜子','목단피':'牧丹皮'});
+
+Object.assign(HERB_HANJA,{'조금':'條芩'});
