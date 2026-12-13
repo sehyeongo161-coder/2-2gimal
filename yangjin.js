@@ -119,15 +119,19 @@ root.innerHTML=`
 <div class="summary-card"><div class="summary-title"><strong>양의진단학 · 주관식 연습</strong><div class="summary-metrics"></div></div><div class="track"><div class="track-fill"></div></div>
 <details><summary></summary><label><input type="checkbox" checked id="yj-all">전체 선택</label>
 ${[0,13].map((start,j)=>'<h4>'+(j?'이전 기출':'기말 정리')+'</h4><div class="yg">'+groups.map((n,i)=>(i>=13)===!!j?'<label><input type="checkbox" checked value="'+i+'">'+n+'</label>':'').join('')+'</div>').join('')}</details></div>
-<div class="controls"><select aria-label="출제 순서"><option>순서대로</option><option>무작위</option></select><button id="yj-reset">새로고침</button><button id="yj-mix">셔플</button><button id="yj-retry">틀린 문제만 다시 풀기</button></div>
+<div class="controls"><select aria-label="출제 순서"><option>순서대로</option><option>무작위</option></select><button id="yj-reset" class="summary-action">↻ 새로고침</button><button id="yj-mix" class="summary-action">⇄ 셔플</button><button id="yj-retry">틀린 문제만 다시 풀기</button></div>
 <section class="content-card" tabindex="-1"></section>`;
 const $=s=>root.querySelector(s), card=$('section'), boxes=[...root.querySelectorAll('.yg input')], all=$('#yj-all'), order=$('select');
 let list=[], records=new Map(), pos=0, round=1, retry=false, pool=[];
 const current=()=>list[pos], record=()=>records.get(current()?.id);
 function start(items=pool,again=false,focus=true){
  list=items.slice();retry=again;pos=0;records.clear();
- if(order.selectedIndex)for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ reorder();
  render(focus);
+}
+function reorder(){
+ if(order.selectedIndex)for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]]}
+ else list.sort((a,b)=>a.id-b.id);
 }
 function reset(focus=false){
  const count=boxes.filter(b=>b.checked).length;
@@ -137,9 +141,9 @@ function reset(focus=false){
 }
 all.onchange=()=>{boxes.forEach(b=>b.checked=all.checked);reset()};
 boxes.forEach(b=>b.onchange=()=>reset());
-order.onchange=()=>reset();
+order.onchange=()=>{reorder();pos=0;render()};
 $('#yj-reset').onclick=()=>reset(true);
-$('#yj-mix').onclick=()=>{order.selectedIndex=1;reset(true)};
+$('#yj-mix').onclick=()=>{order.selectedIndex=1;order.onchange()};
 const wrong=()=>list.filter(q=>records.get(q.id)?.pass===false);
 $('#yj-retry').onclick=()=>start(wrong(),true);
 function norm(s){
@@ -166,6 +170,25 @@ function grade(q,value){
  hits.forEach((h,i)=>(h===Infinity?missing:matched).push(q.keys[i][0]));
  return {matched,missing,orderBad,pass:!missing.length&&!orderBad};
 }
+function numberStrip(){
+ const strip=$('#yj-numbers');
+ if(!strip)return;
+ const fragment=document.createDocumentFragment();
+ for(const q of list.slice().sort((a,b)=>a.id-b.id)){
+  const btn=document.createElement('button'),pass=records.get(q.id)?.pass;
+  btn.type='button';
+  btn.textContent=q.id+1;
+  btn.className='bj-number'+(pass==null?'':pass?' is-correct':' is-wrong');
+  btn.title=(q.id+1)+'번 · '+(q.g>=13?'이전 기출 ':'')+groups[q.g]+' · '+q.q+(pass==null?'':pass?' · 정답':' · 오답');
+  btn.setAttribute('aria-label',btn.title);
+  if(q===current()){btn.classList.add('is-current');btn.setAttribute('aria-current','step')}
+  btn.onclick=()=>{pos=list.indexOf(q);render()};
+  fragment.append(btn);
+ }
+ strip.replaceChildren(fragment);
+ const active=strip.querySelector('.is-current');
+ if(active)strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
+}
 function progress(){
  let done=[...records.values()].filter(r=>r.pass!=null).length;
  $('.summary-metrics').textContent=round+'세트'+(retry?' · 오답':'')+'　완료 '+done+' / '+list.length+'　오답 '+wrong().length;
@@ -181,7 +204,7 @@ function render(focus=true){
  progress();
  if(!list.length){card.textContent='범주를 선택하세요.';return}
  const q=current(),r=record()||{}, shown=!!r.result;
- card.innerHTML=`<div class="question-head"><b>${q.g>=13?'이전 기출 · ':''}${groups[q.g]}</b><span class="question-count">${pos+1} / ${list.length}</span></div>
+ card.innerHTML=`<nav id="yj-numbers" class="bj-number-strip" aria-label="양의진단학 문항 번호 바로가기"></nav><div class="question-head"><b>${q.g>=13?'이전 기출 · ':''}${groups[q.g]}</b><span class="question-count">${pos+1} / ${list.length}</span></div>
  <h2 id="yj-q">${q.q}</h2>${q.g===2?picture(q.pic):''}
  <textarea rows="3" aria-labelledby="yj-q" placeholder="${q.draw?'설명 메모 (선택)':'답안을 입력하세요'}" ${shown?'readonly':''}></textarea>
  <div class="answer-feedback" hidden></div>
@@ -202,6 +225,7 @@ function render(focus=true){
   $('#yj-wrong').onclick=()=>mark(false);
   mark(r.pass,false);
  }else{
+  numberStrip();
   $('#yj-see').onclick=()=>show(true);
   if(!q.draw)$('#yj-grade').onclick=()=>show(false);
  }
@@ -221,7 +245,7 @@ function mark(pass,focus=true){
  const h=$('h3');h.textContent=pass==null?'자기 채점':pass?'정답':'오답';
  h.className=pass==null?'':pass?'ok':'bad';
  const b=$('#yj-next');b.disabled=pass==null;
- progress();
+ progress();numberStrip();
  if(focus){b.focus({preventScroll:true});bottom()}
 }
 function show(peek){
@@ -248,3 +272,8 @@ card.addEventListener('keydown',e=>{
  else if(record().pass!=null)next();
 });
 reset();
+
+new ResizeObserver(()=>{
+ const strip=$('#yj-numbers'),active=strip?.querySelector('.is-current');
+ if(active&&strip.clientWidth)strip.scrollLeft=active.offsetLeft-(strip.clientWidth-active.offsetWidth)/2;
+}).observe(root);
