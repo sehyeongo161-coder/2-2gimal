@@ -35,7 +35,7 @@ WPW 증후군|WPW|Wolff Parkinson White syndrome|Wolff Parkinson White|WPW syndr
 사비;정면에서 코의 축이 휩니다.
 비출혈;주로 비중격 전하방에서 발생합니다.
 흑모설;길어진 사상유두에 착색이 보입니다.`.split('\n').map(line=>{let [names,why]=line.split(';'),aliases=names.split('|');return {name:aliases[0],aliases,why}})
-const extra=[[11,"https://upload.wikimedia.org/wikipedia/commons/3/32/ECG_Atrial_Fibrillation.jpg","Ewingdo","4.0","원본 기록은 132회/분입니다."],[13,"https://upload.wikimedia.org/wikipedia/commons/e/ed/VT12lead.jpg","James Heilman, MD","3.0",""],[8,"https://upload.wikimedia.org/wikipedia/commons/2/2c/RSB_BWA.jpg","J. Heuser","3.0",""],[16,"https://upload.wikimedia.org/wikipedia/commons/4/4e/WPW2015.jpg","James Heilman, MD","4.0",""],[7,"https://upload.wikimedia.org/wikipedia/commons/2/24/CompleteHeartBlock.jpg","James Heilman, MD","3.0",""],[12,"https://upload.wikimedia.org/wikipedia/commons/8/86/AtrialFlutter12.JPG","James Heilman, MD","3.0",""],[4,"https://upload.wikimedia.org/wikipedia/commons/b/ba/FirstAVBlock.jpg","James Heilman, MD","4.0","제공자가 명시한 PR은 300 ms를 넘습니다."],[10,"https://upload.wikimedia.org/wikipedia/commons/8/8d/12_Lead_EKG_ST_Elevation_tracing_only.jpg","Displaced","PD","전벽 경색 예시입니다. V1~V4의 ST 상승을 살펴보세요."]]
+const extra=[[11,"https://upload.wikimedia.org/wikipedia/commons/3/32/ECG_Atrial_Fibrillation.jpg","Ewingdo","4.0","맨 아래 II 유도에서 P파가 뚜렷하지 않고 RR 간격이 달라집니다. 기록 심박수는 분당 132회입니다."],[13,"https://upload.wikimedia.org/wikipedia/commons/e/ed/VT12lead.jpg","James Heilman, MD","3.0","가운데 V1~V3 구간에서 폭이 넓고 유사한 파형이 빠르게 이어집니다."],[8,"https://upload.wikimedia.org/wikipedia/commons/2/2c/RSB_BWA.jpg","J. Heuser","3.0","위쪽 V1에서 QRS 폭이 145 ms이고 아래쪽 V6에서 S파가 넓어집니다."],[16,"https://upload.wikimedia.org/wikipedia/commons/4/4e/WPW2015.jpg","James Heilman, MD","4.0","I·V4~V6에서 QRS 시작부가 완만하게 올라갑니다. 아래 II 유도에서 짧은 PR을 함께 확인합니다."],[7,"https://upload.wikimedia.org/wikipedia/commons/2/24/CompleteHeartBlock.jpg","James Heilman, MD","3.0","맨 아래 II 유도에서 작은 P파들이 느린 QRS와 관계없이 나타납니다."],[12,"https://upload.wikimedia.org/wikipedia/commons/8/86/AtrialFlutter12.JPG","James Heilman, MD","3.0","맨 아래 V1 리듬 띠에서 QRS 사이를 채우는 일정한 F파가 특히 선명합니다."],[4,"https://upload.wikimedia.org/wikipedia/commons/b/ba/FirstAVBlock.jpg","James Heilman, MD","4.0","V3 화살표가 P파를 가리킵니다. 표시된 PR은 0.38초입니다."],[10,"https://upload.wikimedia.org/wikipedia/commons/8/8d/12_Lead_EKG_ST_Elevation_tracing_only.jpg","Displaced","PD","전벽 STEMI 예시입니다. V2~V4에서 볼록하게 솟은 ST 분절을 확인합니다."]]
 const root=document.querySelector('#yangjin-area')
 const old=document.createElement('div')
 old.append(...root.childNodes)
@@ -52,6 +52,8 @@ const norm=s=>s.normalize('NFKC').toLowerCase().replace(/[^가-힣a-z0-9]/g,'').
 function right(q,value){
  const raw=value.trim(),d=q.d,s=norm(raw)
  if(!s)return false
+ if(d===5&&['모비츠1','mobitz1','mobitzi','wenckebachblock','2도1형방실차단'].includes(s))return true
+ if(d===6&&['모비츠2','mobitz2','mobitzii','2도2형방실차단'].includes(s))return true
  if(d===11&&s==='심방세동af')return true
  if(d===12&&s==='심방조동af')return true
  if([11,12].includes(d)&&s==='af')return raw==='AF'?d===12:d===11
@@ -163,14 +165,14 @@ function render(focus=true){
  b.onclick=()=>{if(b.dataset.failed){img.src=images[i].src;return}
  const modal=$('dialog'),large=modal.querySelector('img');large.src=img.src;large.style.width='100%';modal.showModal();modal.scrollTop=modal.scrollLeft=0}
  })
- $('[data-related]').forEach(b=>b.onclick=()=>{const modal=$('dialog'),large=modal.querySelector('img');large.src=bank[+b.dataset.related].src;large.style.width='100%';modal.showModal();modal.scrollTop=modal.scrollLeft=0})
- $('[data-d]').forEach(b=>b.onclick=()=>{r.value=b.dataset.d;grade()})
+ $$('[data-related]').forEach(b=>b.onclick=()=>{const modal=$('dialog'),large=modal.querySelector('img');large.src=bank[+b.dataset.related].src;large.style.width='100%';modal.showModal();modal.scrollTop=modal.scrollLeft=0})
+ $$('[data-d]').forEach(b=>b.onclick=()=>{r.value=b.dataset.d;grade()})
  $$('#yr-card select').forEach((s,i)=>s.onchange=()=>{t.rows[i].value=s.value})
  const input=$('#yr-card input')
  if(input){input.value=r.value;input.oninput=()=>r.value=input.value}
  $('#yr-prev').onclick=()=>{pos--;render()};$('#yr-next').onclick=next
  if(!shown){$('#yr-peek').onclick=()=>grade(true);if($('#yr-grade'))$('#yr-grade').onclick=()=>grade()}
- if(focus){(input&&!shown?input:card).focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:'smooth'})}
+ if(!focus&&input&&!shown&&mode()===1&&!app.hidden)input.focus({preventScroll:true});if(focus){(input&&!shown?input:card).focus({preventScroll:true});card.scrollIntoView({block:'start',behavior:'smooth'})}
 }
 function setup(){
  app.innerHTML=`<style>
