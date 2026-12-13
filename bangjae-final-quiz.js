@@ -1,4 +1,4 @@
-import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261213-antai-tiaoqin';
+import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261213-latest-hanja';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js';
@@ -36,7 +36,7 @@ const EXTRA_HANJA = {
   '생황기':'生黃芪','흑강':'黑薑','아교주':'阿膠珠','호마':'胡麻',
   '선퇴':'蟬蛻','형개수':'荊芥穗','회우슬':'懷牛膝',
   '생대자석':'生赭石','생용골':'生龍骨','생모려':'生牡蠣',
-  '생귀판':'生龜板','생백작약':'生白芍','천련자':'川楝子',
+  '생귀판':'生龜板','생백작약':'生白芍','천련자':'川練子',
   '인진호':'茵蔯蒿','생맥아':'生麥芽','석결명':'石決明',
   '초결명':'草決明','백질려':'白蒺藜','조각자':'皂角刺',
   '천산갑':'穿山甲','과루인':'瓜蔞仁','동과자':'冬瓜子',
@@ -107,7 +107,9 @@ if (host) {
   function options(name) {
     const names = [name, ...(ALIAS[name] || [])];
     for (const n of [...names]) if (HERB_HANJA[n]) names.push(HERB_HANJA[n]);
-    return names.map(normalize);
+    const forms=[...names];
+    for(const n of names){forms.push(n.replaceAll('茯苓','茯笭'),n.replaceAll('茯笭','茯苓'),n.replaceAll('玄蔘','玄參'),n.replaceAll('玄參','玄蔘'),n.replaceAll('川練子','川楝子'),n.replaceAll('川楝子','川練子'),n.replaceAll('栢','柏'),n.replaceAll('柏','栢'));}
+    return forms.map(normalize);
   }
   function matches(answer, herb) {
     return herb.split('/').some(opt => options(opt).includes(normalize(answer)));
