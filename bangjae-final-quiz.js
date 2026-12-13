@@ -122,7 +122,7 @@ if (host) {
     return name?'final-2026-bangjae-v1:'+name:null;
   };
   let history={},order=FORMULAS.map(q=>q.id),position=0,graded=false,view='quiz';
-  let resetAt=0;
+  let resetAt=0,setStartedAt=0,setNumber=1,shownQuestion=null;
   let userId='',ready=false,loading=null,saveTimer=null,saveChain=Promise.resolve(),revision=0,pendingUpload=false;
   const cloudRef=id=>doc(quizDb,'users',id,'progress',encodeURIComponent(CLOUD_PROGRESS_ID));
   function unpackHistory(raw){
@@ -137,6 +137,21 @@ if (host) {
   function resetTime(raw){
     try{const data=typeof raw==='string'?JSON.parse(raw):raw;return Math.max(0,Number(data?.resetAt)||0)}catch{return 0}
   }
+  function mergeSet(raw){
+    try{
+      const data=typeof raw==='string'?JSON.parse(raw):raw,round=data?.round;
+      const started=Number(round?.startedAt),number=Number(round?.number);
+      if(Number.isFinite(started)&&started>=resetAt&&started>=setStartedAt&&Number.isInteger(number)&&number>=1){
+        if(started>setStartedAt){setStartedAt=started;setNumber=number;}
+        else setNumber=Math.max(setNumber,number);
+      }
+    }catch{}
+  }
+  function roundRecord(q){
+    const entry=history[q.id];
+    return entry&&Number(entry.lastAt||0)>setStartedAt?entry:null;
+  }
+  function allCorrect(){return FORMULAS.every(q=>roundRecord(q)?.lastCorrect===true);}
   function mergeHistory(...sources){
     const merged={};
     for(const source of sources){
@@ -149,11 +164,11 @@ if (host) {
   }
   function localHistory(key){
     if(!key)return {};
-    try{const raw=localStorage.getItem(key)||'null';resetAt=Math.max(resetAt,resetTime(raw));return unpackHistory(raw)}catch{return {}}
+    try{const raw=localStorage.getItem(key)||'null';resetAt=Math.max(resetAt,resetTime(raw));mergeSet(raw);return unpackHistory(raw)}catch{return {}}
   }
   function keepLocal(){
     if(!userId)return;
-    try{localStorage.setItem(storeKey(),JSON.stringify({history,resetAt,updatedAt:Date.now()}))}catch{}
+    try{localStorage.setItem(storeKey(),JSON.stringify({history,resetAt,round:{startedAt:setStartedAt,number:setNumber},updatedAt:Date.now()}))}catch{}
   }
   function warning(text=''){
     const el=$('bj-cloud-warning');el.hidden=!text;el.textContent=text;
@@ -174,10 +189,10 @@ if (host) {
       const snap=await getDoc(ref);
       if(quizAuth.currentUser?.uid!==savingUid)return;
       const remotePayload=snap.exists()?snap.data().payload:null;
-      resetAt=Math.max(resetAt,resetTime(remotePayload));
+      resetAt=Math.max(resetAt,resetTime(remotePayload));mergeSet(remotePayload);
       history=mergeHistory(unpackHistory(remotePayload),history);
       keepLocal();
-      await setDoc(ref,{payload:JSON.stringify({schema:2,history,resetAt,updatedAt:Date.now()}),updatedAt:serverTimestamp()});
+      await setDoc(ref,{payload:JSON.stringify({schema:3,history,resetAt,round:{startedAt:setStartedAt,number:setNumber},updatedAt:Date.now()}),updatedAt:serverTimestamp()});
       if(revision===seenRevision)pendingUpload=false;
       warning();metrics();
       if(!host.hidden&&view==='quiz')renderNumberStrip(currentQuestion());
@@ -199,7 +214,7 @@ if (host) {
       try{
         const snap=await getDoc(cloudRef(activeUid));
         const remotePayload=snap.exists()?snap.data().payload:null;
-        resetAt=Math.max(resetAt,resetTime(remotePayload));
+        resetAt=Math.max(resetAt,resetTime(remotePayload));mergeSet(remotePayload);
         remoteHistory=unpackHistory(remotePayload);
         cloudAvailable=true;warning();
       }catch(error){
@@ -210,21 +225,21 @@ if (host) {
       history=mergeHistory(previousHistory,browserHistory,remoteHistory);
       ready=true;keepLocal();
       if(cloudAvailable&&(resetAt>0||Object.keys(history).some(key=>JSON.stringify(history[key])!==JSON.stringify(remoteHistory[key]))))save();
-      if(!host.hidden)selectView(view);
+      if(!host.hidden){if(view==='quiz'&&allCorrect())startNextSet();else selectView(view);}
     })();
     try{await loading}finally{loading=null}
   }
   function sequence(){
     const onlyWrong=$('bj-wrong').checked;
-    return order.map(id=>FORMULAS.find(q=>q.id===id)).filter(q=>q && (!onlyWrong || history[q.id]?.lastCorrect===false));
+    return order.map(id=>FORMULAS.find(q=>q.id===id)).filter(q=>q && (!onlyWrong || roundRecord(q)?.lastCorrect===false));
   }
-  function currentQuestion(){const items=sequence();position=Math.min(position,Math.max(0,items.length-1));return items[position]||null}
+  function currentQuestion(){if(graded&&shownQuestion)return shownQuestion;const items=sequence();position=Math.min(position,Math.max(0,items.length-1));return items[position]||null}
   function metrics(){
     const attempted=FORMULAS.filter(q=>(history[q.id]?.attempts||0)>0);
-    const correct=FORMULAS.filter(q=>history[q.id]?.lastCorrect===true).length;
+    const correct=FORMULAS.filter(q=>roundRecord(q)?.lastCorrect===true).length;
     const attempts=attempted.reduce((n,q)=>n+history[q.id].attempts,0);
     const wrong=attempted.reduce((n,q)=>n+(history[q.id].wrong||0),0);
-    $('bj-progress').textContent='최근 정답 '+correct+' / '+FORMULAS.length;
+    $('bj-progress').textContent=setNumber+'세트 · 정답 '+correct+' / '+FORMULAS.length;
     $('bj-attempts').textContent='누적 '+attempts+'회';
     $('bj-bar').style.width=(correct/FORMULAS.length*100)+'%';
     return {attempted:attempted.length,correct,attempts,wrong};
@@ -242,7 +257,7 @@ if (host) {
       const button=document.createElement('button');
       const label=displayNumber(q);
       button.type='button';
-      const result=history[q.id];
+      const result=roundRecord(q);
       const resultClass=result?.attempts>0?(result.lastCorrect===true?' is-correct':' is-wrong'):'';
       const resultText=result?.attempts>0?(result.lastCorrect===true?' · 최근 정답':' · 최근 오답'):'';
       button.className='bj-number'+resultClass+(current?.id===q.id?' is-current':'');
@@ -265,10 +280,11 @@ if (host) {
     }
   }
   function renderQuiz(){
+    graded=false;
     metrics();
-    const items=sequence(), q=currentQuestion();
+    const items=sequence(), q=currentQuestion();shownQuestion=q;
     $('bj-question').hidden=!q; $('bj-empty').hidden=!!q;
-    $('bj-refresh').disabled=!ready||!q;$('bj-shuffle').disabled=!ready||!q;
+    $('bj-refresh').disabled=!ready;$('bj-shuffle').disabled=!ready||!q;
     if(!q)return;
     renderNumberStrip(q);
     $('bj-position').textContent=(position+1)+' / '+items.length;
@@ -279,7 +295,7 @@ if (host) {
     $('bj-answer').value=''; $('bj-answer').disabled=!ready;
     $('bj-check').disabled=!ready;$('bj-reveal').disabled=!ready;
     $('bj-feedback').hidden=true; $('bj-feedback').replaceChildren();
-    $('bj-check').hidden=false;$('bj-reveal').hidden=false;$('bj-next').hidden=true;
+    $('bj-check').hidden=false;$('bj-reveal').hidden=false;$('bj-next').hidden=true;$('bj-next').textContent='다음 문제 →';
     $('bj-prior').disabled=items.length<=1; $('bj-skip').disabled=items.length<=1;
     graded=false;
   }
@@ -330,9 +346,10 @@ if (host) {
     panel.hidden=false;
     const prev=history[q.id]||{attempts:0,wrong:0,reveals:0};
     history[q.id]={attempts:prev.attempts+1,wrong:prev.wrong+(correct?0:1),
-      reveals:prev.reveals+(reveal?1:0),lastCorrect:correct,lastAt:Math.max(Date.now(),resetAt+1)};
+      reveals:prev.reveals+(reveal?1:0),lastCorrect:correct,lastAt:Math.max(Date.now(),resetAt+1,setStartedAt+1)};
     save();metrics();renderNumberStrip(q);graded=true;
     $('bj-answer').disabled=true;$('bj-check').hidden=true;$('bj-reveal').hidden=true;
+    $('bj-next').textContent=allCorrect()?(setNumber+1)+'세트 시작 →':'다음 문제 →';
     $('bj-next').hidden=false;$('bj-next').focus({preventScroll:true});
     scrollQuizTo(gradedAnswer);
   }
@@ -345,6 +362,37 @@ if (host) {
       else $('bj-answer').focus({preventScroll:true});
     }
   }
+  function focusNextAnswer(){
+    scrollQuizTo($('bj-title'));
+    if(!host.hidden&&view==='quiz'){
+      if(appleTouchKeyboard){const q=currentQuestion();setTimeout(()=>{if(!host.hidden&&view==='quiz'&&!graded&&currentQuestion()===q)$('bj-answer').focus({preventScroll:true});},60);}
+      else $('bj-answer').focus({preventScroll:true});
+    }
+  }
+  function startNextSet(){
+    setStartedAt=Math.max(Date.now(),setStartedAt+1,resetAt+1,...Object.values(history).map(h=>Number(h.lastAt||0)+1));
+    setNumber++;$('bj-wrong').checked=false;
+    if($('bj-order').value==='random')shuffled();else order=FORMULAS.map(q=>q.id);
+    position=0;save();renderQuiz();focusNextAnswer();
+  }
+  function advance(){
+    if(!ready||!graded)return;
+    if(allCorrect()){startNextSet();return;}
+    const displayed=shownQuestion,all=order.map(id=>FORMULAS.find(q=>q.id===id)).filter(Boolean);
+    const pending=all.filter(q=>roundRecord(q)?.lastCorrect!==true);
+    const untried=pending.filter(q=>!roundRecord(q));
+    if(!untried.length)$('bj-wrong').checked=true;
+    else if($('bj-wrong').checked&&!sequence().length)$('bj-wrong').checked=false;
+    let available=sequence().filter(q=>roundRecord(q)?.lastCorrect!==true);
+    if(!available.length){$('bj-wrong').checked=false;available=untried.length?untried:pending;}
+    const fresh=available.filter(q=>!roundRecord(q));
+    const eligible=new Set((fresh.length?fresh:available).map(q=>q.id));
+    const start=all.findIndex(q=>q.id===displayed?.id);
+    const next=Array.from({length:all.length},(_,i)=>all[(start+i+1+all.length)%all.length]).find(q=>eligible.has(q.id));
+    if(!next)return;
+    position=sequence().findIndex(q=>q.id===next.id);
+    renderQuiz();focusNextAnswer();
+  }
   function shuffled(){
     order=FORMULAS.map(q=>q.id);
     for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
@@ -356,7 +404,7 @@ if (host) {
   }
   function refreshSet(){
     if(!ready||quizAuth.currentUser?.uid!==userId)return;
-    resetAt=Math.max(Date.now(),resetAt+1);history={};
+    resetAt=Math.max(Date.now(),resetAt+1,setStartedAt+1,...Object.values(history).map(h=>Number(h.lastAt||0)+1));history={};setStartedAt=resetAt;setNumber=1;
     $('bj-wrong').checked=false;
     save();void flushSave();
     if($('bj-order').value==='random')shuffled();
@@ -389,7 +437,7 @@ if (host) {
   function renderList(){
     metrics();const dest=$('bj-list-items');dest.replaceChildren();
     for(const q of FORMULAS){
-      const record=history[q.id],btn=document.createElement('button');
+      const record=roundRecord(q),btn=document.createElement('button');
       const status=record?(record.lastCorrect?'최근 정답':'복습 필요'):'미학습';
       btn.type='button';btn.className='clause-card';
       btn.innerHTML='<div class="clause-head"><strong>'+displayNumber(q)+'. '+escape(q.name)+'</strong>'+
@@ -403,7 +451,7 @@ if (host) {
     const s=metrics(),dest=$('bj-stats-items');dest.replaceChildren();
     $('bj-metrics').innerHTML=[
       ['학습한 문항',s.attempted+' / '+FORMULAS.length],['누적 풀이',s.attempts+'회'],
-      ['오답·정답 확인',s.wrong+'회'],['최근 정답',s.correct+'문항']
+      ['오답·정답 확인',s.wrong+'회'],['이번 세트 정답',s.correct+'문항']
     ].map(([label,value])=>'<div class="metric"><strong>'+value+'</strong><span>'+label+'</span></div>').join('');
     const tried=FORMULAS.filter(q=>history[q.id]?.attempts).sort((a,b)=>history[b.id].wrong-history[a.id].wrong);
     if(!tried.length){dest.textContent='아직 풀이 기록이 없습니다.';return}
@@ -418,7 +466,7 @@ if (host) {
   $('bj-order').onchange=e=>{if(e.target.value==='random')shuffled();else order=FORMULAS.map(q=>q.id);position=0;renderQuiz()};
   $('bj-wrong').onchange=()=>{position=0;renderQuiz()};
   $('bj-refresh').onclick=refreshSet;$('bj-shuffle').onclick=shuffleQuestions;
-  $('bj-prior').onclick=()=>move(-1);$('bj-skip').onclick=()=>move(1);$('bj-next').onclick=()=>move(1);
+  $('bj-prior').onclick=()=>move(-1);$('bj-skip').onclick=()=>move(1);$('bj-next').onclick=advance;
   $('bj-check').onclick=()=>grade();$('bj-reveal').onclick=()=>grade(true);
   let composing=false,enterArmed=false,nextArmed=false;
   $('bj-answer').addEventListener('compositionstart',()=>{composing=true;enterArmed=false;});
@@ -456,13 +504,13 @@ if (host) {
     if(e.shiftKey||e.isComposing||e.keyCode===229||composing||host.hidden||
       view!=='quiz'||!graded||!ready||quizAuth.currentUser?.uid!==userId||
       currentQuestion()!==question)return;
-    e.preventDefault();$('bj-next').blur();move(1);
+    e.preventDefault();$('bj-next').blur();advance();
   });
   window.addEventListener('blur',()=>{nextArmed=false;enterNextQuestion=null;});
   host.querySelectorAll('[data-bj-view]').forEach(btn=>btn.onclick=()=>selectView(btn.dataset.bjView));
   document.addEventListener('bangjae:show',()=>{
     const activeUid=quizAuth.currentUser?.uid||'';
-    if(activeUid!==userId){userId=activeUid;history={};resetAt=0;ready=false;pendingUpload=false;}
+    if(activeUid!==userId){userId=activeUid;history={};resetAt=0;setStartedAt=0;setNumber=1;shownQuestion=null;ready=false;pendingUpload=false;}
     selectView(view);void load();
   });
   window.addEventListener('online',()=>{if(userId&&quizAuth.currentUser?.uid===userId)void load().then(()=>flushSave());});
