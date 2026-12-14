@@ -1,5 +1,5 @@
 import { CORE, GROUPS, makePicker } from './hanjin-core.js?v=20261214-obj1';
-import { HANJIN_BANK } from './hanjin-data.js?v=20261203-3';
+import { HANJIN_BANK } from './hanjin-claude.js?v=20261214-1';
 
 import { PAST } from './hanjin-past-20261214.js?v=bancham1';
 // 반참공 원문 쪽, 표시 시작점과 높이(%), 일부만 수록된 경우 1
@@ -108,13 +108,13 @@ export async function mountHanjin(host, adapter) {
 #options.ox button{justify-content:center;font-size:22px;font-weight:700;align-items:center}
 #options.ox button span:first-child{display:none}
 #core-ref{white-space:pre-line}
-@media(max-width:620px){.nav{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 6px}.nav button{font-size:14px;padding:4px 0}.nav button[data-view="core"]{grid-column:span 4;grid-row:2}.nav button[data-view="stats"]{min-height:34px}.cg summary{font-size:14px}} .cg .core-only{font-size:12px;margin-left:auto;padding:4px 8px;min-height:33px;white-space:nowrap}
+@media(max-width:620px){.nav{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:2px 6px}.nav button{font-size:14px;padding:4px 0}.nav button[data-view="quiz"],.nav button[data-view="core"]{grid-column:span 6;grid-row:1;white-space:normal;line-height:1.4}.nav button{grid-column:span 4;min-width:0}.nav button[data-view="stats"]{min-height:34px}.cg summary{font-size:14px}} .cg .core-only{font-size:12px;margin-left:auto;padding:4px 8px;min-height:33px;white-space:nowrap}
  #numbers,#core-pick{scroll-margin-top:14px}
  @media(max-width:480px){.cg summary span{display:block;float:none}.core-presets{gap:4px}.core-presets button{padding:6px}}
  </style>
  <div class="card"><div class="top"><h2>한의진단학</h2><span id="save-status" class="muted" role="status">불러오는 중…</span></div><div class="top"><span id="progress" class="muted"></span><span id="accuracy" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
- <div class="card"><nav class="nav" aria-label="한진 학습 화면"><button type="button" data-view="quiz" aria-current="true">문제 풀기</button><button type="button" data-view="past" aria-current="false">족보</button><button type="button" data-view="core" aria-current="false">핵심 개념 문제 By GPT</button><button type="button" data-view="summary" aria-current="false">핵심정리</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
- <section id="quiz"><details id="core-pick" hidden><summary id="core-count">범주 선택</summary><div class="core-presets"><button type="button" id="core-default">문진 제외</button><button type="button" id="core-all">전체 선택</button><button type="button" id="core-none">전체 해제</button></div><div id="core-groups"></div><button type="button" id="core-done" class="primary">선택 완료</button></details><div class="controls"><select id="core-kind" hidden aria-label="문제 유형"><option value="전체">전체 유형</option><option>객관식</option><option>OX</option></select><select id="past-scope" aria-label="족보 학번 및 범위" hidden><option value="both">21·22학번 기말 · 46문항</option><option value="21">21학번 기말 · 25문항</option><option value="22">22학번 기말 · 21문항</option><option value="extra">범위 외 · 22학번 4문항</option></select><select id="source" aria-label="문제 묶음"><option value="mock">모의고사 · 55문항</option><option value="unit">단원별 확인문제 · 58문항</option><option value="all">전체 · 113문항</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong-only" type="checkbox">오답만</label><button type="button" id="restart" class="summary-action" title="현재 문제 묶음의 풀이 진도를 초기화 (오답 통계 유지)"><span aria-hidden="true">↻</span> 새로고침</button><button type="button" id="shuffle" class="summary-action" title="풀이 기록은 유지하고 문제 순서만 변경"><span aria-hidden="true">⇄</span> 셔플</button></div>
+ <div class="card"><nav class="nav" aria-label="한진 학습 화면"><button type="button" data-view="quiz" aria-current="true">핵심 개념 문제 by Claude</button><button type="button" data-view="past" aria-current="false">족보</button><button type="button" data-view="core" aria-current="false">핵심 개념 문제 By GPT</button><button type="button" data-view="summary" aria-current="false">핵심정리</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
+ <section id="quiz"><details id="core-pick" hidden><summary id="core-count">범주 선택</summary><div class="core-presets"><button type="button" id="core-default">문진 제외</button><button type="button" id="core-all">전체 선택</button><button type="button" id="core-none">전체 해제</button></div><div id="core-groups"></div><button type="button" id="core-done" class="primary">선택 완료</button></details><div class="controls"><select id="core-kind" hidden aria-label="문제 유형"><option value="전체">전체 유형</option><option>객관식</option><option>OX</option></select><select id="past-scope" aria-label="족보 학번 및 범위" hidden><option value="both">21·22학번 기말 · 46문항</option><option value="21">21학번 기말 · 25문항</option><option value="22">22학번 기말 · 21문항</option><option value="extra">범위 외 · 22학번 4문항</option></select><select id="source" aria-label="Claude 모의고사 단원"><option value="all">모의고사 2회 · 전체 60문항</option><option value="배출물의 망진">배출물의 망진 · 11문항</option><option value="설진">설진 · 9문항</option><option value="문진">문진 · 2문항</option><option value="맥진 총론">맥진 총론 · 10문항</option><option value="병맥">병맥 · 10문항</option><option value="맥진기 · 소아">맥진기 · 소아 · 4문항</option><option value="안진 · 복진">안진 · 복진 · 12문항</option><option value="종합 증례">종합 증례 · 2문항</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong-only" type="checkbox">오답만</label><button type="button" id="restart" class="summary-action" title="현재 문제 묶음의 풀이 진도를 초기화 (오답 통계 유지)"><span aria-hidden="true">↻</span> 새로고침</button><button type="button" id="shuffle" class="summary-action" title="풀이 기록은 유지하고 문제 순서만 변경"><span aria-hidden="true">⇄</span> 셔플</button></div>
  <div id="past-note" hidden></div><div id="empty" class="empty" hidden>해당하는 문제가 없습니다.</div><div id="question"><nav id="numbers" class="numbers" aria-label="문제 번호 바로가기"></nav><div class="top"><span id="position" class="muted"></span><div><button type="button" id="prior">이전</button> <button type="button" id="skip">다음</button></div></div><div id="meta" class="muted"></div><p id="stem" class="stem"></p><div id="options"></div><div class="actions"><button type="button" id="reveal">정답 보기</button><button type="button" id="next" class="primary" hidden>다음 문제</button><button type="button" id="related">관련 정리</button></div><div id="core-ref" class="feedback" hidden></div><div id="feedback" class="feedback" aria-live="polite" hidden></div></div></section>
  <section id="summary" hidden><div class="controls"><div id="past-pages" hidden><button type="button" id="page-prev">이전 쪽</button> <select aria-label="반참공 쪽 선택" id="page-select"></select> <button type="button" id="page-next">다음 쪽</button></div><select id="summary-unit" aria-label="정리 단원"></select></div><button id="return-quiz" type="button">문제로 돌아가기</button><p class="summary-note"><span id="summary-location">단원별 핵심정리 원문</span> · <a id="pdf-link" target="_blank" rel="noopener">새 창에서 보기</a></p><div id="ref-note" class="feedback" style="white-space:pre-line" hidden></div><div id="summary-tools" class="summary-tools" hidden><label class="check"><input id="highlight-toggle" type="checkbox" checked>관련 부분 표시</label><button id="focus-highlight" type="button">표시 부분으로</button><button id="zoom-out" type="button" aria-label="정리 축소">−</button><span id="zoom-label" class="zoom-label">100%</span><button id="zoom-in" type="button" aria-label="정리 확대">+</button><button id="zoom-fit" type="button">화면 맞춤</button></div><div id="summary-image" class="image-viewer" tabindex="0" aria-label="관련 부분이 표시된 정리" hidden><div id="page-sheet" class="page-sheet"><img id="summary-page-image" width="1530" height="1980" alt=""><div id="highlight-layer" class="highlight-layer" aria-hidden="true"></div></div><p id="image-error" class="image-error" hidden>정리 이미지를 불러오지 못했습니다. 위의 ‘새 창에서 보기’로 원문을 확인해 주세요.</p></div><iframe id="pdf" class="pdf" title="한진 단원별 핵심정리 원문"></iframe></section>
  <section id="stats" hidden><h3>내 오답 통계</h3><div id="metrics" class="stats-metrics"></div><div id="stat-items"></div></section></div>`;
@@ -122,8 +122,8 @@ export async function mountHanjin(host, adapter) {
  let past=false,core=false;
  const circle=(q,i)=>{if(q.kind==='OX')return q.options[i];const n=q.nums?.[i]??i+1;return typeof n==='string'?n:'①②③④⑤'[n-1];};
  const manual=q=>q.answer===-1;
- const unitName=q=>q.cat?q.topic:q.unit?unitTitle(q.unit):'범위 외';
- const label=q=>q.cat?'핵심 '+q.number+'번':q.year?q.year+'학번 기말 '+q.number+'번':(q.source==='mock'?'모의':'확인')+' '+q.number;
+ const unitName=q=>q.section?q.section:q.cat?q.topic:q.unit?unitTitle(q.unit):'범위 외';
+ const label=q=>q.cat?'GPT '+q.number+'번':q.year?q.year+'학번 기말 '+q.number+'번':'Claude '+q.number+'번';
  const unitTitle=id=>HANJIN_BANK.units.find(u=>u.id===id)?.title||'';
  const key='final-2026-hanjin:v1:'+adapter.uid;
  let disposed=false,state={updatedAt:0,history:{},roundHistory:{}},pending=false,saveChain=Promise.resolve(),view='quiz',session=new Map(),items=[],position=0,current=null,selected=null,summaryPage=null,summaryQuestion=null,summaryZoom=100;
@@ -156,7 +156,7 @@ export async function mountHanjin(host, adapter) {
   const v=$('past-scope').value;
   return q.source==='past'&&(v==='extra'?!q.unit:!!q.unit&&(v==='both'||v===String(q.year))&&($('unit').value==='all'||q.unit===Number($('unit').value)));
  }
- return !q.year&& ($('source').value==='all'||q.source===$('source').value)&&($('unit').value==='all'||q.unit===Number($('unit').value));}
+ return q.source==='claude'&&($('source').value==='all'||q.section===$('source').value);}
  function shuffleItems(){const before=items.map(q=>q.id).join(',');for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}if(items.length>1&&items.map(q=>q.id).join(',')===before)[items[0],items[1]]=[items[1],items[0]];}
  function mostRecent(list){
   let latest=null,time=0;
@@ -173,7 +173,7 @@ export async function mountHanjin(host, adapter) {
  $('core-pick').hidden=$('core-kind').hidden=!core;
  $('source').hidden=past||core;$('past-scope').hidden=!past;
  for(const opt of $('unit').children)opt.hidden=past&&opt.value==='9';
- $('unit').hidden=core||past&&$('past-scope').value==='extra';
+ $('unit').hidden=!past||$('past-scope').value==='extra';
  $('past-note').hidden=!past;
  $('past-note').textContent=$('unit').hidden?'웅 정리본 12쪽 · 22학번 14, 16, 17, 19번':'22학번 14·16·17·19번은 범위 외에서 볼 수 있습니다.';
  if(saved){items=saved.items;position=saved.position;return;}
@@ -181,7 +181,7 @@ export async function mountHanjin(host, adapter) {
  if(core&&$('wrong-only').checked)for(const q of items)session.delete(q.id);
  render();}
  function metrics(){const scope=questions.filter(matches),done=scope.filter(q=>state.roundHistory[q.id]),ok=done.filter(q=>state.roundHistory[q.id].lastCorrect).length;$('progress').textContent='학습 '+done.length+' / '+scope.length+'문항';$('accuracy').textContent='최근 정답 '+ok+'문항';$('progress-bar').style.width=(scope.length?done.length/scope.length*100:0)+'%';}
- function renderNumbers(){const nav=$('numbers');nav.replaceChildren();for(const [index,q] of items.entries()){const b=document.createElement('button');b.type='button';b.textContent=q.cat?q.number:q.year?q.year+'-'+q.number:$('source').value==='all'?label(q):q.number;const h=state.roundHistory[q.id];b.className=(h?(h.lastCorrect?'ok':'bad'):'')+(index===position?' current':'');b.title=label(q)+(h?(h.lastCorrect?' · 이번 풀이 정답':' · 이번 풀이 오답'):' · 미학습');if(index===position)b.setAttribute('aria-current','step');b.onclick=()=>{position=index;render();};nav.append(b);}centerNumber();}
+ function renderNumbers(){const nav=$('numbers');nav.replaceChildren();for(const [index,q] of items.entries()){const b=document.createElement('button');b.type='button';b.textContent=q.cat?q.number:q.year?q.year+'-'+q.number:q.number;const h=state.roundHistory[q.id];b.className=(h?(h.lastCorrect?'ok':'bad'):'')+(index===position?' current':'');b.title=label(q)+(h?(h.lastCorrect?' · 이번 풀이 정답':' · 이번 풀이 오답'):' · 미학습');if(index===position)b.setAttribute('aria-current','step');b.onclick=()=>{position=index;render();};nav.append(b);}centerNumber();}
  function centerNumber(){const nav=$('numbers');const active=nav.querySelector('[aria-current]');if(active)nav.scrollTo({left:Math.max(0,active.offsetLeft-nav.offsetLeft-nav.clientWidth/2+active.clientWidth/2),behavior:'instant'});}
  function roundEnd(){
   return core&&items.length>0&&items.every(q=>session.has(q.id));
@@ -193,9 +193,9 @@ export async function mountHanjin(host, adapter) {
   renderNumbers();$('position').textContent=(position+1)+' / '+items.length;$('related').hidden=false;
  $('reveal').textContent=manual(q)?'복기·해설 보기':'정답 보기';
  $('core-ref').hidden=true;
- $('related').textContent=q.cat?'관련 개념':'관련 정리';
+ $('related').textContent=!q.year?'관련 개념':'관련 정리';
  $('options').classList.toggle('ox',q.kind==='OX');
- $('meta').textContent=q.cat?[GROUPS[q.group-1],String(q.cat).padStart(2,'0')+'. '+q.topic,q.kind].join(' · '):q.year?[label(q),unitName(q),manual(q)?'직접 채점':'객관식',q.note].filter(Boolean).join(' · '):(q.source==='mock'?'모의고사':'단원별 확인문제')+' '+q.number+'번 · '+unitTitle(q.unit);$('stem').textContent=q.stem;
+ $('meta').textContent=q.cat?[GROUPS[q.group-1],String(q.cat).padStart(2,'0')+'. '+q.topic,q.kind].join(' · '):q.year?[label(q),unitName(q),manual(q)?'직접 채점':'객관식',q.note].filter(Boolean).join(' · '):'모의고사 2회 · '+q.number+'번 · '+q.section+' · 객관식';$('stem').textContent=q.stem;
   $('options').replaceChildren();q.options.forEach((text,i)=>{const b=document.createElement('button');b.type='button';b.className='option';const n=document.createElement('span'),t=document.createElement('span');n.textContent=circle(q,i);t.textContent=text;b.append(n,t);if(manual(q)){const d=document.createElement('div');d.className='option static';d.append(n,t);$('options').append(d);return;}b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(session.has(q.id))return;selected=i;grade();};$('options').append(b);});
   $('reveal').hidden=!!response;$('next').hidden=!response;$('feedback').hidden=!response;$('prior').disabled=items.length<2;$('skip').disabled=items.length<2;
   $('next').textContent='다음 문제';
@@ -230,9 +230,9 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
   response.self=self;
  }
  const h=state.history[q.id]||{attempts:0,wrong:0,reveals:0};const correct=manual(q)?self:!revealed&&selected===q.answer;state.history[q.id]={attempts:(h.attempts||0)+1,wrong:(h.wrong||0)+(!correct&&!revealed?1:0),reveals:(h.reveals||0)+(revealed?1:0),lastCorrect:correct,lastAt:Date.now()};state.roundHistory[q.id]={lastCorrect:correct};save();render();$('next').focus({preventScroll:true});if(past||core)$('next').parentElement?.scrollIntoView({block:'nearest'});if(past||core)$('feedback').scrollIntoView({block:'nearest'});}
- function move(delta){if(!items.length)return;position=(position+delta+items.length)%items.length;render();if(past||core)$('numbers').scrollIntoView({block:'start'});}
+ function move(delta){if(!items.length)return;position=(position+delta+items.length)%items.length;render();$('numbers').scrollIntoView({block:'start'});}
  function focusHighlight(){
- if((summaryQuestion?.year||summaryQuestion?.cat)&&summaryPage!==summaryQuestion.summaryPage){$('summary-image').scrollTo({top:0,left:0,behavior:'instant'});return;}
+ if(summaryQuestion&&summaryPage!==summaryQuestion.summaryPage){$('summary-image').scrollTo({top:0,left:0,behavior:'instant'});return;}
  const rect=summaryQuestion?.summaryHighlights?.[0];if(!rect)return;const viewer=$('summary-image'),sheet=$('page-sheet');viewer.scrollTo({top:Math.max(0,rect[1]/100*sheet.offsetHeight-70),left:Math.max(0,rect[0]/100*sheet.offsetWidth-18),behavior:'instant'});}
  function setSummaryZoom(value){summaryZoom=Math.max(100,Math.min(250,value));$('page-sheet').style.width=summaryZoom+'%';$('zoom-label').textContent=summaryZoom+'%';$('zoom-out').disabled=summaryZoom===100;$('zoom-in').disabled=summaryZoom===250;requestAnimationFrame(focusHighlight);}
  function turnPage(page){
@@ -246,7 +246,7 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
  $('page-prev').onclick=()=>turnPage(summaryPage-1);
  $('page-next').onclick=()=>turnPage(summaryPage+1);
  function renderSummary(){
- const isPast=['past','core'].includes(summaryQuestion?.source);
+ const isPast=['past','core','claude'].includes(summaryQuestion?.source);
  $('past-pages').hidden=!isPast;$('summary-unit').hidden=isPast;
  const u=HANJIN_BANK.units.find(x=>x.id===Number($('summary-unit').value))||HANJIN_BANK.units[0];const page=summaryPage||u.page;if(isPast){
   $('page-select').value=String(page);$('page-prev').disabled=page===1;$('page-next').disabled=page===24;
@@ -260,7 +260,7 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
   const layer=$('highlight-layer');layer.replaceChildren();for(const [left,top,width,height] of (atTarget?summaryQuestion.summaryHighlights:[])){const mark=document.createElement('span');mark.className='summary-highlight';Object.assign(mark.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'});layer.append(mark);}layer.hidden=!$('highlight-toggle').checked;
   $('image-error').hidden=true;const image=$('summary-page-image');image.width=isPast?1556:1530;image.height=isPast?2200:1980;image.hidden=false;image.alt='원문 '+page+'쪽 · '+label(summaryQuestion)+' 관련 정리';image.onload=()=>requestAnimationFrame(focusHighlight);image.onerror=()=>{$('image-error').hidden=false;image.hidden=true;};image.src=new URL((isPast?'./hanjin-bancham/':'./hanjin-summary-pages/page-')+String(page).padStart(2,'0')+'.webp',import.meta.url).href;setSummaryZoom(100);if(image.complete)requestAnimationFrame(focusHighlight);
  }else{const frame=$('pdf').cloneNode(false);frame.src=url;$('pdf').replaceWith(frame);}}
- function showStats(){const tried=questions.filter(q=>state.history[q.id]?.attempts);const sums=tried.reduce((s,q)=>{const h=state.history[q.id];s[0]+=h.attempts||0;s[1]+=h.wrong||0;s[2]+=h.reveals||0;return s;},[0,0,0]);$('metrics').replaceChildren();const labels=[['학습한 문항',tried.length+' / '+questions.length],['누적 풀이',sums[0]+'회'],['오답',sums[1]+'회'],['정답 확인',sums[2]+'회']];for(const [name,value] of labels){const d=document.createElement('div'),b=document.createElement('b');b.textContent=value;d.append(b,document.createTextNode(name));$('metrics').append(d);}$('stat-items').replaceChildren();if(!tried.length)$('stat-items').textContent='아직 풀이 기록이 없습니다.';tried.sort((a,b)=>(Number(state.history[a.id].lastCorrect)-Number(state.history[b.id].lastCorrect))||((state.history[b.id].wrong||0)-(state.history[a.id].wrong||0)));for(const q of tried){const h=state.history[q.id],b=document.createElement('button'),name=document.createElement('strong'),desc=document.createElement('span');b.type='button';b.className='stat';name.textContent=label(q)+' · '+unitName(q);desc.textContent='풀이 '+h.attempts+'회 · 오답 '+h.wrong+'회 · '+(h.lastCorrect?'최근 정답':'복습 필요');b.append(name,desc);b.onclick=()=>{rememberTab();past=!!q.year;core=!!q.cat;if(core)picker.include(q);else if(past)$('past-scope').value=q.unit?String(q.year):'extra';else $('source').value=q.source;$('unit').value='all';$('wrong-only').checked=false;$('order').value='ordered';session.delete(q.id);rebuild();position=items.indexOf(q);showView(mode(),true);};$('stat-items').append(b);}}
+ function showStats(){const tried=questions.filter(q=>state.history[q.id]?.attempts);const sums=tried.reduce((s,q)=>{const h=state.history[q.id];s[0]+=h.attempts||0;s[1]+=h.wrong||0;s[2]+=h.reveals||0;return s;},[0,0,0]);$('metrics').replaceChildren();const labels=[['학습한 문항',tried.length+' / '+questions.length],['누적 풀이',sums[0]+'회'],['오답',sums[1]+'회'],['정답 확인',sums[2]+'회']];for(const [name,value] of labels){const d=document.createElement('div'),b=document.createElement('b');b.textContent=value;d.append(b,document.createTextNode(name));$('metrics').append(d);}$('stat-items').replaceChildren();if(!tried.length)$('stat-items').textContent='아직 풀이 기록이 없습니다.';tried.sort((a,b)=>(Number(state.history[a.id].lastCorrect)-Number(state.history[b.id].lastCorrect))||((state.history[b.id].wrong||0)-(state.history[a.id].wrong||0)));for(const q of tried){const h=state.history[q.id],b=document.createElement('button'),name=document.createElement('strong'),desc=document.createElement('span');b.type='button';b.className='stat';name.textContent=label(q)+' · '+unitName(q);desc.textContent='풀이 '+h.attempts+'회 · 오답 '+h.wrong+'회 · '+(h.lastCorrect?'최근 정답':'복습 필요');b.append(name,desc);b.onclick=()=>{rememberTab();past=!!q.year;core=!!q.cat;if(core)picker.include(q);else if(past)$('past-scope').value=q.unit?String(q.year):'extra';else $('source').value='all';$('unit').value='all';$('wrong-only').checked=false;$('order').value='ordered';session.delete(q.id);rebuild();position=items.indexOf(q);showView(mode(),true);};$('stat-items').append(b);}}
  const bookmarks=new Map();
  function mode(){return core?'core':past?'past':'quiz';}
  function rememberTab(){
@@ -284,7 +284,7 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
     if(recent&&!matches(recent)){
      if(core)picker.include(recent);
      else if(past)$('past-scope').value=recent.unit?'both':'extra';
-     else $('source').value=recent.source;
+     else $('source').value='all';
     }
    }
    rebuild(restore);
@@ -298,7 +298,7 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
   if(switching||explicit)render();
   focusQuestion();
  }
- root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='summary'&&((summaryQuestion?.year&&!past)||(summaryQuestion?.cat&&!core))){summaryQuestion=null;summaryPage=null;}showView(b.dataset.view);});for(const id of ['source','unit','order','past-scope'])$(id).onchange=rebuild;$('wrong-only').onchange=()=>{if($('wrong-only').checked)for(const q of questions.filter(matches))if(!state.history[q.id]?.lastCorrect)session.delete(q.id);rebuild();};
+ root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='summary'&&((summaryQuestion?.year&&!past)||(summaryQuestion?.cat&&!core)||(summaryQuestion?.source==='claude'&&(past||core)))){summaryQuestion=null;summaryPage=null;}showView(b.dataset.view);});for(const id of ['source','unit','order','past-scope'])$(id).onchange=rebuild;$('wrong-only').onchange=()=>{if($('wrong-only').checked)for(const q of questions.filter(matches))if(!state.history[q.id]?.lastCorrect)session.delete(q.id);rebuild();};
  $('restart').onclick=()=>{for(const q of questions.filter(matches)){session.delete(q.id);delete state.roundHistory[q.id];}save();rebuild('reset');};$('shuffle').onclick=()=>{$('order').value='random';shuffleItems();position=0;render();};$('reveal').onclick=()=>grade(true);$('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{
  if(!core){move(1);return;}
  if(roundEnd()){
@@ -328,10 +328,10 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
    panel.append(document.createTextNode('\n'),pdf);
    panel.scrollIntoView({block:'nearest'});
   }return;
- }if(!core)$('summary-unit').value=current.unit;summaryPage=link.summaryPage;summaryQuestion=link;showView('summary');if(past||core)$('past-pages').scrollIntoView({block:'start'});};$('summary-unit').onchange=()=>{summaryPage=null;summaryQuestion=null;renderSummary();};$('return-quiz').onclick=()=>{showView(mode());};$('highlight-toggle').onchange=()=>{$('highlight-layer').hidden=!$('highlight-toggle').checked;};$('focus-highlight').onclick=()=>{if((summaryQuestion?.year||summaryQuestion?.cat)&&summaryPage!==summaryQuestion.summaryPage)turnPage(summaryQuestion.summaryPage);else focusHighlight();};$('zoom-out').onclick=()=>setSummaryZoom(summaryZoom-25);$('zoom-in').onclick=()=>setSummaryZoom(summaryZoom+25);$('zoom-fit').onclick=()=>setSummaryZoom(100);
+ }if(past)$('summary-unit').value=current.unit;summaryPage=link.summaryPage;summaryQuestion=link;showView('summary');$('past-pages').scrollIntoView({block:'start'});};$('summary-unit').onchange=()=>{summaryPage=null;summaryQuestion=null;renderSummary();};$('return-quiz').onclick=()=>{showView(mode());};$('highlight-toggle').onchange=()=>{$('highlight-layer').hidden=!$('highlight-toggle').checked;};$('focus-highlight').onclick=()=>{if(summaryQuestion&&summaryPage!==summaryQuestion.summaryPage)turnPage(summaryQuestion.summaryPage);else focusHighlight();};$('zoom-out').onclick=()=>setSummaryZoom(summaryZoom-25);$('zoom-in').onclick=()=>setSummaryZoom(summaryZoom+25);$('zoom-fit').onclick=()=>setSummaryZoom(100);
  const online=()=>void flush();const visibility=()=>{if(document.visibilityState==='hidden')void flush();};window.addEventListener('online',online);document.addEventListener('visibilitychange',visibility);
  const latestQuiz=mostRecent(questions.filter(q=>!q.cat&&!q.year));
- if(latestQuiz&&!matches(latestQuiz))$('source').value=latestQuiz.source;
+ if(latestQuiz&&!matches(latestQuiz))$('source').value='all';
  rebuild();if(pending)void flush();
  return {flush,focusQuestion,dispose(){disposed=true;window.removeEventListener('online',online);document.removeEventListener('visibilitychange',visibility);root.replaceChildren();}};
 }
