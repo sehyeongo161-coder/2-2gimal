@@ -168,19 +168,26 @@ export async function mountHanjin(host, adapter) {
  }
  return !q.year&& ($('source').value==='all'||q.source===$('source').value)&&($('unit').value==='all'||q.unit===Number($('unit').value));}
  function shuffleItems(){const before=items.map(q=>q.id).join(',');for(let i=items.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[items[i],items[j]]=[items[j],items[i]];}if(items.length>1&&items.map(q=>q.id).join(',')===before)[items[0],items[1]]=[items[1],items[0]];}
+ function mostRecent(list){
+  let latest=null,time=0;
+  for(const q of list){const t=Number(state.history[q.id]?.lastAt)||0;if(t>time){latest=q;time=t;}}
+  return latest;
+ }
  function rebuild(resume){
+ const saved=resume===bookmarks.get(mode())?resume:null;
+ if(saved){
+  $('unit').value=saved.unit;$('order').value=saved.order;$('wrong-only').checked=saved.wrong;
+  $('source').value=saved.source;$('past-scope').value=saved.scope;
+ }
+ 
  $('core-pick').hidden=$('core-kind').hidden=!core;
  $('source').hidden=past||core;$('past-scope').hidden=!past;
  for(const opt of $('unit').children)opt.hidden=past&&opt.value==='9';
  $('unit').hidden=core||past&&$('past-scope').value==='extra';
  $('past-note').hidden=!past;
  $('past-note').textContent=$('unit').hidden?'웅 정리본 12쪽 · 22학번 14, 16, 17, 19번':'22학번 14·16·17·19번은 범위 외에서 볼 수 있습니다.';
- if(core&&resume===coreBookmark&&coreBookmark){
-  items=coreBookmark.items;position=coreBookmark.position;
-  $('order').value=coreBookmark.order;$('wrong-only').checked=coreBookmark.wrong;
-  return;
- }
- items=questions.filter(q=>matches(q)&&(!$('wrong-only').checked||(state.history[q.id]?.attempts>0&&!state.history[q.id].lastCorrect)));if($('order').value==='random')shuffleItems();position=0;
+ if(saved){items=saved.items;position=saved.position;return;}
+ items=questions.filter(q=>matches(q)&&(!$('wrong-only').checked||(state.history[q.id]?.attempts>0&&!state.history[q.id].lastCorrect)));if($('order').value==='random')shuffleItems();position=resume==="reset"?0:Math.max(0,items.indexOf(mostRecent(items)));
  if(core&&$('wrong-only').checked)for(const q of items)session.delete(q.id);
  render();}
  function metrics(){const scope=questions.filter(matches),done=scope.filter(q=>state.roundHistory[q.id]),ok=done.filter(q=>state.roundHistory[q.id].lastCorrect).length;$('progress').textContent='학습 '+done.length+' / '+scope.length+'문항';$('accuracy').textContent='최근 정답 '+ok+'문항';$('progress-bar').style.width=(scope.length?done.length/scope.length*100:0)+'%';}
@@ -268,27 +275,48 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
   const layer=$('highlight-layer');layer.replaceChildren();for(const [left,top,width,height] of (atTarget?summaryQuestion.summaryHighlights:[])){const mark=document.createElement('span');mark.className='summary-highlight';Object.assign(mark.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'});layer.append(mark);}layer.hidden=!$('highlight-toggle').checked;
   $('image-error').hidden=true;const image=$('summary-page-image');image.width=isPast?1556:1530;image.height=isPast?2200:1980;image.hidden=false;image.alt='원문 '+page+'쪽 · '+label(summaryQuestion)+' 관련 정리';image.onload=()=>requestAnimationFrame(focusHighlight);image.onerror=()=>{$('image-error').hidden=false;image.hidden=true;};image.src=new URL((isPast?'./hanjin-bancham/':'./hanjin-summary-pages/page-')+String(page).padStart(2,'0')+'.webp',import.meta.url).href;setSummaryZoom(100);if(image.complete)requestAnimationFrame(focusHighlight);
  }else{const frame=$('pdf').cloneNode(false);frame.src=url;$('pdf').replaceWith(frame);}}
- function showStats(){const tried=questions.filter(q=>state.history[q.id]?.attempts);const sums=tried.reduce((s,q)=>{const h=state.history[q.id];s[0]+=h.attempts||0;s[1]+=h.wrong||0;s[2]+=h.reveals||0;return s;},[0,0,0]);$('metrics').replaceChildren();const labels=[['학습한 문항',tried.length+' / '+questions.length],['누적 풀이',sums[0]+'회'],['오답',sums[1]+'회'],['정답 확인',sums[2]+'회']];for(const [name,value] of labels){const d=document.createElement('div'),b=document.createElement('b');b.textContent=value;d.append(b,document.createTextNode(name));$('metrics').append(d);}$('stat-items').replaceChildren();if(!tried.length)$('stat-items').textContent='아직 풀이 기록이 없습니다.';tried.sort((a,b)=>(Number(state.history[a.id].lastCorrect)-Number(state.history[b.id].lastCorrect))||((state.history[b.id].wrong||0)-(state.history[a.id].wrong||0)));for(const q of tried){const h=state.history[q.id],b=document.createElement('button'),name=document.createElement('strong'),desc=document.createElement('span');b.type='button';b.className='stat';name.textContent=label(q)+' · '+unitName(q);desc.textContent='풀이 '+h.attempts+'회 · 오답 '+h.wrong+'회 · '+(h.lastCorrect?'최근 정답':'복습 필요');b.append(name,desc);b.onclick=()=>{rememberCore();past=!!q.year;core=!!q.cat;if(core)picker.include(q);else if(past)$('past-scope').value=q.unit?String(q.year):'extra';else $('source').value=q.source;$('unit').value='all';$('wrong-only').checked=false;$('order').value='ordered';session.delete(q.id);rebuild();position=items.indexOf(q);showView(core?'core':past?'past':'quiz');};$('stat-items').append(b);}}
- let coreBookmark=null;
- function rememberCore(){
-  if(!core)return;
-  coreBookmark={items,position,order:$('order').value,wrong:$('wrong-only').checked,
-   draft:$('options').querySelector('input')?.value};
+ function showStats(){const tried=questions.filter(q=>state.history[q.id]?.attempts);const sums=tried.reduce((s,q)=>{const h=state.history[q.id];s[0]+=h.attempts||0;s[1]+=h.wrong||0;s[2]+=h.reveals||0;return s;},[0,0,0]);$('metrics').replaceChildren();const labels=[['학습한 문항',tried.length+' / '+questions.length],['누적 풀이',sums[0]+'회'],['오답',sums[1]+'회'],['정답 확인',sums[2]+'회']];for(const [name,value] of labels){const d=document.createElement('div'),b=document.createElement('b');b.textContent=value;d.append(b,document.createTextNode(name));$('metrics').append(d);}$('stat-items').replaceChildren();if(!tried.length)$('stat-items').textContent='아직 풀이 기록이 없습니다.';tried.sort((a,b)=>(Number(state.history[a.id].lastCorrect)-Number(state.history[b.id].lastCorrect))||((state.history[b.id].wrong||0)-(state.history[a.id].wrong||0)));for(const q of tried){const h=state.history[q.id],b=document.createElement('button'),name=document.createElement('strong'),desc=document.createElement('span');b.type='button';b.className='stat';name.textContent=label(q)+' · '+unitName(q);desc.textContent='풀이 '+h.attempts+'회 · 오답 '+h.wrong+'회 · '+(h.lastCorrect?'최근 정답':'복습 필요');b.append(name,desc);b.onclick=()=>{rememberTab();past=!!q.year;core=!!q.cat;if(core)picker.include(q);else if(past)$('past-scope').value=q.unit?String(q.year):'extra';else $('source').value=q.source;$('unit').value='all';$('wrong-only').checked=false;$('order').value='ordered';session.delete(q.id);rebuild();position=items.indexOf(q);showView(mode(),true);};$('stat-items').append(b);}}
+ const bookmarks=new Map();
+ function mode(){return core?'core':past?'past':'quiz';}
+ function rememberTab(){
+  bookmarks.set(mode(),{items,position,unit:$('unit').value,source:$('source').value,
+   scope:$('past-scope').value,order:$('order').value,wrong:$('wrong-only').checked,
+   draft:$('options').querySelector('input')?.value});
  }
- function showView(next){
- const resumeCore=core&&next==='core'&&view!=='stats'&&current===items[position];
- const restore=next==='core'&&!core&&coreBookmark;
- const switching=['core','past','quiz'].includes(next)&&(past!==(next==='past')||core!==(next==='core'));
- if(switching){rememberCore();core=next==='core';past=next==='past';$('unit').value='all';$('wrong-only').checked=false;rebuild(restore);}
- view=next;for(const id of ['quiz','summary','stats'])$(id).hidden=id!==(['past','core'].includes(next)?'quiz':next);root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===next)));if(next==='summary')renderSummary();if(next==='stats')showStats();if(!resumeCore&&(next==='quiz'||next==='past'||next==='core'))render();
- if(restore&&restore.draft!=null){const input=$('options').querySelector('input');if(input&&!input.disabled)input.value=restore.draft;}
- if(next==='core'&&current&&(resumeCore||restore)){
+ function focusQuestion(){
+  if(view!==mode()||!current)return;
   centerNumber();
   $('numbers').scrollIntoView({block:'start',behavior:'instant'});
  }
+ function showView(next,explicit=false){
+  const practice=['core','past','quiz'].includes(next);
+  const switching=practice&&next!==mode();
+  const restore=switching&&bookmarks.get(next);
+  if(switching){
+   rememberTab();core=next==='core';past=next==='past';
+   $('unit').value='all';$('wrong-only').checked=false;
+   if(!restore){
+    const recent=mostRecent(questions.filter(q=>(q.cat?'core':q.year?'past':'quiz')===next));
+    if(recent&&!matches(recent)){
+     if(core)picker.include(recent);
+     else if(past)$('past-scope').value=recent.unit?'both':'extra';
+     else $('source').value=recent.source;
+    }
+   }
+   rebuild(restore);
+  }
+  view=next;
+  for(const id of ['quiz','summary','stats'])$(id).hidden=id!==(practice?'quiz':next);
+  root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.view===next)));
+  if(next==='summary')renderSummary();
+  if(next==='stats')showStats();
+  if(!practice)return;
+  if(switching||explicit)render();
+  if(restore&&restore.draft!=null){const input=$('options').querySelector('input');if(input&&!input.disabled)input.value=restore.draft;}
+  focusQuestion();
  }
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='summary'&&((summaryQuestion?.year&&!past)||(summaryQuestion?.cat&&!core))){summaryQuestion=null;summaryPage=null;}showView(b.dataset.view);});for(const id of ['source','unit','order','past-scope'])$(id).onchange=rebuild;$('wrong-only').onchange=()=>{if($('wrong-only').checked)for(const q of questions.filter(matches))if(!state.history[q.id]?.lastCorrect)session.delete(q.id);rebuild();};
- $('restart').onclick=()=>{for(const q of questions.filter(matches)){session.delete(q.id);delete state.roundHistory[q.id];}save();rebuild();};$('shuffle').onclick=()=>{$('order').value='random';shuffleItems();position=0;render();};$('reveal').onclick=()=>grade(true);$('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{
+ $('restart').onclick=()=>{for(const q of questions.filter(matches)){session.delete(q.id);delete state.roundHistory[q.id];}save();rebuild('reset');};$('shuffle').onclick=()=>{$('order').value='random';shuffleItems();position=0;render();};$('reveal').onclick=()=>grade(true);$('prior').onclick=()=>move(-1);$('skip').onclick=()=>move(1);$('next').onclick=()=>{
  if(!core){move(1);return;}
  if(roundEnd()){
   const bad=missed();
@@ -317,7 +345,10 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
    panel.append(document.createTextNode('\n'),pdf);
    panel.scrollIntoView({block:'nearest'});
   }return;
- }if(!core)$('summary-unit').value=current.unit;summaryPage=link.summaryPage;summaryQuestion=link;showView('summary');if(past||core)$('past-pages').scrollIntoView({block:'start'});};$('summary-unit').onchange=()=>{summaryPage=null;summaryQuestion=null;renderSummary();};$('return-quiz').onclick=()=>{showView(core?'core':past?'past':'quiz');if(past)$('numbers').scrollIntoView({block:'start'});};$('highlight-toggle').onchange=()=>{$('highlight-layer').hidden=!$('highlight-toggle').checked;};$('focus-highlight').onclick=()=>{if((summaryQuestion?.year||summaryQuestion?.cat)&&summaryPage!==summaryQuestion.summaryPage)turnPage(summaryQuestion.summaryPage);else focusHighlight();};$('zoom-out').onclick=()=>setSummaryZoom(summaryZoom-25);$('zoom-in').onclick=()=>setSummaryZoom(summaryZoom+25);$('zoom-fit').onclick=()=>setSummaryZoom(100);
- const online=()=>void flush();const visibility=()=>{if(document.visibilityState==='hidden')void flush();};window.addEventListener('online',online);document.addEventListener('visibilitychange',visibility);rebuild();if(pending)void flush();
- return {flush,dispose(){disposed=true;window.removeEventListener('online',online);document.removeEventListener('visibilitychange',visibility);root.replaceChildren();}};
+ }if(!core)$('summary-unit').value=current.unit;summaryPage=link.summaryPage;summaryQuestion=link;showView('summary');if(past||core)$('past-pages').scrollIntoView({block:'start'});};$('summary-unit').onchange=()=>{summaryPage=null;summaryQuestion=null;renderSummary();};$('return-quiz').onclick=()=>{showView(mode());};$('highlight-toggle').onchange=()=>{$('highlight-layer').hidden=!$('highlight-toggle').checked;};$('focus-highlight').onclick=()=>{if((summaryQuestion?.year||summaryQuestion?.cat)&&summaryPage!==summaryQuestion.summaryPage)turnPage(summaryQuestion.summaryPage);else focusHighlight();};$('zoom-out').onclick=()=>setSummaryZoom(summaryZoom-25);$('zoom-in').onclick=()=>setSummaryZoom(summaryZoom+25);$('zoom-fit').onclick=()=>setSummaryZoom(100);
+ const online=()=>void flush();const visibility=()=>{if(document.visibilityState==='hidden')void flush();};window.addEventListener('online',online);document.addEventListener('visibilitychange',visibility);
+ const latestQuiz=mostRecent(questions.filter(q=>!q.cat&&!q.year));
+ if(latestQuiz&&!matches(latestQuiz))$('source').value=latestQuiz.source;
+ rebuild();if(pending)void flush();
+ return {flush,focusQuestion,dispose(){disposed=true;window.removeEventListener('online',online);document.removeEventListener('visibilitychange',visibility);root.replaceChildren();}};
 }

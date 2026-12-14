@@ -26,7 +26,7 @@ async function ensureHanjin(){
  const targetUid=uid,epoch=hanjinEpoch,host=$('hanjin-host');
  host.textContent='문제를 불러오는 중…';
  hanjinLoading=(async()=>{
-  const {mountHanjin}=await import('./hanjin-quiz.js?v=20261214-core-resume1');
+  const {mountHanjin}=await import('./hanjin-quiz.js?v=20261214-tabs-resume2');
   if(!authenticated||uid!==targetUid||epoch!==hanjinEpoch)return;
   host.textContent='';
   const controller=await mountHanjin(host,{
@@ -442,7 +442,7 @@ function selectSubject(name){
  else if(name==='wenbing'){void ensureWenbing();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='kimchim'){void ensureKimchim();window.scrollTo({top:0,behavior:'instant'});}
  else if(name==='heechim'){void ensureHeechim();window.scrollTo({top:0,behavior:'instant'});}
- else if(name==='hanjin'){void ensureHanjin();window.scrollTo({top:0,behavior:'instant'});}
+ else if(name==='hanjin'){window.scrollTo({top:0,behavior:'instant'});void ensureHanjin().then(()=>{if(!$('hanjin-area').hidden)hanjinController?.focusQuestion();});}
  else if(name==='bangjae'){document.dispatchEvent(new Event('bangjae:show'));window.scrollTo({top:0,behavior:'instant'});}
  else window.scrollTo({top:0,behavior:'instant'});
 }
