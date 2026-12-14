@@ -1,4 +1,4 @@
-import { CORE, GROUPS, makePicker, shortForm } from './hanjin-core.js?v=20261214-1';
+import { CORE, GROUPS, makePicker, shortForm } from './hanjin-core.js?v=20261214-hanja1';
 import { HANJIN_BANK } from './hanjin-data.js?v=20261203-3';
 
 import { PAST } from './hanjin-past-20261214.js?v=bancham1';
