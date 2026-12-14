@@ -11,7 +11,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "① 희고 맑고 묽으면 허증·한증입니다. 나머지는 색·농도·양과 허실·한열을 뒤섞은 선지였습니다.\n23학번 써머리 2–3쪽",
     "note": "복기된 정답의 색·농도와 허실·한열을 떠올려 보세요.",
-    "summaryPage": 2
+    "summaryPage": 1,
+    "summaryHighlights": [
+      [
+        5.6,
+        20,
+        89.5,
+        8
+      ]
+    ]
   },
   {
     "id": "hj-past-21-2",
@@ -30,7 +38,15 @@ export const PAST = [
     "answer": 3,
     "explanation": "오래 맺힌 화담은 울담입니다. 기담은 칠정울결로 목이 막힌 듯한 느낌이 드는 경우입니다.\n23학번 써머리 4–9쪽",
     "note": "22학번 복기로 일부 보완",
-    "summaryPage": 3
+    "summaryPage": 2,
+    "summaryHighlights": [
+      [
+        5.6,
+        45,
+        89.5,
+        12
+      ]
+    ]
   },
   {
     "id": "hj-past-21-3",
@@ -50,7 +66,15 @@ export const PAST = [
       4,
       5
     ],
-    "summaryPage": 4
+    "summaryPage": 2,
+    "summaryHighlights": [
+      [
+        5.6,
+        68,
+        89.5,
+        12
+      ]
+    ]
   },
   {
     "id": "hj-past-21-4",
@@ -74,7 +98,15 @@ export const PAST = [
       4,
       5
     ],
-    "summaryPage": 6
+    "summaryPage": 3,
+    "summaryHighlights": [
+      [
+        5.6,
+        37,
+        89.5,
+        10
+      ]
+    ]
   },
   {
     "id": "hj-past-21-5",
@@ -92,7 +124,15 @@ export const PAST = [
     "answer": 2,
     "explanation": "현미경적 혈뇨는 육안으로 구별되지 않습니다. 소변 색만으로 혈뇨를 확정할 수 없습니다.\n23학번 써머리 29–31쪽",
     "note": "⑤ 미복기 · 22학번 복기로 일부 보완",
-    "summaryPage": 7
+    "summaryPage": 4,
+    "summaryHighlights": [
+      [
+        5.6,
+        51,
+        89.5,
+        6
+      ]
+    ]
   },
   {
     "id": "hj-past-21-6",
@@ -105,7 +145,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "운동이나 발열로도 일시적 단백뇨가 나타날 수 있습니다.\n23학번 써머리 33–35쪽",
     "note": "복기된 일시적 원인 두 가지를 떠올려 보세요.",
-    "summaryPage": 7
+    "summaryPage": 4,
+    "summaryHighlights": [
+      [
+        5.6,
+        78.5,
+        89.5,
+        14
+      ]
+    ]
   },
   {
     "id": "hj-past-21-7",
@@ -123,7 +171,15 @@ export const PAST = [
     "nums": [
       3
     ],
-    "summaryPage": 45
+    "summaryPage": 5,
+    "summaryHighlights": [
+      [
+        5.6,
+        41,
+        89.5,
+        3
+      ]
+    ]
   },
   {
     "id": "hj-past-21-8",
@@ -142,7 +198,15 @@ export const PAST = [
     "answer": 1,
     "explanation": "복기 답은 ② 홍설·박백태입니다. 써머리에는 홍설과 태색에 대한 설명이 있고, 이 사례의 정답 조합은 명시되지 않았습니다.\n23학번 써머리 170, 174–176쪽",
     "note": "일부 선지 미복기 · 복기 답 기준 · 22학번 복기로 일부 보완",
-    "summaryPage": 49
+    "summaryPage": 7,
+    "summaryHighlights": [
+      [
+        5.6,
+        80,
+        89.5,
+        5
+      ]
+    ]
   },
   {
     "id": "hj-past-21-9",
@@ -155,7 +219,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "⑤ 사회력에는 음주, 흡연, 교육 정도가 포함됩니다. 직업과 결혼 유무도 사회력에 해당합니다.\n23학번 써머리 147, 149쪽",
     "note": "사회력에 포함되는 항목을 떠올려 보세요.",
-    "summaryPage": 34
+    "summaryPage": 8,
+    "summaryHighlights": [
+      [
+        5.6,
+        24,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-21-10",
@@ -173,7 +245,15 @@ export const PAST = [
     "nums": [
       4
     ],
-    "summaryPage": 11
+    "summaryPage": 10,
+    "summaryHighlights": [
+      [
+        5.6,
+        6.5,
+        89.5,
+        8
+      ]
+    ]
   },
   {
     "id": "hj-past-21-11",
@@ -192,7 +272,15 @@ export const PAST = [
     "answer": 4,
     "explanation": "복기 답은 ⑤이며 정확히는 1회 박출량이 약 70 mL입니다. 1분 박출량은 약 5 L입니다. 써머리 기준 성인 남자는 70~75회, 신생아는 130회, 체온 1℃ 상승 시 약 8회 증가합니다.\n23학번 써머리 40, 93쪽",
     "note": "복기 답 기준",
-    "summaryPage": 12
+    "summaryPage": 10,
+    "summaryHighlights": [
+      [
+        5.6,
+        29.5,
+        89.5,
+        17
+      ]
+    ]
   },
   {
     "id": "hj-past-21-12",
@@ -211,7 +299,15 @@ export const PAST = [
     "answer": 2,
     "explanation": "인영맥은 삼양경, 촌구맥은 삼음경에 배속합니다.\n23학번 써머리 41–44쪽",
     "note": "④·⑤는 복기 요지",
-    "summaryPage": 13
+    "summaryPage": 10,
+    "summaryHighlights": [
+      [
+        5.6,
+        58.5,
+        89.5,
+        12
+      ]
+    ]
   },
   {
     "id": "hj-past-21-13",
@@ -224,7 +320,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "좌척에 대장, 우척에 소장입니다. ④에서 두 장부를 서로 바꾸어 출제했습니다. 『의종금감』은 좌척 소장, 우척 대장입니다.\n23학번 써머리 45쪽",
     "note": "복기 요지",
-    "summaryPage": 13
+    "summaryPage": 11,
+    "summaryHighlights": [
+      [
+        5.6,
+        55,
+        89.5,
+        13
+      ]
+    ]
   },
   {
     "id": "hj-past-21-14",
@@ -242,7 +346,15 @@ export const PAST = [
     "nums": [
       5
     ],
-    "summaryPage": 15
+    "summaryPage": 12,
+    "summaryHighlights": [
+      [
+        5.6,
+        39,
+        89.5,
+        8
+      ]
+    ]
   },
   {
     "id": "hj-past-21-15",
@@ -261,7 +373,15 @@ export const PAST = [
     "answer": 4,
     "explanation": "뇌맥은 침맥류입니다. 부맥류는 부·홍·유·산·규·혁맥입니다.\n23학번 써머리 71–72쪽",
     "note": "",
-    "summaryPage": 19
+    "summaryPage": 13,
+    "summaryHighlights": [
+      [
+        5.6,
+        8,
+        89.5,
+        6
+      ]
+    ]
   },
   {
     "id": "hj-past-21-16",
@@ -280,7 +400,15 @@ export const PAST = [
     "answer": 4,
     "explanation": "허맥류는 허·세·미·대(代)·단맥입니다. 침맥은 침맥류에 속합니다.\n23학번 써머리 72, 75쪽",
     "note": "",
-    "summaryPage": 21
+    "summaryPage": 13,
+    "summaryHighlights": [
+      [
+        5.6,
+        14,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-21-17",
@@ -299,7 +427,15 @@ export const PAST = [
     "answer": 0,
     "explanation": "부맥은 꾹 눌렀을 때 조금 약해지지만 속이 공허하지는 않습니다. 부대하면서 속이 빈 맥은 규맥입니다.\n23학번 써머리 52–59, 71–74쪽",
     "note": "",
-    "summaryPage": 20
+    "summaryPage": 15,
+    "summaryHighlights": [
+      [
+        5.6,
+        66,
+        89.5,
+        8
+      ]
+    ]
   },
   {
     "id": "hj-past-21-18",
@@ -318,7 +454,15 @@ export const PAST = [
     "answer": 3,
     "explanation": "두 가지 이상의 맥상이 함께 나타나는 상겸맥이 있습니다.\n23학번 써머리 48–49, 70, 82쪽",
     "note": "",
-    "summaryPage": 23
+    "summaryPage": 15,
+    "summaryHighlights": [
+      [
+        5.6,
+        75.5,
+        89.5,
+        8
+      ]
+    ]
   },
   {
     "id": "hj-past-21-19",
@@ -337,7 +481,15 @@ export const PAST = [
     "answer": 2,
     "explanation": "상겸맥 표에서 침현맥의 주병은 간기울결·한체간맥·수음내정입니다.\n23학번 써머리 82–83쪽",
     "note": "",
-    "summaryPage": 23
+    "summaryPage": 16,
+    "summaryHighlights": [
+      [
+        5.6,
+        24,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-21-20",
@@ -356,7 +508,15 @@ export const PAST = [
     "answer": 4,
     "explanation": "혈관이 경화되면 순응도가 감소하고 맥파속도가 증가합니다. 대동맥판 역류에서는 절흔이 사라질 수 있습니다.\n23학번 써머리 116–125, 135–136쪽",
     "note": "",
-    "summaryPage": 29
+    "summaryPage": 17,
+    "summaryHighlights": [
+      [
+        5.6,
+        6.5,
+        89.5,
+        12
+      ]
+    ]
   },
   {
     "id": "hj-past-21-21",
@@ -375,7 +535,15 @@ export const PAST = [
     "answer": 1,
     "explanation": "복기 답은 ②입니다. 유순도가 낮아지면 원파형의 굴곡이 둔해집니다. 가속도맥파는 용적맥파를 두 번 미분한 파형입니다.\n23학번 써머리 127–131, 138쪽",
     "note": "③·⑤ 일부 불확실 · 복기 답 기준",
-    "summaryPage": 29
+    "summaryPage": 17,
+    "summaryHighlights": [
+      [
+        5.6,
+        44.5,
+        89.5,
+        12
+      ]
+    ]
   },
   {
     "id": "hj-past-21-22",
@@ -394,7 +562,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "써머리에는 ① 위, ③ 소장, ④ 충수돌기가 모두 정상에서 만져지지 않는다고 나옵니다. 시험에서는 답이 하나라고 안내됐으나 복기 선지로는 확정하기 어렵습니다.\n23학번 써머리 254쪽",
     "note": "",
-    "summaryPage": 64
+    "summaryPage": 19,
+    "summaryHighlights": [
+      [
+        5.6,
+        22,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-21-23",
@@ -413,7 +589,15 @@ export const PAST = [
     "answer": 4,
     "explanation": "소복경만에서 소변이 잘 통하면 축혈증, 잘 통하지 않으면 축수증으로 감별합니다.\n23학번 써머리 281–282쪽",
     "note": "",
-    "summaryPage": 65
+    "summaryPage": 20,
+    "summaryHighlights": [
+      [
+        5.6,
+        54.5,
+        89.5,
+        7
+      ]
+    ]
   },
   {
     "id": "hj-past-21-24",
@@ -432,7 +616,15 @@ export const PAST = [
     "answer": 3,
     "explanation": "복기 답은 ④입니다. 좌측 하복부를 압박할 때 우측 하복부에 통증이 나타나는 징후입니다. 다른 복막 자극 징후도 동반될 수 있습니다. ③은 小·少를 바꿔 출제했다는 메모가 있습니다.\n23학번 써머리 274–276쪽",
     "note": "복기 답 기준",
-    "summaryPage": 65
+    "summaryPage": 22,
+    "summaryHighlights": [
+      [
+        5.6,
+        13.5,
+        89.5,
+        5
+      ]
+    ]
   },
   {
     "id": "hj-past-21-25",
@@ -451,7 +643,15 @@ export const PAST = [
     "answer": 4,
     "explanation": "소복불인(少腹不仁)의 소견으로 신원부족과 관련됩니다.\n23학번 써머리 283쪽",
     "note": "22학번 복기로 일부 보완",
-    "summaryPage": 65
+    "summaryPage": 22,
+    "summaryHighlights": [
+      [
+        5.6,
+        33,
+        89.5,
+        4.5
+      ]
+    ]
   },
   {
     "id": "hj-past-22-1",
@@ -464,7 +664,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "① 희고 맑고 묽으면 허증·한증입니다. 나머지는 색·농도·양과 허실·한열을 뒤섞은 선지였습니다.\n23학번 써머리 2–3쪽",
     "note": "복기된 정답의 색·농도와 허실·한열을 떠올려 보세요.",
-    "summaryPage": 2
+    "summaryPage": 1,
+    "summaryHighlights": [
+      [
+        5.6,
+        20,
+        89.5,
+        8
+      ]
+    ]
   },
   {
     "id": "hj-past-22-2",
@@ -483,7 +691,15 @@ export const PAST = [
     "answer": 3,
     "explanation": "오래 맺힌 화담은 울담입니다. 기담은 칠정울결로 목이 막힌 듯한 느낌이 드는 경우입니다.\n23학번 써머리 4–9쪽",
     "note": "",
-    "summaryPage": 3
+    "summaryPage": 2,
+    "summaryHighlights": [
+      [
+        5.6,
+        45,
+        89.5,
+        12
+      ]
+    ]
   },
   {
     "id": "hj-past-22-3",
@@ -503,7 +719,15 @@ export const PAST = [
       4,
       5
     ],
-    "summaryPage": 4
+    "summaryPage": 2,
+    "summaryHighlights": [
+      [
+        5.6,
+        68,
+        89.5,
+        12
+      ]
+    ]
   },
   {
     "id": "hj-past-22-4",
@@ -527,7 +751,15 @@ export const PAST = [
       4,
       5
     ],
-    "summaryPage": 6
+    "summaryPage": 3,
+    "summaryHighlights": [
+      [
+        5.6,
+        37,
+        89.5,
+        10
+      ]
+    ]
   },
   {
     "id": "hj-past-22-5",
@@ -545,7 +777,15 @@ export const PAST = [
     "answer": 2,
     "explanation": "현미경적 혈뇨는 육안으로 구별되지 않습니다. 소변 색만으로 혈뇨를 확정할 수 없습니다.\n23학번 써머리 29–31쪽",
     "note": "⑤ 미복기",
-    "summaryPage": 7
+    "summaryPage": 4,
+    "summaryHighlights": [
+      [
+        5.6,
+        51,
+        89.5,
+        6
+      ]
+    ]
   },
   {
     "id": "hj-past-22-6",
@@ -558,7 +798,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "운동이나 발열로도 일시적 단백뇨가 나타날 수 있습니다.\n23학번 써머리 33–35쪽",
     "note": "복기된 일시적 원인 두 가지를 떠올려 보세요.",
-    "summaryPage": 7
+    "summaryPage": 4,
+    "summaryHighlights": [
+      [
+        5.6,
+        78.5,
+        89.5,
+        14
+      ]
+    ]
   },
   {
     "id": "hj-past-22-7",
@@ -576,7 +824,15 @@ export const PAST = [
     "nums": [
       "•"
     ],
-    "summaryPage": 45
+    "summaryPage": 5,
+    "summaryHighlights": [
+      [
+        5.6,
+        41,
+        89.5,
+        3
+      ]
+    ]
   },
   {
     "id": "hj-past-22-8",
@@ -595,7 +851,15 @@ export const PAST = [
     "answer": 1,
     "explanation": "복기 답은 ② 홍설·박백태입니다. 써머리에는 홍설과 태색에 대한 설명이 있고, 이 사례의 정답 조합은 명시되지 않았습니다.\n23학번 써머리 170, 174–176쪽",
     "note": "일부 선지 미복기 · 복기 답 기준",
-    "summaryPage": 49
+    "summaryPage": 7,
+    "summaryHighlights": [
+      [
+        5.6,
+        80,
+        89.5,
+        5
+      ]
+    ]
   },
   {
     "id": "hj-past-22-9",
@@ -608,7 +872,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "⑤ 사회력에는 음주, 흡연, 교육 정도가 포함됩니다. 직업과 결혼 유무도 사회력에 해당합니다.\n23학번 써머리 147, 149쪽",
     "note": "사회력에 포함되는 항목을 떠올려 보세요.",
-    "summaryPage": 34
+    "summaryPage": 8,
+    "summaryHighlights": [
+      [
+        5.6,
+        24,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-22-10",
@@ -621,7 +893,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "② 심화(心火). 설첨부는 심과 관련이 깊습니다.\n23학번 써머리 167, 170쪽",
     "note": "",
-    "summaryPage": 46
+    "summaryPage": 8,
+    "summaryHighlights": [
+      [
+        5.6,
+        6.5,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-22-11",
@@ -640,7 +920,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "웅 정리본의 추정 답은 ② 비위습열입니다. 홍설·황태의 열 소견과 반대설·치흔의 수습 소견을 함께 보세요. 확정 답은 없습니다.\n23학번 써머리 170–176쪽",
     "note": "",
-    "summaryPage": 47
+    "summaryPage": 23,
+    "summaryHighlights": [
+      [
+        5.6,
+        6.5,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-22-12",
@@ -658,7 +946,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "고정된 야간 자통은 어혈의 특징입니다. 써머리에는 혈어증의 흉통으로도 나와 ①·② 중 하나로 확정하기 어렵습니다.\n23학번 써머리 68, 158, 160쪽",
     "note": "⑤ 미복기",
-    "summaryPage": 40
+    "summaryPage": 23,
+    "summaryHighlights": [
+      [
+        5.6,
+        26,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-22-13",
@@ -671,7 +967,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "써머리상 기법명은 촉법(觸法)입니다. 원복기에는 ‘촉지’라고 적혀 있습니다.\n23학번 써머리 189, 195쪽",
     "note": "",
-    "summaryPage": 53
+    "summaryPage": 19,
+    "summaryHighlights": [
+      [
+        5.6,
+        6.5,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-22-14",
@@ -682,9 +986,17 @@ export const PAST = [
     "stem": "선천성 뇌수종이 있는 소아의 두부 형태는?",
     "options": [],
     "answer": -1,
-    "explanation": "웅 정리본은 해로(解顱)를 관련 용어로 제시합니다. 구체적인 두부 형태의 정답은 복기되지 않았습니다.\n웅 정리본 12쪽 · 범위 외",
+    "explanation": "웅 정리본은 해로(解顱)를 관련 용어로 제시합니다. 구체적인 두부 형태의 정답은 복기되지 않았습니다.\n반참공 24쪽 · 범위 외",
     "note": "",
-    "summaryPage": null
+    "summaryPage": 24,
+    "summaryHighlights": [
+      [
+        5.6,
+        76,
+        89.5,
+        3
+      ]
+    ]
   },
   {
     "id": "hj-past-22-15",
@@ -703,7 +1015,15 @@ export const PAST = [
     "answer": 1,
     "explanation": "써머리에서 오래 지속되는 탁한 콧물, 농과 심한 냄새를 비연(鼻淵)으로 설명합니다.\n23학번 써머리 10쪽",
     "note": "",
-    "summaryPage": 4
+    "summaryPage": 3,
+    "summaryHighlights": [
+      [
+        5.6,
+        6.5,
+        89.5,
+        13
+      ]
+    ]
   },
   {
     "id": "hj-past-22-16",
@@ -714,9 +1034,17 @@ export const PAST = [
     "stem": "이곽(耳廓)이 청흑색이면 어떤 병리를 의심하는가?",
     "options": [],
     "answer": -1,
-    "explanation": "웅 정리본에는 극심한 통증, 한응, 어혈, 신정 휴손 등이 제시됩니다. 단일 정답은 미확인입니다.\n웅 정리본 12쪽 · 범위 외",
+    "explanation": "웅 정리본에는 극심한 통증, 한응, 어혈, 신정 휴손 등이 제시됩니다. 단일 정답은 미확인입니다.\n반참공 24쪽 · 범위 외",
     "note": "",
-    "summaryPage": null
+    "summaryPage": 24,
+    "summaryHighlights": [
+      [
+        5.6,
+        79.5,
+        89.5,
+        3
+      ]
+    ]
   },
   {
     "id": "hj-past-22-17",
@@ -727,9 +1055,17 @@ export const PAST = [
     "stem": "주사비(酒齇鼻)는 과음과 관련하여 어떤 병리로 나타나는가?",
     "options": [],
     "answer": -1,
-    "explanation": "웅 정리본에서는 과음 등으로 인한 폐위습열 및 혈열울체를 제시합니다.\n웅 정리본 12쪽 · 범위 외",
+    "explanation": "웅 정리본에서는 과음 등으로 인한 폐위습열 및 혈열울체를 제시합니다.\n반참공 24쪽 · 범위 외",
     "note": "",
-    "summaryPage": null
+    "summaryPage": 24,
+    "summaryHighlights": [
+      [
+        5.6,
+        83,
+        89.5,
+        3
+      ]
+    ]
   },
   {
     "id": "hj-past-22-18",
@@ -742,7 +1078,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "비익선동(鼻翼煽動)입니다. 웅 정리본은 범위 밖으로 분류했지만 써머리 문진의 흉통 항목에 나옵니다.\n23학번 써머리 160쪽",
     "note": "",
-    "summaryPage": 40
+    "summaryPage": 24,
+    "summaryHighlights": [
+      [
+        5.6,
+        86.5,
+        89.5,
+        3
+      ]
+    ]
   },
   {
     "id": "hj-past-22-19",
@@ -753,9 +1097,17 @@ export const PAST = [
     "stem": "궤란 표면에 위막이 있고 태를 닦아도 없어지지 않는 경우 어떤 병리인가?",
     "options": [],
     "answer": -1,
-    "explanation": "웅 정리본에는 폐위열독·음허화왕 등이 언급됩니다. 한 가지 답은 확인되지 않았습니다. 설태의 진태·가태 구별과 구분하세요.\n웅 정리본 12쪽 · 범위 외",
+    "explanation": "웅 정리본에는 폐위열독·음허화왕 등이 언급됩니다. 한 가지 답은 확인되지 않았습니다. 설태의 진태·가태 구별과 구분하세요.\n반참공 24쪽 · 범위 외",
     "note": "",
-    "summaryPage": null
+    "summaryPage": 24,
+    "summaryHighlights": [
+      [
+        5.6,
+        90,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-22-20",
@@ -771,7 +1123,15 @@ export const PAST = [
     "answer": 0,
     "explanation": "끈적하며 농혈이 섞인 변은 이질일 때가 많습니다.\n23학번 써머리 13쪽",
     "note": "③–⑤ 미복기",
-    "summaryPage": 5
+    "summaryPage": 4,
+    "summaryHighlights": [
+      [
+        5.6,
+        18,
+        89.5,
+        4.5
+      ]
+    ]
   },
   {
     "id": "hj-past-22-21",
@@ -790,7 +1150,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "확정 정답이 없습니다. 합본 174쪽은 백태와 황태를 각각 설명하며 백황태의 발생 기전은 명시하지 않습니다.\n23학번 써머리 174쪽",
     "note": "",
-    "summaryPage": 48
+    "summaryPage": 7,
+    "summaryHighlights": [
+      [
+        5.6,
+        60,
+        89.5,
+        12
+      ]
+    ]
   },
   {
     "id": "hj-past-22-22",
@@ -809,7 +1177,15 @@ export const PAST = [
     "answer": -1,
     "explanation": "써머리에는 ① 위, ③ 소장, ④ 충수돌기가 모두 정상에서 만져지지 않는다고 나옵니다. 시험에서는 답이 하나라고 안내됐으나 복기 선지로는 확정하기 어렵습니다.\n23학번 써머리 254쪽",
     "note": "",
-    "summaryPage": 64
+    "summaryPage": 19,
+    "summaryHighlights": [
+      [
+        5.6,
+        22,
+        89.5,
+        4
+      ]
+    ]
   },
   {
     "id": "hj-past-22-23",
@@ -828,7 +1204,15 @@ export const PAST = [
     "answer": 4,
     "explanation": "소복경만에서 소변이 잘 통하면 축혈증, 잘 통하지 않으면 축수증으로 감별합니다.\n23학번 써머리 281–282쪽",
     "note": "",
-    "summaryPage": 65
+    "summaryPage": 20,
+    "summaryHighlights": [
+      [
+        5.6,
+        54.5,
+        89.5,
+        7
+      ]
+    ]
   },
   {
     "id": "hj-past-22-24",
@@ -847,7 +1231,15 @@ export const PAST = [
     "answer": 3,
     "explanation": "복기 답은 ④입니다. 좌측 하복부를 압박할 때 우측 하복부에 통증이 나타나는 징후입니다. 다른 복막 자극 징후도 동반될 수 있습니다.\n23학번 써머리 274–276쪽",
     "note": "복기 답 기준",
-    "summaryPage": 65
+    "summaryPage": 22,
+    "summaryHighlights": [
+      [
+        5.6,
+        13.5,
+        89.5,
+        5
+      ]
+    ]
   },
   {
     "id": "hj-past-22-25",
@@ -866,6 +1258,14 @@ export const PAST = [
     "answer": 4,
     "explanation": "소복불인(少腹不仁)의 소견으로 신원부족과 관련됩니다.\n23학번 써머리 283쪽",
     "note": "",
-    "summaryPage": 65
+    "summaryPage": 22,
+    "summaryHighlights": [
+      [
+        5.6,
+        33,
+        89.5,
+        4.5
+      ]
+    ]
   }
 ];
