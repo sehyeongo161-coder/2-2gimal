@@ -26,7 +26,7 @@ async function ensureHanjin(){
  const targetUid=uid,epoch=hanjinEpoch,host=$('hanjin-host');
  host.textContent='문제를 불러오는 중…';
  hanjinLoading=(async()=>{
-  const {mountHanjin}=await import('./hanjin-quiz.js?v=20261214-core-bancham1');
+  const {mountHanjin}=await import('./hanjin-quiz.js?v=20261214-core-resume1');
   if(!authenticated||uid!==targetUid||epoch!==hanjinEpoch)return;
   host.textContent='';
   const controller=await mountHanjin(host,{
