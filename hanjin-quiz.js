@@ -1,4 +1,4 @@
-import { CORE, GROUPS, makePicker, shortForm } from './hanjin-core.js?v=20261214-hanja1';
+import { CORE, GROUPS, makePicker } from './hanjin-core.js?v=20261214-obj1';
 import { HANJIN_BANK } from './hanjin-data.js?v=20261203-3';
 
 import { PAST } from './hanjin-past-20261214.js?v=bancham1';
@@ -10,7 +10,6 @@ const corePages = {
  'hj-core-2-OX':[2,16,16],
  'hj-core-3-객관식':[2,68,13],
  'hj-core-3-OX':[2,68,13],
- 'hj-core-3-단답형':[2,68,13],
  'hj-core-4-객관식':[4,18,10],
  'hj-core-4-OX':[3,37,18],
  'hj-core-5-객관식':[4,51,12],
@@ -19,7 +18,6 @@ const corePages = {
  'hj-core-6-OX':[10,34,7],
  'hj-core-7-객관식':[11,20,12],
  'hj-core-7-OX':[10,58,13,1],
- 'hj-core-7-단답형':[10,58,13],
  'hj-core-8-객관식':[10,58,13],
  'hj-core-8-OX':[11,55,13],
  'hj-core-9-객관식':[12,6,12],
@@ -30,14 +28,12 @@ const corePages = {
  'hj-core-11-OX':[9,47,14],
  'hj-core-12-객관식':[15,30,11],
  'hj-core-12-OX':[15,6,13],
- 'hj-core-12-단답형':[15,6,13],
  'hj-core-13-객관식':[13,8,8],
  'hj-core-13-OX':[13,12,7],
  'hj-core-14-객관식':[15,30,9],
  'hj-core-14-OX':[14,6,20],
  'hj-core-15-객관식':[16,63,9],
  'hj-core-15-OX':[16,71,11],
- 'hj-core-15-단답형':[16,29,10],
  'hj-core-16-객관식':[12,53,11],
  'hj-core-16-OX':[12,53,11],
  'hj-core-17-객관식':[18,30,14],
@@ -54,7 +50,6 @@ const corePages = {
  'hj-core-23-OX':[8,24,16],
  'hj-core-24-객관식':[24,53,10],
  'hj-core-24-OX':[24,6,12,1],
- 'hj-core-24-단답형':[24,6,12,1],
  'hj-core-25-OX':[23,30,10,1],
  'hj-core-26-객관식':[23,30,10],
  'hj-core-26-OX':[23,30,10],
@@ -64,14 +59,12 @@ const corePages = {
  'hj-core-28-OX':[7,84,10],
  'hj-core-29-객관식':[7,6,12],
  'hj-core-29-OX':[7,6,12],
- 'hj-core-29-단답형':[7,6,12],
  'hj-core-30-객관식':[6,6,13],
  'hj-core-30-OX':[6,26,26],
  'hj-core-31-객관식':[5,41,3],
  'hj-core-31-OX':[5,50,8],
  'hj-core-32-객관식':[19,6,14],
  'hj-core-32-OX':[19,6,14],
- 'hj-core-32-단답형':[19,6,14],
  'hj-core-34-객관식':[19,10,9,1],
  'hj-core-34-OX':[19,10,9,1],
  'hj-core-36-객관식':[20,20,11],
@@ -88,10 +81,8 @@ const corePages = {
  'hj-core-41-OX':[22,17,13],
  'hj-core-42-객관식':[20,64,12],
  'hj-core-42-OX':[22,33,13],
- 'hj-core-42-단답형':[22,33,13],
  'hj-core-45-객관식':[18,6,12],
  'hj-core-45-OX':[18,6,12,1],
- 'hj-core-45-단답형':[18,6,12]
 };
 function coreReference(q){
  const ref=corePages[q.id];if(!ref)return null;
@@ -106,14 +97,13 @@ export async function mountHanjin(host, adapter) {
  .nav{gap:clamp(10px,3vw,22px)} .nav button{font-size:clamp(13px,3.4vw,16px)} .review{display:flex;gap:10px;margin-top:14px}.review button{flex:1}.option.static{border:1px solid #d7e1ed;border-radius:12px}#past-note{font-size:14px;margin:0 0 12px;color:#586d88}#past-scope{max-width:100%}
 #core-pick{border:1px solid #d9e4f1;border-radius:12px;padding:12px 15px;background:#f7faff;margin:0 0 14px}
 #core-pick summary{cursor:pointer;font-weight:700;color:#244d83;line-height:1.5;padding:5px 0}
-.core-presets,.core-short{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.core-presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
 .core-presets button{font-size:14px;padding:6px 10px}
 .cg{display:flex;align-items:flex-start;gap:8px;border-top:1px solid #dce5f1;padding:5px 0}
 .cg details{flex:1}.cg summary span{float:right;font-weight:500;font-size:14px;color:#526888}
 .cg input{height:18px;width:18px;accent-color:#315c95;flex-shrink:0;margin:0}.cg>input{margin-top:8px}
 .cg label{display:flex;align-items:center;gap:9px;cursor:pointer;padding:9px 0;font-size:15px}
 #core-done{margin-top:10px;width:100%}
-.core-short input{border:1px solid #a3b7d1;border-radius:9px;padding:11px;min-width:0;flex:1;font:inherit;background:white;color:inherit}
 #options.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 #options.ox button{justify-content:center;font-size:22px;font-weight:700;align-items:center}
 #options.ox button span:first-child{display:none}
@@ -124,7 +114,7 @@ export async function mountHanjin(host, adapter) {
  </style>
  <div class="card"><div class="top"><h2>한의진단학</h2><span id="save-status" class="muted" role="status">불러오는 중…</span></div><div class="top"><span id="progress" class="muted"></span><span id="accuracy" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
  <div class="card"><nav class="nav" aria-label="한진 학습 화면"><button type="button" data-view="quiz" aria-current="true">문제 풀기</button><button type="button" data-view="past" aria-current="false">족보</button><button type="button" data-view="core" aria-current="false">핵심 개념 문제 By GPT</button><button type="button" data-view="summary" aria-current="false">핵심정리</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
- <section id="quiz"><details id="core-pick" hidden><summary id="core-count">범주 선택</summary><div class="core-presets"><button type="button" id="core-default">문진 제외</button><button type="button" id="core-all">전체 선택</button><button type="button" id="core-none">전체 해제</button></div><div id="core-groups"></div><button type="button" id="core-done" class="primary">선택 완료</button></details><div class="controls"><select id="core-kind" hidden aria-label="문제 유형"><option value="전체">전체 유형</option><option>객관식</option><option>OX</option><option>단답형</option></select><select id="past-scope" aria-label="족보 학번 및 범위" hidden><option value="both">21·22학번 기말 · 46문항</option><option value="21">21학번 기말 · 25문항</option><option value="22">22학번 기말 · 21문항</option><option value="extra">범위 외 · 22학번 4문항</option></select><select id="source" aria-label="문제 묶음"><option value="mock">모의고사 · 55문항</option><option value="unit">단원별 확인문제 · 58문항</option><option value="all">전체 · 113문항</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong-only" type="checkbox">오답만</label><button type="button" id="restart" class="summary-action" title="현재 문제 묶음의 풀이 진도를 초기화 (오답 통계 유지)"><span aria-hidden="true">↻</span> 새로고침</button><button type="button" id="shuffle" class="summary-action" title="풀이 기록은 유지하고 문제 순서만 변경"><span aria-hidden="true">⇄</span> 셔플</button></div>
+ <section id="quiz"><details id="core-pick" hidden><summary id="core-count">범주 선택</summary><div class="core-presets"><button type="button" id="core-default">문진 제외</button><button type="button" id="core-all">전체 선택</button><button type="button" id="core-none">전체 해제</button></div><div id="core-groups"></div><button type="button" id="core-done" class="primary">선택 완료</button></details><div class="controls"><select id="core-kind" hidden aria-label="문제 유형"><option value="전체">전체 유형</option><option>객관식</option><option>OX</option></select><select id="past-scope" aria-label="족보 학번 및 범위" hidden><option value="both">21·22학번 기말 · 46문항</option><option value="21">21학번 기말 · 25문항</option><option value="22">22학번 기말 · 21문항</option><option value="extra">범위 외 · 22학번 4문항</option></select><select id="source" aria-label="문제 묶음"><option value="mock">모의고사 · 55문항</option><option value="unit">단원별 확인문제 · 58문항</option><option value="all">전체 · 113문항</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong-only" type="checkbox">오답만</label><button type="button" id="restart" class="summary-action" title="현재 문제 묶음의 풀이 진도를 초기화 (오답 통계 유지)"><span aria-hidden="true">↻</span> 새로고침</button><button type="button" id="shuffle" class="summary-action" title="풀이 기록은 유지하고 문제 순서만 변경"><span aria-hidden="true">⇄</span> 셔플</button></div>
  <div id="past-note" hidden></div><div id="empty" class="empty" hidden>해당하는 문제가 없습니다.</div><div id="question"><nav id="numbers" class="numbers" aria-label="문제 번호 바로가기"></nav><div class="top"><span id="position" class="muted"></span><div><button type="button" id="prior">이전</button> <button type="button" id="skip">다음</button></div></div><div id="meta" class="muted"></div><p id="stem" class="stem"></p><div id="options"></div><div class="actions"><button type="button" id="reveal">정답 보기</button><button type="button" id="next" class="primary" hidden>다음 문제</button><button type="button" id="related">관련 정리</button></div><div id="core-ref" class="feedback" hidden></div><div id="feedback" class="feedback" aria-live="polite" hidden></div></div></section>
  <section id="summary" hidden><div class="controls"><div id="past-pages" hidden><button type="button" id="page-prev">이전 쪽</button> <select aria-label="반참공 쪽 선택" id="page-select"></select> <button type="button" id="page-next">다음 쪽</button></div><select id="summary-unit" aria-label="정리 단원"></select></div><button id="return-quiz" type="button">문제로 돌아가기</button><p class="summary-note"><span id="summary-location">단원별 핵심정리 원문</span> · <a id="pdf-link" target="_blank" rel="noopener">새 창에서 보기</a></p><div id="ref-note" class="feedback" style="white-space:pre-line" hidden></div><div id="summary-tools" class="summary-tools" hidden><label class="check"><input id="highlight-toggle" type="checkbox" checked>관련 부분 표시</label><button id="focus-highlight" type="button">표시 부분으로</button><button id="zoom-out" type="button" aria-label="정리 축소">−</button><span id="zoom-label" class="zoom-label">100%</span><button id="zoom-in" type="button" aria-label="정리 확대">+</button><button id="zoom-fit" type="button">화면 맞춤</button></div><div id="summary-image" class="image-viewer" tabindex="0" aria-label="관련 부분이 표시된 정리" hidden><div id="page-sheet" class="page-sheet"><img id="summary-page-image" width="1530" height="1980" alt=""><div id="highlight-layer" class="highlight-layer" aria-hidden="true"></div></div><p id="image-error" class="image-error" hidden>정리 이미지를 불러오지 못했습니다. 위의 ‘새 창에서 보기’로 원문을 확인해 주세요.</p></div><iframe id="pdf" class="pdf" title="한진 단원별 핵심정리 원문"></iframe></section>
  <section id="stats" hidden><h3>내 오답 통계</h3><div id="metrics" class="stats-metrics"></div><div id="stat-items"></div></section></div>`;
@@ -206,7 +196,7 @@ export async function mountHanjin(host, adapter) {
  $('related').textContent=q.cat?'관련 개념':'관련 정리';
  $('options').classList.toggle('ox',q.kind==='OX');
  $('meta').textContent=q.cat?[GROUPS[q.group-1],String(q.cat).padStart(2,'0')+'. '+q.topic,q.kind].join(' · '):q.year?[label(q),unitName(q),manual(q)?'직접 채점':'객관식',q.note].filter(Boolean).join(' · '):(q.source==='mock'?'모의고사':'단원별 확인문제')+' '+q.number+'번 · '+unitTitle(q.unit);$('stem').textContent=q.stem;
-  $('options').replaceChildren();if(q.aliases)shortForm(q,response,$('options'),(typed,correct)=>{if(current!==q||session.has(q.id))return;selected=correct?0:1;grade(false,undefined,typed);});q.options.forEach((text,i)=>{const b=document.createElement('button');b.type='button';b.className='option';const n=document.createElement('span'),t=document.createElement('span');n.textContent=circle(q,i);t.textContent=text;b.append(n,t);if(manual(q)){const d=document.createElement('div');d.className='option static';d.append(n,t);$('options').append(d);return;}b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(session.has(q.id))return;selected=i;grade();};$('options').append(b);});
+  $('options').replaceChildren();q.options.forEach((text,i)=>{const b=document.createElement('button');b.type='button';b.className='option';const n=document.createElement('span'),t=document.createElement('span');n.textContent=circle(q,i);t.textContent=text;b.append(n,t);if(manual(q)){const d=document.createElement('div');d.className='option static';d.append(n,t);$('options').append(d);return;}b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(session.has(q.id))return;selected=i;grade();};$('options').append(b);});
   $('reveal').hidden=!!response;$('next').hidden=!response;$('feedback').hidden=!response;$('prior').disabled=items.length<2;$('skip').disabled=items.length<2;
   $('next').textContent='다음 문제';
   if(response){
@@ -219,11 +209,6 @@ export async function mountHanjin(host, adapter) {
   }
  }
  function showFeedback(q,response){
- if(q.aliases){
-  const heading=document.createElement('strong');
-  heading.textContent=(response.revealed?'':response.selected===0?'O · ':'X · ')+'정답 '+q.aliases[0];
-  $('feedback').replaceChildren(heading,document.createTextNode(q.explanation));return;
- }
  if(manual(q)){
  const f=$('feedback'),heading=document.createElement('strong');
  heading.textContent=response.self===undefined?'복기 및 해설':response.self?'맞았어요':'다시 풀 문제';
@@ -239,13 +224,13 @@ export async function mountHanjin(host, adapter) {
  }return;
  }
 for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.classList.toggle('correct',i===q.answer);b.classList.toggle('wrong',!response.revealed&&i===response.selected&&i!==q.answer);b.setAttribute('aria-pressed',String(i===response.selected));const mark=document.createElement('span');mark.textContent=i===q.answer?'정답':(!response.revealed&&i===response.selected?'선택':'');if(mark.textContent){mark.style.cssText='font-size:14px;white-space:nowrap;margin-left:auto';b.append(mark);}}const f=$('feedback');f.replaceChildren();const heading=document.createElement('strong');heading.textContent=response.revealed?'정답 '+circle(q,q.answer):(response.selected===q.answer?'O':'X')+' · 정답 '+circle(q,q.answer);f.append(heading,document.createTextNode(q.explanation));}
- function grade(revealed=false,self,typed){const q=current;if(!q||session.has(q.id)||(!revealed&&selected===null&&self===undefined))return;const response={selected:revealed?null:selected,revealed,typed};session.set(q.id,response);
+ function grade(revealed=false,self){const q=current;if(!q||session.has(q.id)||(!revealed&&selected===null&&self===undefined))return;const response={selected:revealed?null:selected,revealed};session.set(q.id,response);
  if(manual(q)){
   if(revealed){render();$('feedback').scrollIntoView({block:'nearest'});return;}
   response.self=self;
  }
  const h=state.history[q.id]||{attempts:0,wrong:0,reveals:0};const correct=manual(q)?self:!revealed&&selected===q.answer;state.history[q.id]={attempts:(h.attempts||0)+1,wrong:(h.wrong||0)+(!correct&&!revealed?1:0),reveals:(h.reveals||0)+(revealed?1:0),lastCorrect:correct,lastAt:Date.now()};state.roundHistory[q.id]={lastCorrect:correct};save();render();$('next').focus({preventScroll:true});if(past||core)$('next').parentElement?.scrollIntoView({block:'nearest'});if(past||core)$('feedback').scrollIntoView({block:'nearest'});}
- function move(delta){if(!items.length)return;position=(position+delta+items.length)%items.length;render();if(past||core)$('numbers').scrollIntoView({block:'start'});if(core&&current?.aliases&&!session.has(current.id))$('options').querySelector('input')?.focus({preventScroll:true});}
+ function move(delta){if(!items.length)return;position=(position+delta+items.length)%items.length;render();if(past||core)$('numbers').scrollIntoView({block:'start'});}
  function focusHighlight(){
  if((summaryQuestion?.year||summaryQuestion?.cat)&&summaryPage!==summaryQuestion.summaryPage){$('summary-image').scrollTo({top:0,left:0,behavior:'instant'});return;}
  const rect=summaryQuestion?.summaryHighlights?.[0];if(!rect)return;const viewer=$('summary-image'),sheet=$('page-sheet');viewer.scrollTo({top:Math.max(0,rect[1]/100*sheet.offsetHeight-70),left:Math.max(0,rect[0]/100*sheet.offsetWidth-18),behavior:'instant'});}
@@ -280,8 +265,7 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
  function mode(){return core?'core':past?'past':'quiz';}
  function rememberTab(){
   bookmarks.set(mode(),{items,position,unit:$('unit').value,source:$('source').value,
-   scope:$('past-scope').value,order:$('order').value,wrong:$('wrong-only').checked,
-   draft:$('options').querySelector('input')?.value});
+   scope:$('past-scope').value,order:$('order').value,wrong:$('wrong-only').checked});
  }
  function focusQuestion(){
   if(view!==mode()||!current)return;
@@ -312,7 +296,6 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
   if(next==='stats')showStats();
   if(!practice)return;
   if(switching||explicit)render();
-  if(restore&&restore.draft!=null){const input=$('options').querySelector('input');if(input&&!input.disabled)input.value=restore.draft;}
   focusQuestion();
  }
  root.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='summary'&&((summaryQuestion?.year&&!past)||(summaryQuestion?.cat&&!core))){summaryQuestion=null;summaryPage=null;}showView(b.dataset.view);});for(const id of ['source','unit','order','past-scope'])$(id).onchange=rebuild;$('wrong-only').onchange=()=>{if($('wrong-only').checked)for(const q of questions.filter(matches))if(!state.history[q.id]?.lastCorrect)session.delete(q.id);rebuild();};
