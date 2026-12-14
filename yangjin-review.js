@@ -43,7 +43,7 @@ function build(mode,title){
  const groups=typing?['6강','7강','8강','9강','10강']:mode?sections:labels,all=typing?ecgItems:bank[mode],$=s=>host.querySelector(s),$$=s=>[...host.querySelectorAll(s)]
  host.innerHTML=`<div class="summary-card"><div class="summary-title"><strong>양의진단학 · ${title}</strong><div class="summary-metrics"></div></div><div class="track"><div class="track-fill"></div></div>
  <details open><summary></summary><label><input type="checkbox" checked class="yx-all">전체 선택</label><div class="yg">${groups.map((g,i)=>'<label><input type="checkbox" checked>'+g+' · '+all.filter(q=>q.g===i).length+'문항</label>').join('')}</div></details>
- <small class="yx-note">${typing?'학습지 순서 · 객관식은 A~D 또는 1~4 입력 후 Enter를 누르거나 선지를 선택하세요. 서술형은 입력 후 모범답안과 비교해 직접 채점하세요.':mode?'「2-2 양진 기말 정리_웅」 1~28번 · 주제별 한 문제씩 새로 구성했습니다.':'복기 기준 · 원문이 불완전한 문항은 재구성 여부를 표시했습니다. 서술형은 모범답안과 비교해 직접 채점하세요.'} 수치와 치료 내용은 시험 자료 기준입니다.</small></div>
+ <small class="yx-note">${typing?'학습지 순서 · 객관식은 선지를 누르면 바로 채점됩니다. 서술형은 입력 후 모범답안과 비교해 직접 채점하세요.':mode?'「2-2 양진 기말 정리_웅」 1~28번 · 주제별 한 문제씩 새로 구성했습니다.':'복기 기준 · 원문이 불완전한 문항은 재구성 여부를 표시했습니다. 서술형은 모범답안과 비교해 직접 채점하세요.'} 수치와 치료 내용은 시험 자료 기준입니다.</small></div>
  <div class="controls"><select aria-label="출제 순서"><option>순서대로</option><option>무작위</option></select><button class="summary-action yx-reset">↻ 새로고침</button><button class="summary-action yx-mix">⇄ 셔플</button><button class="yx-retry">틀린 문제만 다시 풀기</button></div>
  <section class="content-card" tabindex="-1"></section>
  <dialog class="yx-zoom"><div><button>축소</button> <button>확대</button> <button>닫기</button></div><img alt="문제 자료 확대"></dialog>`
@@ -179,21 +179,6 @@ function build(mode,title){
    $('.yx-choices').append(b)
   })
   else{const input=$('textarea');input.value=r.text;input.readOnly=shown;input.oninput=()=>r.text=input.value}
-  if(typing&&mc&&!shown){
-   const form=document.createElement('form')
-   form.style.cssText='display:flex;gap:8px;margin:12px 0'
-   form.innerHTML='<input aria-label="정답 입력" style="min-width:0;flex:1;border:1px solid #abbac8;border-radius:10px;padding:12px;font-size:16px" autocomplete="off" placeholder="A~D 또는 1~4" required><button class="primary" type="submit">채점</button>'
-   $('.yx-choices').after(form)
-   const input=form.firstElementChild
-   input.value=r.text
-   input.oninput=()=>{r.text=input.value;input.setCustomValidity('')}
-   form.onsubmit=e=>{
-    e.preventDefault()
-    const v=input.value.trim().toUpperCase()
-    if(!/^[A-D1-4]$/.test(v)){input.setCustomValidity('A~D 또는 1~4 중 하나를 입력하세요.');input.reportValidity();return}
-    buttons['ABCD1234'.indexOf(v)%4].click()
-   }
-  }
   if(typing&&!mc&&!shown){
    $('textarea').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&!e.isComposing){e.preventDefault();show(false)}}
    $('textarea').placeholder='답을 입력하세요. Ctrl/⌘ + Enter로 모범답안을 확인합니다.'
@@ -204,7 +189,7 @@ function build(mode,title){
    if(multi){$('.yx-check').disabled=!r.pick.size;$('.yx-check').onclick=()=>show(false)}
   }
   progress()
-  if(focus){(typing&&mc&&!shown?$('form input'):mc||shown?card:$('textarea')).focus({preventScroll:true});card.scrollIntoView({block:'start'})}
+  if(focus){(mc||shown?card:$('textarea')).focus({preventScroll:true});card.scrollIntoView({block:'start'})}
  }
  btn.onclick=()=>{
   old.hidden=true;photo.hidden=true
