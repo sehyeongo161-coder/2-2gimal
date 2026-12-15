@@ -150,9 +150,6 @@ if (host) {
   memoryText.style.cssText='white-space:pre-line;padding:6px 0 2px';
   memoryBox.append(memoryLabel,memoryText);
   memoryBox.open=true;
-  try{memoryBox.open=localStorage.getItem('bjMnemonicClosed')!=='1'}catch{}
-  memoryBox.addEventListener('toggle',()=>{try{localStorage.setItem('bjMnemonicClosed',memoryBox.open?'0':'1')}catch{}});
-  $('bj-source').after(memoryBox);
   const gradedAnswer=document.createElement('div');
   gradedAnswer.id='bj-answer-graded';gradedAnswer.hidden=true;
   gradedAnswer.setAttribute('role','group');gradedAnswer.setAttribute('aria-label','내 답안 채점 결과');
@@ -343,8 +340,6 @@ if (host) {
     if(!q)return;
     renderNumberStrip(q);
     $('bj-position').textContent=(position+1)+' / '+items.length;
-    memoryText.textContent=bjMnemonics[q.num]||'';
-    memoryBox.hidden=!memoryText.textContent;
     $('bj-title').textContent=q.name+' ('+q.hanja+')';
     $('bj-source').textContent=q.source?'출전 · '+q.source:'실습시험 처방';
     if(document.activeElement===$('bj-answer'))$('bj-answer').blur();
@@ -400,6 +395,9 @@ if (host) {
     }
     if(!tokens.length)gradedAnswer.textContent='입력한 답안이 없습니다.';
     $('bj-answer').hidden=true;gradedAnswer.hidden=false;
+    memoryText.textContent=bjMnemonics[q.num]||'';
+    memoryBox.open=true;
+    if(memoryText.textContent)panel.append(memoryBox);
     panel.hidden=false;
     const prev=history[q.id]||{attempts:0,wrong:0,reveals:0};
     history[q.id]={attempts:prev.attempts+1,wrong:prev.wrong+(correct?0:1),
