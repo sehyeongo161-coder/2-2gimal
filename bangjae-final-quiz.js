@@ -83,7 +83,7 @@ if (host) {
     '<div class="controls"><select id="bj-order" aria-label="문제 순서"><option value="ordered">순서대로</option>',
     '<option value="random">무작위</option></select>',
     '<label class="checkbox"><input type="checkbox" id="bj-wrong">오답만</label>',
-    '<button type="button" id="bj-refresh" class="summary-action" title="정답·오답과 누적 풀이 기록을 모두 초기화하고 처음부터 시작">↻ 새로고침</button>',
+    '<button type="button" id="bj-refresh" class="summary-action" title="정답·오답과 누적 풀이 기록을 모두 초기화하고 처음부터 시작">↻ 기록 초기화</button>',
     '<button type="button" id="bj-shuffle" class="summary-action" title="문제 순서 섞기 · 풀이 기록 유지">⇄ 셔플</button>',
     '</div>',
     '<p id="bj-cloud-warning" class="support" style="color:#a43932;font-size:12px" hidden></p>',
@@ -201,6 +201,33 @@ if (host) {
   let resetAt=0,setStartedAt=0,setNumber=1,shownQuestion=null;
   let userId='',ready=false,loading=null,saveTimer=null,saveChain=Promise.resolve(),revision=0,pendingUpload=false;
   const cloudRef=id=>doc(quizDb,'users',id,'progress',encodeURIComponent(CLOUD_PROGRESS_ID));
+  const navigationKey=()=>storeKey()+':navigation';
+  function rememberNavigation(q){
+    if(!ready||!userId||quizAuth.currentUser?.uid!==userId)return;
+    try{
+      localStorage.setItem(navigationKey(),JSON.stringify({
+        random:$('bj-order').value==='random',order,position,current:q?.id,
+        wrong:$('bj-wrong').checked,round:setStartedAt
+      }));
+    }catch{}
+  }
+  function restoreNavigation(){
+    let saved;
+    try{saved=JSON.parse(localStorage.getItem(navigationKey()))}catch{}
+    const random=saved?.random===true;
+    $('bj-order').value=random?'random':'ordered';
+    $('bj-wrong').checked=false;
+    order=FORMULAS.map(q=>q.id);position=0;
+    const valid=saved?.round===setStartedAt && Array.isArray(saved.order)
+      && saved.order.length===FORMULA_IDS.size && new Set(saved.order).size===FORMULA_IDS.size
+      && saved.order.every(id=>FORMULA_IDS.has(id));
+    if(!valid){if(random)shuffled();return;}
+    if(random)order=saved.order;
+    $('bj-wrong').checked=saved.wrong===true;
+    const items=sequence();
+    const index=items.findIndex(q=>q.id===saved.current);
+    position=index>=0?index:Math.max(0,Math.min(items.length-1,Number.isInteger(saved.position)?saved.position:0));
+  }
   function unpackHistory(raw){
     try{
       const data=typeof raw==='string'?JSON.parse(raw):raw;
@@ -299,7 +326,7 @@ if (host) {
       }
       if(quizAuth.currentUser?.uid!==activeUid)return;
       history=mergeHistory(previousHistory,browserHistory,remoteHistory);
-      ready=true;keepLocal();
+      restoreNavigation();ready=true;keepLocal();
       if(cloudAvailable&&(resetAt>0||Object.keys(history).some(key=>JSON.stringify(history[key])!==JSON.stringify(remoteHistory[key]))))save();
       if(!host.hidden){if(view==='quiz'&&allCorrect())startNextSet();else selectView(view);}
     })();
@@ -361,7 +388,9 @@ if (host) {
     graded=false;
     metrics();
     const items=sequence(), q=currentQuestion();shownQuestion=q;
+    rememberNavigation(q);
     $('bj-question').hidden=!q; $('bj-empty').hidden=!!q;
+    $('bj-order').disabled=!ready;$('bj-wrong').disabled=!ready;
     $('bj-refresh').disabled=!ready;$('bj-shuffle').disabled=!ready||!q;
     if(!q)return;
     renderNumberStrip(q);
@@ -596,6 +625,7 @@ if (host) {
   document.addEventListener('bangjae:show',()=>{
     const activeUid=quizAuth.currentUser?.uid||'';
     if(activeUid!==userId){userId=activeUid;history={};resetAt=0;setStartedAt=0;setNumber=1;shownQuestion=null;ready=false;pendingUpload=false;}
+    if(!ready)restoreNavigation();
     selectView(view);void load();
   });
   window.addEventListener('online',()=>{if(userId&&quizAuth.currentUser?.uid===userId)void load().then(()=>flushSave());});
