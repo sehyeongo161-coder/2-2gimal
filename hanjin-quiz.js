@@ -187,16 +187,51 @@ export async function mountHanjin(host, adapter) {
   return core&&items.length>0&&items.every(q=>session.has(q.id));
  }
  function missed(){return items.filter(q=>!state.history[q.id]?.lastCorrect);}
+ // Keep the bank in source order. Only the current attempt uses display indices.
+ const lastOrders=new Map();
+ function forAttempt(source){
+  if(source.kind==='OX'||source.options.length<2)return source;
+  const order=source.options.map((_,i)=>i);
+  const cacheKey=key+':choices:'+source.id;
+  let previous=lastOrders.get(source.id);
+  if(!previous){try{previous=sessionStorage.getItem(cacheKey);}catch{}}
+  for(let i=order.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [order[i],order[j]]=[order[j],order[i]];
+  }
+  if(order.join(',')===previous){
+   const j=1+Math.floor(Math.random()*(order.length-1));
+   [order[0],order[j]]=[order[j],order[0]];
+  }
+  lastOrders.set(source.id,order.join(','));
+  try{sessionStorage.setItem(cacheKey,order.join(','));}catch{}
+  const labels='①②③④⑤';
+  const renumber=mark=>{
+   const idx=source.options.findIndex((_,i)=>circle(source,i)===mark);
+   return idx<0?mark:labels[order.indexOf(idx)];
+  };
+  let note=source.note;
+  if(source.year&&note){
+   note=note.replace('첫 선지는 ① 또는 ②로 복기됨',labels[order.indexOf(0)]+'은 원문 ① 또는 ②로 복기됨');
+   if(note.includes('미복기')&&/[①-⑤]/.test(note))note='원문 '+note;
+   else if(!note.includes('원문'))note=note.replace(/[①-⑤]/g,renumber);
+  }
+  return {...source,nums:undefined,note,options:order.map(i=>source.options[i]),
+   answer:order.indexOf(source.answer),
+   explanation:source.year?source.explanation.replace(/[①-⑤]/g,renumber):source.explanation};
+ }
  function render(){
   metrics();$('empty').textContent=core?($('wrong-only').checked?'선택한 범주에 다시 풀 오답이 없습니다.':'선택한 범주에 해당 유형이 없습니다. 범주나 유형을 변경해 주세요.'):'해당하는 문제가 없습니다.';current=items[position]||null;$('empty').hidden=!!current;$('question').hidden=!current;if(!current)return;
-  const q=current,response=session.get(q.id);selected=response?.selected??null;
+  const response=session.get(current.id);
+  current=response?.question??forAttempt(current);
+  const q=current;selected=response?.selected??null;
   renderNumbers();$('position').textContent=(position+1)+' / '+items.length;$('related').hidden=false;
  $('reveal').textContent=manual(q)?'복기·해설 보기':'정답 보기';
  $('core-ref').hidden=true;
  $('related').textContent=!q.year?'관련 개념':'관련 정리';
  $('options').classList.toggle('ox',q.kind==='OX');
  $('meta').textContent=q.cat?[GROUPS[q.group-1],String(q.cat).padStart(2,'0')+'. '+q.topic,q.kind].join(' · '):q.year?[label(q),unitName(q),manual(q)?'직접 채점':'객관식',q.note].filter(Boolean).join(' · '):'모의고사 2회 · '+q.number+'번 · '+q.section+' · 객관식';$('stem').textContent=q.stem;
-  $('options').replaceChildren();q.options.forEach((text,i)=>{const b=document.createElement('button');b.type='button';b.className='option';const n=document.createElement('span'),t=document.createElement('span');n.textContent=circle(q,i);t.textContent=text;b.append(n,t);if(manual(q)){const d=document.createElement('div');d.className='option static';d.append(n,t);$('options').append(d);return;}b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(session.has(q.id))return;selected=i;grade();};$('options').append(b);});
+  $('options').replaceChildren();q.options.forEach((text,i)=>{const b=document.createElement('button');b.type='button';b.className='option';const n=document.createElement('span'),t=document.createElement('span');n.textContent=circle(q,i);t.textContent=text;b.append(n,t);if(manual(q)){const d=document.createElement('div');d.className='option static';d.append(n,t);$('options').append(d);return;}b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(current!==q||session.has(q.id))return;selected=i;grade();};$('options').append(b);});
   $('reveal').hidden=!!response;$('next').hidden=!response;$('feedback').hidden=!response;$('prior').disabled=items.length<2;$('skip').disabled=items.length<2;
   $('next').textContent='다음 문제';
   if(response){
@@ -224,7 +259,7 @@ export async function mountHanjin(host, adapter) {
  }return;
  }
 for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.classList.toggle('correct',i===q.answer);b.classList.toggle('wrong',!response.revealed&&i===response.selected&&i!==q.answer);b.setAttribute('aria-pressed',String(i===response.selected));const mark=document.createElement('span');mark.textContent=i===q.answer?'정답':(!response.revealed&&i===response.selected?'선택':'');if(mark.textContent){mark.style.cssText='font-size:14px;white-space:nowrap;margin-left:auto';b.append(mark);}}const f=$('feedback');f.replaceChildren();const heading=document.createElement('strong');heading.textContent=response.revealed?'정답 '+circle(q,q.answer):(response.selected===q.answer?'O':'X')+' · 정답 '+circle(q,q.answer);f.append(heading,document.createTextNode(q.explanation));}
- function grade(revealed=false,self){const q=current;if(!q||session.has(q.id)||(!revealed&&selected===null&&self===undefined))return;const response={selected:revealed?null:selected,revealed};session.set(q.id,response);
+ function grade(revealed=false,self){const q=current;if(!q||session.has(q.id)||(!revealed&&selected===null&&self===undefined))return;const response={question:q,selected:revealed?null:selected,revealed};session.set(q.id,response);
  if(manual(q)){
   if(revealed){render();$('feedback').scrollIntoView({block:'nearest'});return;}
   response.self=self;
