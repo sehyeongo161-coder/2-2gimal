@@ -59,6 +59,14 @@ if (host) {
     #bj-answer-graded{width:100%;padding:10px 14px;min-height:48px;border:1px solid #cbd9e9;border-radius:11px;background:#f5f8fc;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
     #bj-answer-graded .bj-herb-wrong{text-decoration:underline;text-decoration-style:wavy;text-underline-offset:4px}
     #bangjae-area .bj-color-key{font-size:13px;margin:10px 0}
+    #bangjae-area #bj-question [hidden]{display:none!important}
+    #bangjae-area .bj-paper-grid{display:flex;flex-wrap:wrap;gap:10px 16px;margin:14px 0 18px}
+    #bangjae-area .bj-paper-grid>div{display:grid;justify-items:center;min-width:64px;gap:3px}
+    #bangjae-area .bj-paper-grid b{font:600 clamp(23px,3vw,29px)/1.35 "Noto Serif CJK KR","Batang",serif;color:#193b69;white-space:nowrap}
+    #bangjae-area .bj-paper-grid small{font-size:14px;color:#52647b}
+    #bangjae-area .bj-pass,#bangjae-area .bj-fail{flex:1;min-height:48px;color:white;font-weight:700;border:0}
+    #bangjae-area .bj-pass{background:#14734f}
+    #bangjae-area .bj-fail{background:#b53540}
     #bj-number-strip[hidden]{display:none!important}
     #bj-mnemonic{margin-top:14px;padding-top:10px;border-top:1px solid #cbd9e9}
     #bj-mnemonic summary{cursor:pointer;font-size:14px;font-weight:700}
@@ -80,7 +88,7 @@ if (host) {
     '<button class="bj-view" data-bj-view="stats" aria-current="false">내 오답 통계</button></nav>',
     '<section id="bj-quiz"><div class="study-head"><div><h2>처방 구성 암기</h2>',
     '<p class="muted" style="font-size:13px">61~100번 · 40개 처방 · 40문항</p></div></div>',
-    '<div class="controls"><select id="bj-order" aria-label="문제 순서"><option value="ordered">순서대로</option>',
+    '<div class="controls"><label class="checkbox"><input type="checkbox" id="bj-paper">A4 손글씨</label><select id="bj-order" aria-label="문제 순서"><option value="ordered">순서대로</option>',
     '<option value="random">무작위</option></select>',
     '<label class="checkbox"><input type="checkbox" id="bj-wrong">오답만</label>',
     '<button type="button" id="bj-refresh" class="summary-action" title="정답·오답과 누적 풀이 기록을 모두 초기화하고 처음부터 시작">↻ 기록 초기화</button>',
@@ -94,7 +102,7 @@ if (host) {
     '<div class="question-navigation"><button type="button" id="bj-prior">← 이전</button>',
     '<button type="button" id="bj-skip">다음 →</button></div></div>',
     '<h3 id="bj-title" class="question-number"></h3><div id="bj-source" class="question-meta"></div>',
-    '<p class="muted" style="font-size:14px;margin:14px 0">구성 약재를 입력해 주세요. 순서는 자유롭고, 쉼표·공백으로 구분합니다.</p>',
+    '<p id="bj-instructions" class="muted" style="font-size:14px;margin:14px 0">구성 약재를 입력해 주세요. 순서는 자유롭고, 쉼표·공백으로 구분합니다.</p>',
     appleTouchKeyboard?'<textarea id="bj-answer" class="apple-ime-answer" rows="1" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="구성 약재 입력" placeholder="예: 황기 당귀 백출 감초"></textarea>':'<input id="bj-answer" type="text" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="구성 약재 입력" placeholder="예: 황기 당귀 백출 감초">',
     '<div class="answer-actions"><button class="primary" type="button" id="bj-check">채점하기</button>',
     '<button type="button" id="bj-reveal">정답 보기</button>',
@@ -206,7 +214,7 @@ if (host) {
     if(!ready||!userId||quizAuth.currentUser?.uid!==userId)return;
     try{
       localStorage.setItem(navigationKey(),JSON.stringify({
-        random:$('bj-order').value==='random',order,position,current:q?.id,
+        paper:$('bj-paper').checked,random:$('bj-order').value==='random',order,position,current:q?.id,
         wrong:$('bj-wrong').checked,round:setStartedAt
       }));
     }catch{}
@@ -214,6 +222,7 @@ if (host) {
   function restoreNavigation(){
     let saved;
     try{saved=JSON.parse(localStorage.getItem(navigationKey()))}catch{}
+    $('bj-paper').checked=saved?.paper===true;
     const random=saved?.random===true;
     $('bj-order').value=random?'random':'ordered';
     $('bj-wrong').checked=false;
@@ -390,6 +399,7 @@ if (host) {
     const items=sequence(), q=currentQuestion();shownQuestion=q;
     rememberNavigation(q);
     $('bj-question').hidden=!q; $('bj-empty').hidden=!!q;
+    $('bj-paper').disabled=!ready;
     $('bj-order').disabled=!ready;$('bj-wrong').disabled=!ready;
     $('bj-refresh').disabled=!ready;$('bj-shuffle').disabled=!ready||!q;
     if(!q)return;
@@ -403,6 +413,10 @@ if (host) {
     $('bj-check').disabled=!ready;$('bj-reveal').disabled=!ready;
     $('bj-feedback').hidden=true; $('bj-feedback').replaceChildren();
     $('bj-check').hidden=false;$('bj-reveal').hidden=false;$('bj-next').hidden=true;$('bj-next').textContent='다음 문제 →';
+    const paper=$('bj-paper').checked;
+    $('bj-instructions').textContent=paper?'A4에 구성 약재를 한자로 쓴 뒤 정답과 비교해 주세요. 맞았어요 또는 틀렸어요를 누르면 다음 문제로 넘어갑니다.':'구성 약재를 입력해 주세요. 순서는 자유롭고, 쉼표·공백으로 구분합니다.';
+    $('bj-answer').hidden=paper;$('bj-check').hidden=paper;
+    $('bj-reveal').classList.toggle('primary',paper);
     $('bj-prior').disabled=items.length<=1; $('bj-skip').disabled=items.length<=1;
     graded=false;
   }
@@ -432,7 +446,45 @@ if (host) {
     requestAnimationFrame(run);
     if(appleTouchKeyboard)setTimeout(run,320);
   }
+  function showPaperAnswer(){
+    if(!ready||graded||!$('bj-paper').checked||quizAuth.currentUser?.uid!==userId)return;
+    const q=shownQuestion,panel=$('bj-feedback');
+    if(!q||!panel.hidden)return;
+    const title=document.createElement('strong');
+    title.textContent=q.name+' · 정답 구성 ('+q.herbs.length+'미)';
+    const grid=document.createElement('div');grid.className='bj-paper-grid';
+    for(const herb of q.herbs){
+      const cell=document.createElement('div');
+      const big=document.createElement('b'),small=document.createElement('small');
+      big.textContent=herb.split('/').map(n=>HERB_HANJA[n]||n).join(' / ');
+      small.textContent=herb.replace('/',' 또는 ');
+      cell.append(big,small);grid.append(cell);
+    }
+    const actions=document.createElement('div');actions.className='answer-actions';
+    for(const correct of [true,false]){
+      const button=document.createElement('button');button.type='button';
+      button.className=correct?'bj-pass':'bj-fail';
+      button.textContent=correct?'○ 맞았어요':'× 틀렸어요';
+      button.onclick=()=>{
+        if(!ready||graded||!$('bj-paper').checked||shownQuestion!==q||!panel.contains(button)||quizAuth.currentUser?.uid!==userId)return;
+        recordGrade(q,correct,false);
+        advance();
+      };
+      actions.append(button);
+    }
+    panel.replaceChildren(title,grid,actions);
+    showMnemonic(panel,q.num);
+    $('bj-reveal').hidden=true;panel.hidden=false;
+    scrollQuizTo($('bj-title'));
+  }
+  function recordGrade(q,correct,reveal){
+    const prev=history[q.id]||{attempts:0,wrong:0,reveals:0};
+    history[q.id]={attempts:prev.attempts+1,wrong:prev.wrong+(correct?0:1),
+      reveals:prev.reveals+(reveal?1:0),lastCorrect:correct,lastAt:Math.max(Date.now(),resetAt+1,setStartedAt+1)};
+    save();metrics();renderNumberStrip(q);graded=true;
+  }
   function grade(reveal=false){
+    if($('bj-paper').checked)return;
     if(graded||!ready||quizAuth.currentUser?.uid!==userId)return;
     const q=currentQuestion();if(!q)return;
     const raw=$('bj-answer').value,tokens=tokenList(raw),remaining=tokens.map((text,index)=>({text,index})),missing=[],matchedIndices=new Set(),matchedHerbs=new Set();
@@ -458,10 +510,7 @@ if (host) {
     $('bj-answer').hidden=true;gradedAnswer.hidden=false;
     showMnemonic(panel,q.num);
     panel.hidden=false;
-    const prev=history[q.id]||{attempts:0,wrong:0,reveals:0};
-    history[q.id]={attempts:prev.attempts+1,wrong:prev.wrong+(correct?0:1),
-      reveals:prev.reveals+(reveal?1:0),lastCorrect:correct,lastAt:Math.max(Date.now(),resetAt+1,setStartedAt+1)};
-    save();metrics();renderNumberStrip(q);graded=true;
+    recordGrade(q,correct,reveal);
     $('bj-answer').disabled=true;$('bj-check').hidden=true;$('bj-reveal').hidden=true;
     $('bj-next').textContent=allCorrect()?(setNumber+1)+'세트 시작 →':'다음 문제 →';
     $('bj-next').hidden=false;$('bj-next').focus({preventScroll:true});
@@ -471,6 +520,7 @@ if (host) {
     const items=sequence();if(!items.length)return;
     position=(position+delta+items.length)%items.length;renderQuiz();
     scrollQuizTo($('bj-title'));
+    if($('bj-paper').checked){$('bj-reveal').focus({preventScroll:true});return;}
     if(!host.hidden&&view==='quiz'){
       if(appleTouchKeyboard){const q=currentQuestion();setTimeout(()=>{if(!host.hidden&&view==='quiz'&&!graded&&currentQuestion()===q&&(document.activeElement===document.body||document.activeElement===$('bj-next'))) $('bj-answer').focus({preventScroll:true});},60);}
       else $('bj-answer').focus({preventScroll:true});
@@ -478,6 +528,7 @@ if (host) {
   }
   function focusNextAnswer(){
     scrollQuizTo($('bj-title'));
+    if($('bj-paper').checked){$('bj-reveal').focus({preventScroll:true});return;}
     if(!host.hidden&&view==='quiz'){
       if(appleTouchKeyboard){const q=currentQuestion();setTimeout(()=>{if(!host.hidden&&view==='quiz'&&!graded&&currentQuestion()===q)$('bj-answer').focus({preventScroll:true});},60);}
       else $('bj-answer').focus({preventScroll:true});
@@ -514,6 +565,7 @@ if (host) {
   function refreshQuestion(){
     if(!ready||!currentQuestion())return;
     renderQuiz();scrollQuizTo($('bj-title'));
+    if($('bj-paper').checked)return;
     if(!appleTouchKeyboard)$('bj-answer').focus({preventScroll:true});
   }
   function refreshSet(){
@@ -577,11 +629,12 @@ if (host) {
       btn.onclick=()=>openItem(q);dest.append(btn);
     }
   }
+  $('bj-paper').onchange=()=>renderQuiz();
   $('bj-order').onchange=e=>{if(e.target.value==='random')shuffled();else order=FORMULAS.map(q=>q.id);position=0;renderQuiz()};
   $('bj-wrong').onchange=()=>{position=0;renderQuiz()};
   $('bj-refresh').onclick=refreshSet;$('bj-shuffle').onclick=shuffleQuestions;
   $('bj-prior').onclick=()=>move(-1);$('bj-skip').onclick=()=>move(1);$('bj-next').onclick=advance;
-  $('bj-check').onclick=()=>grade();$('bj-reveal').onclick=()=>grade(true);
+  $('bj-check').onclick=()=>grade();$('bj-reveal').onclick=()=>$('bj-paper').checked?showPaperAnswer():grade(true);
   let composing=false,enterArmed=false,nextArmed=false;
   $('bj-answer').addEventListener('compositionstart',()=>{composing=true;enterArmed=false;});
   $('bj-answer').addEventListener('compositionend',()=>{composing=false;});
