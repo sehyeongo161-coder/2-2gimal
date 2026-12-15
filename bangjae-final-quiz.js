@@ -98,6 +98,61 @@ if (host) {
     '</div>'
   ].join('');
   host.prepend(feedbackStyle);
+  const bjMnemonics={
+  "61": "택시용 차 탔는데 목적지는 쌩깜(승차 거부) → 황당..",
+  "62": "거울 보는거(지 감상)",
+  "63": "당숙이 백생(100세)에 연기금 받음",
+  "64": "활력(석) 감소(초)",
+  "65": "당진에 사는 오승기가 인맥으로 선택해서 신청한거 감출라고 하다가\n갈(喝) 당함 → 창백",
+  "66": "산조인은 천지가 감복할 맛이다!",
+  "67": "연석이가 인당 단 5천 몇백원(맥백원) 가지고 길건너 현대백화점에서 산\n백 = 백복신, 백자인",
+  "68": "대감님이랑 소맥 마시기",
+  "69": "출생을 감당하려면 백숙을 맥약(맥여라) (진지)",
+  "70": "계모가 강요해서 약대 감",
+  "71": "감출 건 인삼(비싸니까)",
+  "72": "강대 人 → 5수(시대인재를 다녔어야지)",
+  "73": "자기(작이) 대게(계) 먹으러 가자면 감(강) 감?",
+  "74": "방귀(방기) 배출(백출)",
+  "75": "보육 오오~ (아동센터 일하는건가)",
+  "76": "천장(창)에 향신료 치자가 있다.",
+  "77": "반하와 후박을 먹으면 복강이 작아진다(소).",
+  "78": "강당에서 육회랑 복어(오) 먹고 침구깔고 잠",
+  "79": "당나라의 후진 감자와 육전에 반하곡~",
+  "80": "대선에서 반포, 강남 사람(人) → 대감님",
+  "81": "홍소육 → 오감 중 향도 적당함.",
+  "82": "천궁에 간 경실이가 당도높은 홍시, 생감을 슬쩍(적)함.",
+  "83": "천궁에 간 도적이 홍룡의 꼬리(미)를 보고 당김(당기)",
+  "84": "천도복숭아랑 감에 흑당 뿌리기",
+  "85": "진천에 약사가 감소하고 있음 → 당숙이 조금 출금(돈으로 막는다 마인드)",
+  "86": "애교떨면 숙청(천) 감당해라",
+  "87": "곽인영은 선천적으로 후진 감을 갖고있음 → 방에서 잠 자다가 활형당함.",
+  "88": "너무 천박해서 감방 보냈다가 100세에 활형으로 사형시킴.\n백 = 백지(白芷)",
+  "89": "백이 있는 부자도 강전(강제 전학)당함.",
+  "90": "백(맥)현처럼 용모가 호감인 자 → 약 9천번의 연애(회)",
+  "91": "우금지를 9천원에 익절한 돌머리(石頭) → 야상복 입고 평생 산에서나 살아라\n현재 우금지 = 31,250원",
+  "92": "대전에서 행인이 길 가다가 강진 발생 → 아랫배(소복)에 반지가..",
+  "93": "大(대) Gang(갱) 인맥은 반감이 듦",
+  "94": "약 5천마리의 남성의 방은 지진난 것처럼 드러움\n→ 형이 반감 가지고 청소해서 백지처럼만듦\n→ 그리고 동생을 독이 묻은 활로 궁 써버림 → 유죄(길티(Guilty))",
+  "95": "인천에 있는 방방이 마감됨\n→ 부자가 금 약 6돈을 들고와서 행인한테 생떼(대)부림\n(왜 행인한테..? 좀 문제 있는 사람인듯)",
+  "96": "장(창)금이가 구독했을 당시 지석진이 활약해서 천지 육지에서 다 인기였음.\n→ 근데 국감 생방에서 만세 두마디 박고 머릿속이 백지가 됨. (나락 간듯)",
+  "97": "조(초)길형 당(국민의 힘)에서 천만 구독자에 연연해서\n북한(적국) 감방 생활 브이로그 찍으러 감\n→ 그러다가 금박 치석 생겨서 얼굴이 하얗게 질림(백질려)",
+  "98": "방금 갑분 대감이 폐백지(패백지) 줍지 않았냐?\n→ 몰루(몰유)? 적당히 조진듯?(적당히 망했다는 뜻)",
+  "99": "당진에서 탈출한 인영이가 감기약 먹고 청열약 노래(금은화 연교~)부르다가\n머릿속이 백지가 됨",
+  "100": "목대(목원대)로 도망가(과)~~"
+};
+  const memoryBox=document.createElement('details');
+  memoryBox.id='bj-mnemonic';
+  memoryBox.style.cssText='margin:8px 0 12px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere';
+  const memoryLabel=document.createElement('summary');
+  memoryLabel.textContent='처방 암기법';
+  memoryLabel.style.cssText='cursor:pointer;font-size:14px;font-weight:700';
+  const memoryText=document.createElement('div');
+  memoryText.style.cssText='white-space:pre-line;padding:6px 0 2px';
+  memoryBox.append(memoryLabel,memoryText);
+  memoryBox.open=true;
+  try{memoryBox.open=localStorage.getItem('bjMnemonicClosed')!=='1'}catch{}
+  memoryBox.addEventListener('toggle',()=>{try{localStorage.setItem('bjMnemonicClosed',memoryBox.open?'0':'1')}catch{}});
+  $('bj-source').after(memoryBox);
   const gradedAnswer=document.createElement('div');
   gradedAnswer.id='bj-answer-graded';gradedAnswer.hidden=true;
   gradedAnswer.setAttribute('role','group');gradedAnswer.setAttribute('aria-label','내 답안 채점 결과');
@@ -288,6 +343,8 @@ if (host) {
     if(!q)return;
     renderNumberStrip(q);
     $('bj-position').textContent=(position+1)+' / '+items.length;
+    memoryText.textContent=bjMnemonics[q.num]||'';
+    memoryBox.hidden=!memoryText.textContent;
     $('bj-title').textContent=q.name+' ('+q.hanja+')';
     $('bj-source').textContent=q.source?'출전 · '+q.source:'실습시험 처방';
     if(document.activeElement===$('bj-answer'))$('bj-answer').blur();
