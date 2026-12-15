@@ -1,3 +1,4 @@
+import {mock} from './bangjae-mock.js?v=20261215-75';
 import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261213-latest-hanja';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
@@ -85,7 +86,7 @@ if (host) {
     '<div class="content-card"><nav class="section-nav" aria-label="방제학 학습 화면">',
     '<button class="bj-view" data-bj-view="quiz" aria-current="true">퀴즈</button>',
     '<button class="bj-view" data-bj-view="list" aria-current="false">전체 목록</button>',
-    '<button class="bj-view" data-bj-view="stats" aria-current="false">내 오답 통계</button></nav>',
+    '<button class="bj-view" data-bj-view="stats" aria-current="false">내 오답 통계</button><button class="bj-view" data-bj-view="mock" aria-current="false">모의고사</button></nav><section id="bj-mock" hidden></section>',
     '<section id="bj-quiz"><div class="study-head"><div><h2>처방 구성 암기</h2>',
     '<p class="muted" style="font-size:13px">61~100번 · 40개 처방 · 40문항</p></div></div>',
     '<div class="controls"><label class="checkbox"><input type="checkbox" id="bj-paper">A4 손글씨</label><select id="bj-order" aria-label="문제 순서"><option value="ordered">순서대로</option>',
@@ -588,8 +589,17 @@ if (host) {
     }
     refreshQuestion();
   }
+  let mountedFor=null;
   function selectView(name){
+    const mockPanel=$('bj-mock');
+    mockPanel.hidden=name!=='mock';
+    host.querySelector('.summary-card').hidden=name==='mock';
+    if(name==='mock'&&mountedFor!==userId){
+      mockPanel.replaceChildren();
+      if(userId&&quizAuth.currentUser?.uid===userId){mock(mockPanel,userId);mountedFor=userId;}
+    }
     view=name;
+    if(userId)try{localStorage.setItem('bj-view-v3:'+userId,name)}catch{}
     host.querySelectorAll('[data-bj-view]').forEach(btn=>btn.setAttribute('aria-current',String(btn.dataset.bjView===name)));
     $('bj-quiz').hidden=name!=='quiz';$('bj-list').hidden=name!=='list';$('bj-stats').hidden=name!=='stats';
     if(name==='quiz')renderQuiz();
@@ -677,7 +687,9 @@ if (host) {
   host.querySelectorAll('[data-bj-view]').forEach(btn=>btn.onclick=()=>selectView(btn.dataset.bjView));
   document.addEventListener('bangjae:show',()=>{
     const activeUid=quizAuth.currentUser?.uid||'';
-    if(activeUid!==userId){userId=activeUid;history={};resetAt=0;setStartedAt=0;setNumber=1;shownQuestion=null;ready=false;pendingUpload=false;}
+    if(activeUid!==userId){view='quiz';mountedFor=null;$('bj-mock').replaceChildren();
+      try{if(localStorage.getItem('bj-view-v3:'+activeUid)==='mock')view='mock'}catch{}
+      userId=activeUid;history={};resetAt=0;setStartedAt=0;setNumber=1;shownQuestion=null;ready=false;pendingUpload=false;}
     if(!ready)restoreNavigation();
     selectView(view);void load();
   });
