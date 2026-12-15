@@ -62,7 +62,7 @@ function draw(){
  if(multi){r.pick=pick.includes(i)?pick.filter(k=>k!==i):pick.concat(i);draw()}
  else{r.pick=pick=[i];reveal()}
  },'bmopt');b.disabled=!!r.show;b.setAttribute('aria-pressed',String(pick.includes(i)));if(r.show&&!manual)b.classList.add(q.k.includes(i)?'good':pick.includes(i)?'bad':'bmopt')})
- if(!q.c.length){field=add(a,'textarea','');field.rows=4;field.value=r.draft||'';field.placeholder='답안을 입력하거나 종이에 쓴 뒤 확인하세요. Enter 확인 · Shift+Enter 줄바꿈';field.readOnly=!!r.show;field.oninput=()=>{r.draft=field.value;save()};field.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229&&!r.show){e.preventDefault();reveal()}}}
+ if(!q.c.length){field=add(a,'textarea','');field.rows=4;field.value=r.draft||'';field.placeholder='답안을 입력하거나 종이에 쓴 뒤 확인하세요. Enter 줄바꿈 · 답안 확인 버튼으로 정답 보기';field.readOnly=!!r.show;field.oninput=()=>{r.draft=field.value;save()}}
  if(r.show){
  let box=add(a,'aside','');add(box,'strong',r.result===undefined?'답안 비교':r.result?'정답입니다':'오답입니다');add(box,'div',q.a)
  if(manual){let row=add(box,'div','','bmrow');btn(row,'맞았어요',()=>grade(true),'good');btn(row,'틀렸어요',()=>grade(false),'bad')}
