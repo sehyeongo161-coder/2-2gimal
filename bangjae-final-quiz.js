@@ -288,7 +288,7 @@ if (host) {
     if(!q)return;
     renderNumberStrip(q);
     $('bj-position').textContent=(position+1)+' / '+items.length;
-    $('bj-title').textContent=displayNumber(q)+'. '+q.name+' ('+q.hanja+')';
+    $('bj-title').textContent=q.name+' ('+q.hanja+')';
     $('bj-source').textContent=q.source?'출전 · '+q.source:'실습시험 처방';
     if(document.activeElement===$('bj-answer'))$('bj-answer').blur();
     $('bj-answer').hidden=false;gradedAnswer.hidden=true;gradedAnswer.replaceChildren();
@@ -440,7 +440,7 @@ if (host) {
       const record=roundRecord(q),btn=document.createElement('button');
       const status=record?(record.lastCorrect?'최근 정답':'복습 필요'):'미학습';
       btn.type='button';btn.className='clause-card';
-      btn.innerHTML='<div class="clause-head"><strong>'+displayNumber(q)+'. '+escape(q.name)+'</strong>'+
+      btn.innerHTML='<div class="clause-head"><strong>'+escape(q.name)+'</strong>'+
         '<span class="'+(record?(record.lastCorrect?'status-ok':'status-review'):'status-none')+'">'+status+'</span></div>'+
         '<div class="clause-excerpt">'+escape(q.hanja+(q.source?' · '+q.source:''))+'</div>'+
         '<div class="clause-open">문제 풀기 ›</div>';
@@ -457,7 +457,7 @@ if (host) {
     if(!tried.length){dest.textContent='아직 풀이 기록이 없습니다.';return}
     for(const q of tried){
       const h=history[q.id],btn=document.createElement('button');btn.type='button';btn.className='stat-row';
-      btn.innerHTML='<strong>'+displayNumber(q)+'. '+escape(q.name)+(q.source?' · '+escape(q.source):'')+'</strong>'+
+      btn.innerHTML='<strong>'+escape(q.name)+(q.source?' · '+escape(q.source):'')+'</strong>'+
         '<span>풀이 '+h.attempts+'회 · 오답 '+h.wrong+'회</span>'+
         '<b class="'+(h.lastCorrect?'status-ok':'status-review')+'">'+(h.lastCorrect?'최근 정답':'복습 필요')+'</b>';
       btn.onclick=()=>openItem(q);dest.append(btn);
