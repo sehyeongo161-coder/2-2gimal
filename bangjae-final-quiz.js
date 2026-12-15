@@ -58,6 +58,14 @@ if (host) {
     #bj-answer-graded{width:100%;padding:10px 14px;min-height:48px;border:1px solid #cbd9e9;border-radius:11px;background:#f5f8fc;font-size:16px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
     #bj-answer-graded .bj-herb-wrong{text-decoration:underline;text-decoration-style:wavy;text-underline-offset:4px}
     #bangjae-area .bj-color-key{font-size:13px;margin:10px 0}
+    #bj-number-strip[hidden]{display:none!important}
+    #bj-mnemonic{margin-top:14px;padding-top:10px;border-top:1px solid #cbd9e9}
+    #bj-mnemonic summary{cursor:pointer;font-size:14px;font-weight:700}
+    #bj-mnemonic .bj-cues{display:flex;flex-wrap:wrap;gap:14px clamp(6px,1.3vw,14px);margin:12px 0 6px;align-items:flex-start}
+    #bj-mnemonic .bj-cue{display:grid;grid-template-rows:var(--bj-prefix) auto auto;justify-items:center;text-align:center;font-size:16px;line-height:1.22;color:#cb2639;font-weight:600;min-width:1.18em}
+    #bj-mnemonic .bj-cue>span{writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;letter-spacing:0;color:inherit}
+    #bj-mnemonic .bj-cue>span:first-child{align-self:end}
+    #bj-mnemonic .bj-cue>b{font-size:19px;line-height:1.45;color:#144bdb;font-weight:800;white-space:nowrap}
     #bj-answer-graded,#bj-title{scroll-margin-top:20px}
     #bangjae-area .feedback-good{color:#175cc4}
   `;
@@ -98,58 +106,73 @@ if (host) {
     '</div>'
   ].join('');
   host.prepend(feedbackStyle);
+  // PDF order. A dot separates a red prefix from the blue cue. Brackets mark whole cues.
   const bjMnemonics={
-  "61": "택시용 차 탔는데 목적지는 쌩깜(승차 거부) → 황당..",
-  "62": "거울 보는거(지 감상)",
-  "63": "당숙이 백생(100세)에 연기금 받음",
-  "64": "활력(석) 감소(초)",
-  "65": "당진에 사는 오승기가 인맥으로 선택해서 신청한거 감출라고 하다가\n갈(喝) 당함 → 창백",
-  "66": "산조인은 천지가 감복할 맛이다!",
-  "67": "연석이가 인당 단 5천 몇백원(맥백원) 가지고 길건너 현대백화점에서 산\n백 = 백복신, 백자인",
-  "68": "대감님이랑 소맥 마시기",
-  "69": "출생을 감당하려면 백숙을 맥약(맥여라) (진지)",
-  "70": "계모가 강요해서 약대 감",
-  "71": "감출 건 인삼(비싸니까)",
-  "72": "강대 人 → 5수(시대인재를 다녔어야지)",
-  "73": "자기(작이) 대게(계) 먹으러 가자면 감(강) 감?",
-  "74": "방귀(방기) 배출(백출)",
-  "75": "보육 오오~ (아동센터 일하는건가)",
-  "76": "천장(창)에 향신료 치자가 있다.",
-  "77": "반하와 후박을 먹으면 복강이 작아진다(소).",
-  "78": "강당에서 육회랑 복어(오) 먹고 침구깔고 잠",
-  "79": "당나라의 후진 감자와 육전에 반하곡~",
-  "80": "대선에서 반포, 강남 사람(人) → 대감님",
-  "81": "홍소육 → 오감 중 향도 적당함.",
-  "82": "천궁에 간 경실이가 당도높은 홍시, 생감을 슬쩍(적)함.",
-  "83": "천궁에 간 도적이 홍룡의 꼬리(미)를 보고 당김(당기)",
-  "84": "천도복숭아랑 감에 흑당 뿌리기",
-  "85": "진천에 약사가 감소하고 있음 → 당숙이 조금 출금(돈으로 막는다 마인드)",
-  "86": "애교떨면 숙청(천) 감당해라",
-  "87": "곽인영은 선천적으로 후진 감을 갖고있음 → 방에서 잠 자다가 활형당함.",
-  "88": "너무 천박해서 감방 보냈다가 100세에 활형으로 사형시킴.\n백 = 백지(白芷)",
-  "89": "백이 있는 부자도 강전(강제 전학)당함.",
-  "90": "백(맥)현처럼 용모가 호감인 자 → 약 9천번의 연애(회)",
-  "91": "우금지를 9천원에 익절한 돌머리(石頭) → 야상복 입고 평생 산에서나 살아라\n현재 우금지 = 31,250원",
-  "92": "대전에서 행인이 길 가다가 강진 발생 → 아랫배(소복)에 반지가..",
-  "93": "大(대) Gang(갱) 인맥은 반감이 듦",
-  "94": "약 5천마리의 남성의 방은 지진난 것처럼 드러움\n→ 형이 반감 가지고 청소해서 백지처럼만듦\n→ 그리고 동생을 독이 묻은 활로 궁 써버림 → 유죄(길티(Guilty))",
-  "95": "인천에 있는 방방이 마감됨\n→ 부자가 금 약 6돈을 들고와서 행인한테 생떼(대)부림\n(왜 행인한테..? 좀 문제 있는 사람인듯)",
-  "96": "장(창)금이가 구독했을 당시 지석진이 활약해서 천지 육지에서 다 인기였음.\n→ 근데 국감 생방에서 만세 두마디 박고 머릿속이 백지가 됨. (나락 간듯)",
-  "97": "조(초)길형 당(국민의 힘)에서 천만 구독자에 연연해서\n북한(적국) 감방 생활 브이로그 찍으러 감\n→ 그러다가 금박 치석 생겨서 얼굴이 하얗게 질림(백질려)",
-  "98": "방금 갑분 대감이 폐백지(패백지) 줍지 않았냐?\n→ 몰루(몰유)? 적당히 조진듯?(적당히 망했다는 뜻)",
-  "99": "당진에서 탈출한 인영이가 감기약 먹고 청열약 노래(금은화 연교~)부르다가\n머릿속이 백지가 됨",
-  "100": "목대(목원대)로 도망가(과)~~"
+  "61": "택사 시호 용담초 차전자 목통 적복령 치자 생지황 감초 → 황금 당귀",
+  "62": "지골피 감초 상백피",
+  "63": "당귀 숙지황 황.백 생지황 황.연(련) 황.기 황.금",
+  "64": "[활석] [감초]",
+  "65": "당귀 진피 오미자 승마 황.기 인삼 맥문동 택사 신곡 청피 감초 백.출 → 건.갈 → 창출 황.백",
+  "66": "[산조인] 천궁 지모 감초 복령",
+  "67": "황.련 석창포 인삼 당귀 단삼 오미자 천문동 맥문동 백자인 원지 길경 생.건지황 현삼 백복신 산조인",
+  "68": "대조 감초 [소맥]",
+  "69": "백.출 생지황 자.감초 당귀 진피 지모 황.백 숙지황 맥문동 백작.약",
+  "70": "계지 모려 생.강 용골 백작.약 대조 감초",
+  "71": "자.감초 백.출 건강 [인삼]",
+  "72": "생.강 대조 인삼 [오수유]",
+  "73": "작약 이당 대조 계지 생.강 감초",
+  "74": "방풍 황.기 [백출]",
+  "75": "보골지 육두구 오미자 오수유",
+  "76": "천궁 창출 향부자 신곡 [치자]",
+  "77": "[반하] [후박] 복령 생.강 소엽",
+  "78": "생.강 당귀 육계 소.회향 복령 오약 침향 구기자",
+  "79": "당귀 후박 진피 감초 자소자 육계 전호 [반하곡]",
+  "80": "대자석 선복화 반하 생.강 인삼 대조 감초",
+  "81": "홍화 소목 육계 오약 감초 향부자 도인 적작약 당귀미",
+  "82": "[천궁] 길.경 지.실 당귀 도인 홍화 시호 생지황 감초 우.슬 적작약",
+  "83": "[천궁] 도인 적작약 홍화 지.룡 尾 당귀미 황.기",
+  "84": "천궁 도인 감초 흑강 당귀",
+  "85": "진피 천궁 백작.약 사인 감초 소엽 → 당귀 숙지황 백.출 조.금",
+  "86": "애엽 아.교 숙지황 천궁 감초 당귀",
+  "87": "곽향 인삼 백복.령 선각 천궁 후박 진피 감초 → 방풍 백강.잠 강.활 형개",
+  "88": "천궁 박하 → 감초 방풍 백지 세신 강.활 형개수",
+  "89": "[백부자] 백.강잠 전갈",
+  "90": "맥아 현삼 용골 모려 인진.호 감초 자석 → 백작.약 구판 천문동 천.련자 회우슬",
+  "91": "우슬 황.금 치자 구등 천마 익모초 석결명 두충 → 야교등 상기생 복신",
+  "92": "대조 전호 [행인] 길경 감초 → 생.강 진피 → 소엽 복령 반하 지각",
+  "93": "대조 갱미 인삼 맥문동 → 반하 감초",
+  "94": "백작.약 오약 [천마] [남성] 방풍 지각 진피 → 형개 반하 감초 청피 [백지] → 독활 강.활 천.궁 → 길경",
+  "95": "인삼 천궁 방풍 방기 마황 감초 → [부자] 황.금 백작.약 육계 [행인] 생강 대조",
+  "96": "창출 황.금 구기자 독활 당귀 시호 지골피 석고 진구 강.활 백작.약 천궁 지모 육계 지각 인삼 황.기 → 국화 감초 생지황 방풍 만형자 세신 두충 마황 박하 [백지]",
+  "97": "초결명 길경 형개 당귀미 천궁 만형자 황.련 연교 → 적작약 국화 감초 방풍 생지황 강.활 → 황.금 박하 치자 석고 → [백질려]",
+  "98": "방풍 금은화 천산.갑 천화.분 대황 감초 패모 [백지] → 몰약 유향 적작약 당귀미 조각자 진피",
+  "99": "당귀 진피 백.출 인삼 백복.령 감초 황.기 백작.약 [금은화] [연교] ~ [백지]",
+  "100": "목단피 대황 도인 망초 과루인"
 };
-  const memoryBox=document.createElement('details');
-  memoryBox.id='bj-mnemonic';
-  memoryBox.style.cssText='margin:8px 0 12px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere';
-  const memoryLabel=document.createElement('summary');
-  memoryLabel.textContent='처방 암기법';
-  memoryLabel.style.cssText='cursor:pointer;font-size:14px;font-weight:700';
-  const memoryText=document.createElement('div');
-  memoryText.style.cssText='white-space:pre-line;padding:6px 0 2px';
-  memoryBox.append(memoryLabel,memoryText);
-  memoryBox.open=true;
+  function showMnemonic(panel,num){
+    if(!bjMnemonics[num])return;
+    const box=document.createElement('details');
+    box.id='bj-mnemonic';box.open=true;
+    const label=document.createElement('summary');
+    label.textContent='처방 암기법';
+    const grid=document.createElement('div');grid.className='bj-cues';
+    const parts=bjMnemonics[num].split(' ').map(token=>{
+      const [above,rest]=token.includes('.')?token.split('.'):['',token];
+      if(rest.startsWith('['))return ['',rest.slice(1,-1),''];
+      if(rest==='연(련)')return [above,rest,''];
+      return [above,rest[0],rest.slice(1)];
+    });
+    grid.style.setProperty('--bj-prefix',Math.max(...parts.map(p=>p[0].length))*1.22+'em');
+    for(const [above,cue,below] of parts){
+      const item=document.createElement('span');item.className='bj-cue';
+      for(const [tag,value] of [['span',above],['b',cue],['span',below]]){
+        const el=document.createElement(tag);el.textContent=value;item.append(el);
+        if(value==='尾')el.style.color='inherit';
+      }
+      grid.append(item);
+    }
+    box.append(label,grid);panel.append(box);
+  }
   const gradedAnswer=document.createElement('div');
   gradedAnswer.id='bj-answer-graded';gradedAnswer.hidden=true;
   gradedAnswer.setAttribute('role','group');gradedAnswer.setAttribute('aria-label','내 답안 채점 결과');
@@ -304,6 +327,8 @@ if (host) {
   function renderNumberStrip(current){
     const strip=$('bj-number-strip');
     strip.replaceChildren();
+    strip.hidden=$('bj-order').value==='random';
+    if(strip.hidden)return;
     const available=sequence();
     for(const q of FORMULAS){
       const button=document.createElement('button');
@@ -395,9 +420,7 @@ if (host) {
     }
     if(!tokens.length)gradedAnswer.textContent='입력한 답안이 없습니다.';
     $('bj-answer').hidden=true;gradedAnswer.hidden=false;
-    memoryText.textContent=bjMnemonics[q.num]||'';
-    memoryBox.open=true;
-    if(memoryText.textContent)panel.append(memoryBox);
+    showMnemonic(panel,q.num);
     panel.hidden=false;
     const prev=history[q.id]||{attempts:0,wrong:0,reveals:0};
     history[q.id]={attempts:prev.attempts+1,wrong:prev.wrong+(correct?0:1),
