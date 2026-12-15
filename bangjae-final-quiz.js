@@ -52,6 +52,7 @@ if (host) {
   const FORMULA_IDS=new Set(FORMULAS.map(q=>q.id));
   const feedbackStyle=document.createElement('style');
   feedbackStyle.textContent=`
+    #bangjae-area :is(#bj-feedback,#bj-answer-graded) span{word-break:keep-all;overflow-wrap:anywhere}
     #bangjae-area .bj-herb-correct{color:#175cc4!important;-webkit-text-fill-color:#175cc4;font-weight:750}
     #bangjae-area .bj-herb-wrong{color:#c52e36!important;-webkit-text-fill-color:#c52e36;font-weight:750}
     #bangjae-area .bj-herb-missing{color:#16803c!important;-webkit-text-fill-color:#16803c;font-weight:750}
@@ -376,6 +377,12 @@ if (host) {
     $('bj-prior').disabled=items.length<=1; $('bj-skip').disabled=items.length<=1;
     graded=false;
   }
+  function herbLabel(value){
+    return value.split('/').map(name=>{
+      const hanja=Object.prototype.hasOwnProperty.call(HERB_HANJA,name) && HERB_HANJA[name];
+      return hanja ? name+'('+hanja+')' : name;
+    }).join(' 또는 ');
+  }
   function herbSpan(text,correct,missing=false){
     const span=document.createElement('span');
     span.className=correct?'bj-herb-correct':missing?'bj-herb-missing':'bj-herb-wrong';
@@ -410,13 +417,13 @@ if (host) {
     heading.textContent=correct?'O · 정답':reveal?'정답 확인':'X · 오답';panel.append(heading);
     const key=document.createElement('p');key.className='bj-color-key';
     key.append(herbSpan('파랑: 맞은 약재',true),document.createTextNode(' · '),herbSpan('빨강: 틀린 약재',false),document.createTextNode(' · '),herbSpan('초록: 추가할 약재',false,true));panel.append(key);
-    resultRow(panel,'정답 구성 ('+q.herbs.length+'미)',q.herbs.map(text=>({text:text.replace('/',' 또는 '),correct:matchedHerbs.has(text),missing:!matchedHerbs.has(text)})));
-    if(missing.length)resultRow(panel,'빠진 약재',missing.map(text=>({text:text.replace('/',' 또는 '),correct:false,missing:true})));
-    if(remaining.length)resultRow(panel,'잘못 입력한 약재',remaining.map(item=>({text:item.text,correct:false})));
+    resultRow(panel,'정답 구성 ('+q.herbs.length+'미)',q.herbs.map(text=>({text:herbLabel(text),correct:matchedHerbs.has(text),missing:!matchedHerbs.has(text)})));
+    if(missing.length)resultRow(panel,'빠진 약재',missing.map(text=>({text:herbLabel(text),correct:false,missing:true})));
+    if(remaining.length)resultRow(panel,'잘못 입력한 약재',remaining.map(item=>({text:herbLabel(item.text),correct:false})));
     let tokenIndex=0;gradedAnswer.replaceChildren();
     for(const part of raw.split(/([\s,，、;；·ㆍ]+)/)){
       if(!part)continue;
-      gradedAnswer.append(/^[\s,，、;；·ㆍ]+$/.test(part)?document.createTextNode(part):herbSpan(part,matchedIndices.has(tokenIndex++)));
+      gradedAnswer.append(/^[\s,，、;；·ㆍ]+$/.test(part)?document.createTextNode(part):herbSpan(herbLabel(part),matchedIndices.has(tokenIndex++)));
     }
     if(!tokens.length)gradedAnswer.textContent='입력한 답안이 없습니다.';
     $('bj-answer').hidden=true;gradedAnswer.hidden=false;
