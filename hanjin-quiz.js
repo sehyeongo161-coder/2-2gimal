@@ -1,9 +1,21 @@
-import { CORE, GROUPS, makePicker } from './hanjin-core.js?v=20261214-obj1';
+import { CORE, GROUPS, makePicker } from './hanjin-core.js?v=20261215-season2';
 import { HANJIN_BANK } from './hanjin-claude.js?v=20261214-1';
 
 import { PAST } from './hanjin-past-20261214.js?v=bancham1';
 // 반참공 원문 쪽, 표시 시작점과 높이(%), 일부만 수록된 경우 1
 const corePages = {
+ 'hj-s2-1':[2,57,10],
+ 'hj-s2-2':[2,16,18],
+ 'hj-s2-13':[14,6,26],
+ 'hj-s2-18':[15,27,16],
+ 'hj-s2-19':[14,6,26],
+ 'hj-s2-21':[16,63,20],
+ 'hj-s2-22':[16,63,20],
+ 'hj-s2-28':[17,45,25],
+ 'hj-s2-39':[19,6,14],
+ 'hj-s2-45':[21,17,17],
+ 'hj-s2-48':[22,17,14],
+ 'hj-s2-52':[18,6,21],
  'hj-core-1-객관식':[1,20,9],
  'hj-core-1-OX':[1,20,9],
  'hj-core-2-객관식':[2,45,12],
@@ -95,6 +107,7 @@ export async function mountHanjin(host, adapter) {
  :host{--hanjin-font:Pretendard,-apple-system,BlinkMacSystemFont,'Malgun Gothic',sans-serif;display:block;color:#202e42;font:16px/1.65 var(--hanjin-font)}*{box-sizing:border-box}[hidden]{display:none!important}button,select,option{font:inherit;color:inherit}select,option{font-family:var(--hanjin-font)}button,a,select{touch-action:manipulation}button{cursor:pointer}button,select{border:1px solid #d8e2ee;border-radius:10px;background:#fff;padding:9px 13px;min-height:44px}button:hover:not(:disabled){background:#edf3fb}button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8cb7ed;outline-offset:2px}button.primary{background:#244d83;color:white;border-color:#244d83}h2{font-size:24px;line-height:1.4;margin:0}h3{font-size:18px;margin:0 0 12px}.card{background:#fff;border:1px solid #e0e6ee;border-radius:16px;padding:24px;margin-bottom:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.muted{color:#718094;font-size:14px}.nav{display:flex;gap:22px;border-bottom:1px solid #e0e6ee;margin-bottom:22px;flex-wrap:wrap}.nav button{border:0;border-bottom:3px solid transparent;border-radius:0;padding:0 0 12px;min-height:44px;color:#718094}.nav button[aria-current=true]{color:#244d83;border-color:#315c95;font-weight:750}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:9px;margin:21px 0 18px}.controls select{max-width:100%;min-width:0;padding:9px 32px 9px 12px;background:#fff;border:1px solid #e0e6ee;border-radius:10px;min-height:42px;color:#29415e;font-family:var(--hanjin-font);font-size:16px;font-weight:650}.controls option{font-family:var(--hanjin-font);font-size:16px;font-weight:650}.controls .summary-action{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:42px;padding:8px 12px;border:1px solid #cfdced;border-radius:8px;background:#fff;color:#4b6c96;font-family:var(--hanjin-font);font-size:13px;font-weight:750;white-space:nowrap}.controls .summary-action:hover:not(:disabled){background:#eaf2fc}.check{display:flex;align-items:center;gap:8px;padding:0 5px;font-size:13px;color:#556780;font-weight:670;cursor:pointer}.check input{width:17px;height:17px;accent-color:#244d83}.track{height:7px;border-radius:10px;overflow:hidden;background:#e3ebf5;margin-top:14px}.track div{height:100%;background:#376ca8}.numbers{display:flex;gap:7px;overflow-x:auto;padding:4px 2px 12px;margin-bottom:16px;scrollbar-width:thin}.numbers button{flex:0 0 auto;min-width:43px;padding:6px}.numbers .current{outline:2px solid #244d83;outline-offset:1px}.numbers .ok{background:#e6f5ec;border-color:#8cc8a2;color:#20643c}.numbers .bad{background:#fff0ee;border-color:#e4a7a0;color:#a43932}.stem{font-family:var(--hanjin-font);font-size:19px;font-weight:720;margin:18px 0;white-space:pre-wrap;overflow-wrap:anywhere}.option{display:flex;gap:12px;width:100%;text-align:left;margin:10px 0;padding:13px 15px;align-items:flex-start;line-height:1.7}.option span:first-child{font-weight:750;flex-shrink:0}.option.selected{background:#edf4ff;border-color:#597fb0;box-shadow:inset 0 0 0 1px #597fb0}.option.correct{background:#e6f5ec;border-color:#469564}.option.wrong{background:#fff0ee;border-color:#c96961}.option:disabled{opacity:1}.feedback{border-radius:12px;background:#f5f8fc;border:1px solid #dce6f1;padding:18px;margin-top:18px;white-space:pre-wrap;overflow-wrap:anywhere}.feedback strong{display:block;color:#244d83;margin-bottom:8px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.empty{text-align:center;padding:35px 10px}.stat{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;width:100%;text-align:left;margin-top:10px}.stat span{font-size:14px;color:#718094}.pdf{width:100%;height:78vh;min-height:480px;border:1px solid #e0e6ee;border-radius:10px;margin-top:15px}.summary-note{margin-top:12px;font-size:14px}.summary-note a{color:#244d83}.stats-metrics{display:flex;gap:18px;flex-wrap:wrap;margin:15px 0}.stats-metrics b{font-size:22px;display:block}.stats-metrics div{font-size:14px;color:#718094}.stats-metrics b{color:#202e42}.save-warning{color:#a05c2b}@media(max-width:590px){.card{padding:18px 14px}.controls select{flex:1 1 140px}.stem{font-size:18px}.option{padding:12px 10px}.nav{gap:18px}}
 .summary-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0}.summary-tools button{font-size:13px;min-height:36px;padding:6px 10px}.summary-tools .check{font-size:13px}.zoom-label{font-size:13px;color:#718094;min-width:42px;text-align:center}.image-viewer{height:78vh;min-height:400px;overflow:auto;border:1px solid #e0e6ee;border-radius:10px;background:#e9edf3;scroll-behavior:auto;overscroll-behavior:contain}.page-sheet{position:relative;width:100%;background:#fff;line-height:0}.page-sheet img{display:block;width:100%;height:auto;max-width:none}.highlight-layer{position:absolute;inset:0;pointer-events:none}.summary-highlight{position:absolute;background:rgba(255,222,74,.36);outline:1px solid rgba(213,153,20,.55);border-radius:2px;mix-blend-mode:multiply}.image-error{padding:24px;line-height:1.7;color:#a05c2b;font-size:14px}
  .nav{gap:clamp(10px,3vw,22px)} .nav button{font-size:clamp(13px,3.4vw,16px)} .review{display:flex;gap:10px;margin-top:14px}.review button{flex:1}.option.static{border:1px solid #d7e1ed;border-radius:12px}#past-note{font-size:14px;margin:0 0 12px;color:#586d88}#past-scope{max-width:100%}
+#season{width:100%;margin-bottom:10px;color:#244d83;font-weight:700}
 #core-pick{border:1px solid #d9e4f1;border-radius:12px;padding:12px 15px;background:#f7faff;margin:0 0 14px}
 #core-pick summary{cursor:pointer;font-weight:700;color:#244d83;line-height:1.5;padding:5px 0}
 .core-presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
@@ -114,7 +127,7 @@ export async function mountHanjin(host, adapter) {
  </style>
  <div class="card"><div class="top"><h2>한의진단학</h2><span id="save-status" class="muted" role="status">불러오는 중…</span></div><div class="top"><span id="progress" class="muted"></span><span id="accuracy" class="muted"></span></div><div class="track"><div id="progress-bar"></div></div></div>
  <div class="card"><nav class="nav" aria-label="한진 학습 화면"><button type="button" data-view="quiz" aria-current="true">핵심 개념 문제 by Claude</button><button type="button" data-view="past" aria-current="false">족보</button><button type="button" data-view="core" aria-current="false">핵심 개념 문제 By GPT</button><button type="button" data-view="summary" aria-current="false">핵심정리</button><button type="button" data-view="stats" aria-current="false">내 오답 통계</button></nav>
- <section id="quiz"><details id="core-pick" hidden><summary id="core-count">범주 선택</summary><div class="core-presets"><button type="button" id="core-default">문진 제외</button><button type="button" id="core-all">전체 선택</button><button type="button" id="core-none">전체 해제</button></div><div id="core-groups"></div><button type="button" id="core-done" class="primary">선택 완료</button></details><div class="controls"><select id="core-kind" hidden aria-label="문제 유형"><option value="전체">전체 유형</option><option>객관식</option><option>OX</option></select><select id="past-scope" aria-label="족보 학번 및 범위" hidden><option value="both">21·22학번 기말 · 46문항</option><option value="21">21학번 기말 · 25문항</option><option value="22">22학번 기말 · 21문항</option><option value="extra">범위 외 · 22학번 4문항</option></select><select id="source" aria-label="Claude 모의고사 단원"><option value="all">모의고사 2회 · 전체 60문항</option><option value="배출물의 망진">배출물의 망진 · 11문항</option><option value="설진">설진 · 9문항</option><option value="문진">문진 · 2문항</option><option value="맥진 총론">맥진 총론 · 10문항</option><option value="병맥">병맥 · 10문항</option><option value="맥진기 · 소아">맥진기 · 소아 · 4문항</option><option value="안진 · 복진">안진 · 복진 · 12문항</option><option value="종합 증례">종합 증례 · 2문항</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong-only" type="checkbox">오답만</label><button type="button" id="restart" class="summary-action" title="현재 문제 묶음의 풀이 진도를 초기화 (오답 통계 유지)"><span aria-hidden="true">↻</span> 새로고침</button><button type="button" id="shuffle" class="summary-action" title="풀이 기록은 유지하고 문제 순서만 변경"><span aria-hidden="true">⇄</span> 셔플</button></div>
+ <section id="quiz"><select id="season" hidden aria-label="GPT 시즌 선택"><option value="2">시즌 2 · 응용과 감별</option><option value="1">시즌 1 · 핵심 개념</option></select><details id="core-pick" hidden><summary id="core-count">범주 선택</summary><div class="core-presets"><button type="button" id="core-default">문진 제외</button><button type="button" id="core-all">전체 선택</button><button type="button" id="core-none">전체 해제</button></div><div id="core-groups"></div><button type="button" id="core-done" class="primary">선택 완료</button></details><div class="controls"><select id="core-kind" hidden aria-label="문제 유형"><option value="전체">전체 유형</option><option>객관식</option><option>OX</option></select><select id="past-scope" aria-label="족보 학번 및 범위" hidden><option value="both">21·22학번 기말 · 46문항</option><option value="21">21학번 기말 · 25문항</option><option value="22">22학번 기말 · 21문항</option><option value="extra">범위 외 · 22학번 4문항</option></select><select id="source" aria-label="Claude 모의고사 단원"><option value="all">모의고사 2회 · 전체 60문항</option><option value="배출물의 망진">배출물의 망진 · 11문항</option><option value="설진">설진 · 9문항</option><option value="문진">문진 · 2문항</option><option value="맥진 총론">맥진 총론 · 10문항</option><option value="병맥">병맥 · 10문항</option><option value="맥진기 · 소아">맥진기 · 소아 · 4문항</option><option value="안진 · 복진">안진 · 복진 · 12문항</option><option value="종합 증례">종합 증례 · 2문항</option></select><select id="unit" aria-label="단원 선택"><option value="all">전체 단원</option></select><select id="order" aria-label="출제 순서"><option value="ordered">순서대로</option><option value="random">무작위</option></select><label class="check"><input id="wrong-only" type="checkbox">오답만</label><button type="button" id="restart" class="summary-action" title="현재 문제 묶음의 풀이 진도를 초기화 (오답 통계 유지)"><span aria-hidden="true">↻</span> 새로고침</button><button type="button" id="shuffle" class="summary-action" title="풀이 기록은 유지하고 문제 순서만 변경"><span aria-hidden="true">⇄</span> 셔플</button></div>
  <div id="past-note" hidden></div><div id="empty" class="empty" hidden>해당하는 문제가 없습니다.</div><div id="question"><nav id="numbers" class="numbers" aria-label="문제 번호 바로가기"></nav><div class="top"><span id="position" class="muted"></span><div><button type="button" id="prior">이전</button> <button type="button" id="skip">다음</button></div></div><div id="meta" class="muted"></div><p id="stem" class="stem"></p><div id="options"></div><div class="actions"><button type="button" id="reveal">정답 보기</button><button type="button" id="next" class="primary" hidden>다음 문제</button><button type="button" id="related">관련 정리</button></div><div id="core-ref" class="feedback" hidden></div><div id="feedback" class="feedback" aria-live="polite" hidden></div></div></section>
  <section id="summary" hidden><div class="controls"><div id="past-pages" hidden><button type="button" id="page-prev">이전 쪽</button> <select aria-label="반참공 쪽 선택" id="page-select"></select> <button type="button" id="page-next">다음 쪽</button></div><select id="summary-unit" aria-label="정리 단원"></select></div><button id="return-quiz" type="button">문제로 돌아가기</button><p class="summary-note"><span id="summary-location">단원별 핵심정리 원문</span> · <a id="pdf-link" target="_blank" rel="noopener">새 창에서 보기</a></p><div id="ref-note" class="feedback" style="white-space:pre-line" hidden></div><div id="summary-tools" class="summary-tools" hidden><label class="check"><input id="highlight-toggle" type="checkbox" checked>관련 부분 표시</label><button id="focus-highlight" type="button">표시 부분으로</button><button id="zoom-out" type="button" aria-label="정리 축소">−</button><span id="zoom-label" class="zoom-label">100%</span><button id="zoom-in" type="button" aria-label="정리 확대">+</button><button id="zoom-fit" type="button">화면 맞춤</button></div><div id="summary-image" class="image-viewer" tabindex="0" aria-label="관련 부분이 표시된 정리" hidden><div id="page-sheet" class="page-sheet"><img id="summary-page-image" width="1530" height="1980" alt=""><div id="highlight-layer" class="highlight-layer" aria-hidden="true"></div></div><p id="image-error" class="image-error" hidden>정리 이미지를 불러오지 못했습니다. 위의 ‘새 창에서 보기’로 원문을 확인해 주세요.</p></div><iframe id="pdf" class="pdf" title="한진 단원별 핵심정리 원문"></iframe></section>
  <section id="stats" hidden><h3>내 오답 통계</h3><div id="metrics" class="stats-metrics"></div><div id="stat-items"></div></section></div>`;
@@ -123,7 +136,7 @@ export async function mountHanjin(host, adapter) {
  const circle=(q,i)=>{if(q.kind==='OX')return q.options[i];const n=q.nums?.[i]??i+1;return typeof n==='string'?n:'①②③④⑤'[n-1];};
  const manual=q=>q.answer===-1;
  const unitName=q=>q.section?q.section:q.cat?q.topic:q.unit?unitTitle(q.unit):'범위 외';
- const label=q=>q.cat?'GPT '+q.number+'번':q.year?q.year+'학번 기말 '+q.number+'번':'Claude '+q.number+'번';
+ const label=q=>q.cat?'GPT 시즌 '+(q.season||1)+' · '+q.number+'번':q.year?q.year+'학번 기말 '+q.number+'번':'Claude '+q.number+'번';
  const unitTitle=id=>HANJIN_BANK.units.find(u=>u.id===id)?.title||'';
  const key='final-2026-hanjin:v1:'+adapter.uid;
  let disposed=false,state={updatedAt:0,history:{},roundHistory:{}},pending=false,saveChain=Promise.resolve(),view='quiz',session=new Map(),items=[],position=0,current=null,selected=null,summaryPage=null,summaryQuestion=null,summaryZoom=100;
@@ -148,6 +161,7 @@ export async function mountHanjin(host, adapter) {
  }
  function save(){state.updatedAt=Date.now();pending=true;try{localStorage.setItem(key,JSON.stringify(state));}catch{status('기기 저장 실패 · 동기화 중',true);}void flush();}
  for(const unit of HANJIN_BANK.units){for(const id of ['unit','summary-unit']){const opt=document.createElement('option');opt.value=unit.id;opt.textContent=unit.id+'단원 · '+unit.title;$(id).append(opt);}}
+ try{if(localStorage.getItem(key+':season')==='1')$('season').value='1';}catch{}
  const picker=makePicker($,()=>{if(core)rebuild();});
  function matches(q){
  if(core)return picker.matches(q);
@@ -170,7 +184,7 @@ export async function mountHanjin(host, adapter) {
   $('source').value=saved.source;$('past-scope').value=saved.scope;
  }
  
- $('core-pick').hidden=$('core-kind').hidden=!core;
+ $('season').hidden=$('core-pick').hidden=$('core-kind').hidden=!core;
  $('source').hidden=past||core;$('past-scope').hidden=!past;
  for(const opt of $('unit').children)opt.hidden=past&&opt.value==='9';
  $('unit').hidden=!past||$('past-scope').value==='extra';
@@ -230,7 +244,7 @@ export async function mountHanjin(host, adapter) {
  $('core-ref').hidden=true;
  $('related').textContent=!q.year?'관련 개념':'관련 정리';
  $('options').classList.toggle('ox',q.kind==='OX');
- $('meta').textContent=q.cat?[GROUPS[q.group-1],String(q.cat).padStart(2,'0')+'. '+q.topic,q.kind].join(' · '):q.year?[label(q),unitName(q),manual(q)?'직접 채점':'객관식',q.note].filter(Boolean).join(' · '):'모의고사 2회 · '+q.number+'번 · '+q.section+' · 객관식';$('stem').textContent=q.stem;
+ $('meta').textContent=q.cat?['시즌 '+(q.season||1),GROUPS[q.group-1],String(q.cat).padStart(2,'0')+'. '+q.topic,q.kind].join(' · '):q.year?[label(q),unitName(q),manual(q)?'직접 채점':'객관식',q.note].filter(Boolean).join(' · '):'모의고사 2회 · '+q.number+'번 · '+q.section+' · 객관식';$('stem').textContent=q.stem;
   $('options').replaceChildren();q.options.forEach((text,i)=>{const b=document.createElement('button');b.type='button';b.className='option';const n=document.createElement('span'),t=document.createElement('span');n.textContent=circle(q,i);t.textContent=text;b.append(n,t);if(manual(q)){const d=document.createElement('div');d.className='option static';d.append(n,t);$('options').append(d);return;}b.setAttribute('aria-pressed',String(selected===i));b.onclick=()=>{if(current!==q||session.has(q.id))return;selected=i;grade();};$('options').append(b);});
   $('reveal').hidden=!!response;$('next').hidden=!response;$('feedback').hidden=!response;$('prior').disabled=items.length<2;$('skip').disabled=items.length<2;
   $('next').textContent='다음 문제';
@@ -296,7 +310,18 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
   $('image-error').hidden=true;const image=$('summary-page-image');image.width=isPast?1556:1530;image.height=isPast?2200:1980;image.hidden=false;image.alt='원문 '+page+'쪽 · '+label(summaryQuestion)+' 관련 정리';image.onload=()=>requestAnimationFrame(focusHighlight);image.onerror=()=>{$('image-error').hidden=false;image.hidden=true;};image.src=new URL((isPast?'./hanjin-bancham/':'./hanjin-summary-pages/page-')+String(page).padStart(2,'0')+'.webp',import.meta.url).href;setSummaryZoom(100);if(image.complete)requestAnimationFrame(focusHighlight);
  }else{const frame=$('pdf').cloneNode(false);frame.src=url;$('pdf').replaceWith(frame);}}
  function showStats(){const tried=questions.filter(q=>state.history[q.id]?.attempts);const sums=tried.reduce((s,q)=>{const h=state.history[q.id];s[0]+=h.attempts||0;s[1]+=h.wrong||0;s[2]+=h.reveals||0;return s;},[0,0,0]);$('metrics').replaceChildren();const labels=[['학습한 문항',tried.length+' / '+questions.length],['누적 풀이',sums[0]+'회'],['오답',sums[1]+'회'],['정답 확인',sums[2]+'회']];for(const [name,value] of labels){const d=document.createElement('div'),b=document.createElement('b');b.textContent=value;d.append(b,document.createTextNode(name));$('metrics').append(d);}$('stat-items').replaceChildren();if(!tried.length)$('stat-items').textContent='아직 풀이 기록이 없습니다.';tried.sort((a,b)=>(Number(state.history[a.id].lastCorrect)-Number(state.history[b.id].lastCorrect))||((state.history[b.id].wrong||0)-(state.history[a.id].wrong||0)));for(const q of tried){const h=state.history[q.id],b=document.createElement('button'),name=document.createElement('strong'),desc=document.createElement('span');b.type='button';b.className='stat';name.textContent=label(q)+' · '+unitName(q);desc.textContent='풀이 '+h.attempts+'회 · 오답 '+h.wrong+'회 · '+(h.lastCorrect?'최근 정답':'복습 필요');b.append(name,desc);b.onclick=()=>{rememberTab();past=!!q.year;core=!!q.cat;if(core)picker.include(q);else if(past)$('past-scope').value=q.unit?String(q.year):'extra';else $('source').value='all';$('unit').value='all';$('wrong-only').checked=false;$('order').value='ordered';session.delete(q.id);rebuild();position=items.indexOf(q);showView(mode(),true);};$('stat-items').append(b);}}
- const bookmarks=new Map();
+ const bookmarks=new Map(),seasonPositions=new Map();
+ let activeSeason=$('season').value;
+ $('season').onchange=()=>{
+  if(current?.cat)seasonPositions.set(activeSeason,current.id);
+  activeSeason=$('season').value;
+  try{localStorage.setItem(key+':season',activeSeason);}catch{}
+  $('core-kind').value='전체';$('wrong-only').checked=false;
+  picker.sync();rebuild();
+  const last=items.findIndex(q=>q.id===seasonPositions.get(activeSeason));
+  if(last>=0){position=last;render();}
+  focusQuestion();
+ };
  function mode(){return core?'core':past?'past':'quiz';}
  function rememberTab(){
   bookmarks.set(mode(),{items,position,unit:$('unit').value,source:$('source').value,
@@ -315,7 +340,7 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
    rememberTab();core=next==='core';past=next==='past';
    $('unit').value='all';$('wrong-only').checked=false;
    if(!restore){
-    const recent=mostRecent(questions.filter(q=>(q.cat?'core':q.year?'past':'quiz')===next));
+    const recent=mostRecent(questions.filter(q=>(q.cat?'core':q.year?'past':'quiz')===next&&(!core||(q.season||1)===+$('season').value)));
     if(recent&&!matches(recent)){
      if(core)picker.include(recent);
      else if(past)$('past-scope').value=recent.unit?'both':'extra';
@@ -356,8 +381,8 @@ for(const [i,b] of [...$('options').children].entries()){b.disabled=true;b.class
   const panel=$('core-ref');panel.hidden=!panel.hidden;
   $('related').textContent=panel.hidden?'관련 개념':'개념 닫기';
   if(!panel.hidden){
-   const title=document.createElement('strong');title.textContent=current.topic+' · 반참공에서 해당 내용을 찾지 못해 써머리 해설을 표시합니다.\n';
-   const same=CORE.filter(x=>x.cat===current.cat);
+   const title=document.createElement('strong');title.textContent=current.season?current.topic+' · 써머리 해설\n':current.topic+' · 반참공에서 해당 내용을 찾지 못해 써머리 해설을 표시합니다.\n';
+   const same=current.season?[current]:CORE.filter(x=>!x.season&&x.cat===current.cat);
    panel.replaceChildren(title,document.createTextNode(same.map(x=>x.explanation.split('\n')[0]).join('\n\n')+'\n\n'+same[0].explanation.split('\n')[1]));
    const pdf=document.createElement('a');pdf.href=new URL('./hanjin-bancham/summary.pdf',import.meta.url).href;pdf.target='_blank';pdf.rel='noopener';pdf.textContent='반참공 전체 보기';
    panel.append(document.createTextNode('\n'),pdf);

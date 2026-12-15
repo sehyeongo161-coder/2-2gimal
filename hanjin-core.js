@@ -1,3 +1,4 @@
+import { SECOND } from './hanjin-season2.js?v=20261215-s2';
 export const GROUPS = ["배출물의 망진","맥진 총론","병맥","맥상 감별과 맥진기","문진","설진","안진 1","안진 2·복진","표재혈관·손발톱 망진","면색 망진·색진"];
 export const CORE = [
   {"source":"core","id":"hj-core-1-객관식","number":1,"group":1,"cat":1,"topic":"배출물의 기본 원칙","kind":"객관식","stem":"희고 맑으며 묽은 분비물을 해석할 때 우선 생각할 조합은?","options":["실증(實證)·열증(熱證)","허증(虛證)·한증(寒證)","허증(虛證)·열증(熱證)","실증(實證)·한증(寒證)"],"answer":1,"explanation":"색이 옅고 묽은 쪽은 허·한, 짙고 걸쭉한 쪽은 실·열에 가깝다.\n23학번 써머리 2–3쪽"},
@@ -105,10 +106,11 @@ export const CORE = [
   {"source":"core","id":"hj-core-52-객관식","number":103,"group":10,"cat":52,"topic":"피부색·먼셀·CIE Lab","kind":"객관식","stem":"CIE Lab에서 두 색의 ΔE가 알려 주는 것은?","options":["두 색 중 더 붉은 쪽","질병의 중증도","멜라닌세포의 수","색 차이의 크기"],"answer":3,"explanation":"ΔE는 두 Lab 좌표 사이의 거리다. 어느 방향으로 달라졌는지는 각 성분을 봐야 한다.\n23학번 써머리 359–360쪽"},
   {"source":"core","id":"hj-core-52-OX","number":104,"group":10,"cat":52,"topic":"피부색·먼셀·CIE Lab","kind":"OX","stem":"먼셀의 H V/C는 색상·명도·채도를 나타낸다.","options":["O","X"],"answer":0,"explanation":"H는 색상, V는 명도, C는 채도다.\n23학번 써머리 359–360쪽"},
   {"source":"core","id":"hj-core-53-객관식","number":105,"group":10,"cat":53,"topic":"색진 연구와 임상 응용","kind":"객관식","stem":"오색진단(五色診斷) 프로그램에서 측정색과 가장 가까운 병증별 중심색을 고르는 기준은?","options":["ΔE가 가장 작다","ΔE가 가장 크다","a*가 0이다","L*가 가장 크다"],"answer":0,"explanation":"색차가 작을수록 두 색의 좌표가 가깝다. 연구 결과를 그대로 확진 기준으로 삼지는 않는다.\n23학번 써머리 361–363쪽"},
-  {"source":"core","id":"hj-core-53-OX","number":106,"group":10,"cat":53,"topic":"색진 연구와 임상 응용","kind":"OX","stem":"신장질환 색진(色診) 연구에서 신·수·흑(腎水黑)과 연결해 관찰한 안면 부위는 지각(地閣, 턱)이다.","options":["O","X"],"answer":0,"explanation":"투석 전후 턱의 흑색과 윤택 변화를 살핀 연구다.\n23학번 써머리 361–363쪽"}
+  {"source":"core","id":"hj-core-53-OX","number":106,"group":10,"cat":53,"topic":"색진 연구와 임상 응용","kind":"OX","stem":"신장질환 색진(色診) 연구에서 신·수·흑(腎水黑)과 연결해 관찰한 안면 부위는 지각(地閣, 턱)이다.","options":["O","X"],"answer":0,"explanation":"투석 전후 턱의 흑색과 윤택 변화를 살핀 연구다.\n23학번 써머리 361–363쪽"},
+  ...SECOND
 ];
 export function makePicker($,refresh){
- const box=$('core-groups'),rows=CORE.filter(q=>q.kind==='객관식');
+ const box=$('core-groups'),rows=CORE.filter(q=>!q.season&&q.kind==='객관식');
  const chosen=new Set(rows.filter(q=>q.group!==5).map(q=>q.cat));
  const pad=n=>String(n).padStart(2,'0');
  box.innerHTML=GROUPS.map((name,i)=>{
@@ -116,7 +118,7 @@ export function makePicker($,refresh){
   return '<div class="cg"><input type="checkbox" data-group="'+(i+1)+'" aria-label="'+name+' 전체 선택"><details><summary>'+pad(i+1)+'. '+name+(i===4?' · 범위 확인 필요':'')+' <span></span></summary>'+
   list.map(q=>'<label><input type="checkbox" data-cat="'+q.cat+'">'+pad(q.cat)+' '+q.topic+'</label>').join('')+'</details><button type="button" class="core-only" data-only="'+(i+1)+'">이 단원만</button></div>';
  }).join('');
- const matches=q=>q.source==='core'&&chosen.has(q.cat)&&($('core-kind').value==='전체'||q.kind===$('core-kind').value);
+ const matches=q=>q.source==='core'&&(q.season||1)===Number($('season').value)&&chosen.has(q.cat)&&($('core-kind').value==='전체'||q.kind===$('core-kind').value);
  function sync(){
   for(const el of box.querySelectorAll('[data-cat]'))el.checked=chosen.has(+el.dataset.cat);
   for(const el of box.querySelectorAll('[data-group]')){
@@ -135,5 +137,5 @@ export function makePicker($,refresh){
  $('core-kind').onchange=()=>{sync();refresh();};
  $('core-done').onclick=()=>{$('core-pick').open=false;$('core-pick').scrollIntoView({block:'start'});};
  sync();
- return {matches,include(q){chosen.add(q.cat);$('core-kind').value='전체';sync();}};
+ return {sync,matches,include(q){chosen.add(q.cat);$('core-kind').value='전체';sync();}};
 }
