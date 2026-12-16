@@ -1,4 +1,4 @@
-import { CHAPTERS, FIGURES, PAST_QUESTIONS, SUBJECTIVE_QUESTIONS } from './obgyn-final-data.js?v=20261216-1';
+import { CHAPTERS, FIGURES, PAST_QUESTIONS, SUBJECTIVE_QUESTIONS } from './obgyn-final-data.js?v=20261216-2';
 
 const root = document.querySelector('#obgyn-area');
 if (root) {
@@ -9,7 +9,7 @@ if (root) {
   const CIRCLED = ['①', '②', '③', '④', '⑤'];
   const UNIT_GROUPS = [
     { unit: '제2단원 여성의 일생에 따른 임상의 기초', ids: [0, 1, 2] },
-    { unit: '제3단원 산과학의 기초 이론', ids: [3, 4, 5] }
+    { unit: '제3단원 산과학의 기초 이론', ids: [3, 4] }
   ];
 
   const shuffle = arr => {
