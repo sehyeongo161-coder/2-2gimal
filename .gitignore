@@ -1,0 +1,3 @@
+# 원본 PDF 파일 제외
+*.pdf
+!hanjin-summary.pdf
