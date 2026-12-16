@@ -1,4 +1,4 @@
-import {mock} from './bangjae-mock.js?v=20261216-newline';
+import {mock} from './bangjae-mock.js?v=20261216-past18';
 import { FORMULAS, HERB_HANJA } from './bangjae-final-data.js?v=20261213-latest-hanja';
 import { initializeApp, getApps, getApp } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js';
 import { getAuth } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
