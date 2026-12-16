@@ -149,7 +149,7 @@ if (root) {
     <div class="summary-metrics"></div>
   </div>
   <div class="track"><div class="track-fill"></div></div>
-  <details open>
+  <details>
     <summary></summary>
     <h4>족보 구분</h4>
     <div class="yg">${srcChecksHtml}</div>
@@ -389,7 +389,7 @@ if (root) {
         <div class="answer-actions">
           <button type="button" class="ob-prev"${pos ? '' : ' disabled'}>이전 문제</button>
           ${shown
-            ? '<button type="button" class="ok ob-yes">맞았어요</button><button type="button" class="bad ob-no">틀렸어요</button>'
+            ? '<button type="button" class="ok ob-yes">맞았어요</button><button type="button" class="bad ob-no">틀렸어요</button><button type="button" class="ob-redo">다시 풀기</button>'
             : '<button type="button" class="primary ob-reveal">답안 공개</button>'}
           <button type="button" class="ob-next${shown ? ' primary' : ''}">다음 문제</button>
         </div>`;
@@ -501,6 +501,13 @@ if (root) {
 
         card.querySelector('.ob-yes').onclick = () => mark(true, true);
         card.querySelector('.ob-no').onclick = () => mark(false, true);
+        card.querySelector('.ob-redo').onclick = () => {
+          r.pick = null;
+          r.text = '';
+          r.shown = false;
+          r.pass = null;
+          render(true);
+        };
         mark(r.pass, false);
       } else {
         card.querySelector('.ob-reveal').onclick = reveal;
