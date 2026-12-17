@@ -431,12 +431,13 @@ function selectSubject(name){
  $('bangjae-area').hidden=name!=='bangjae';
  $('yangjin-area').hidden=name!=='yangjin';
  $('obgyn-area').hidden=name!=='obgyn';
+ $('pediatrics-area').hidden=name!=='pediatrics';
  $('hanjin-area').hidden=name!=='hanjin';
  $('heechim-area').hidden=name!=='heechim';
  $('kimchim-area').hidden=name!=='kimchim';
  $('wenbing-area').hidden=name!=='wenbing';
  $('neuro-area').hidden=name!=='neuro';
- $('subject-pending').hidden=['sanghan','bangjae','hanjin','heechim','kimchim','neuro','wenbing','yangjin','obgyn'].includes(name);
+ $('subject-pending').hidden=['sanghan','bangjae','hanjin','heechim','kimchim','neuro','wenbing','yangjin','obgyn','pediatrics'].includes(name);
  $('pending-name').textContent=name==='sanghan'?'':document.querySelector('[data-subject="'+name+'"]')?.textContent.trim()||'과목';
  if(name==='sanghan')setView(currentView);
  else if(name==='neuro'){void ensureNeuro();window.scrollTo({top:0,behavior:'instant'});}
