@@ -1,5 +1,5 @@
 import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-11';
-import { mountPediatricsMatching, isPastExamRow } from './pediatrics-matching.js?v=20261217-15';
+import { mountPediatricsMatching, isPastExamRow } from './pediatrics-matching.js?v=20261217-16';
 
 const root = document.querySelector('#pediatrics-area');
 if (root) {

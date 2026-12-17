@@ -133,6 +133,40 @@ function cleanText(s) {
   return String(s ?? '').replace(/\s+/g, ' ').trim();
 }
 
+// 03:1 수면 시간 표는 '신생아·영아 -> 신생아 15~20시간, 영아 14~16시간'처럼 답이 선지에 그대로 노출되므로
+// 개별 연령-수면시간 쌍으로 분해해 출제한다.
+const ATOMIC_TABLE_OVERRIDES = {
+  '03:1': {
+    headers: ['연령', '수면 시간'],
+    rows: [
+      ['신생아', '15~20시간'],
+      ['영아', '14~16시간'],
+      ['2세', '13시간'],
+      ['5세', '11시간'],
+      ['10세', '10시간'],
+      ['사춘기', '8~9시간']
+    ]
+  }
+};
+
+const GENERIC_SKIP_MASK = new Set([
+  '수면', '자세', '복부', '근육', '강도', '속도', '반점', '주의', '순서', '시간', '이상', '이하', '기준', '변화', '기능', '결핍'
+]);
+
+function maskDirectLeak(text, secretPhrase) {
+  const tokens = String(secretPhrase ?? '')
+    .split(/[·\s,\/()]+/)
+    .map(t => t.trim())
+    .filter(t => t.length >= 2 && !GENERIC_SKIP_MASK.has(t) && !/^\d/.test(t));
+  if (!tokens.length) return text;
+  let out = String(text ?? '');
+  for (const tk of tokens) {
+    const escaped = tk.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp(escaped, 'gi'), '○○');
+  }
+  return out;
+}
+
 function formatApgarHeader(h) {
   return /^[012]$/.test(String(h).trim()) ? `${h}점` : String(h);
 }
@@ -149,8 +183,9 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
       const tableKey = `${topic.num}:${tIdx}`;
       if (SKIP_TABLES.has(tableKey)) return;
 
-      const headers = tb.headers || [];
-      const rows = (tb.rows || []).filter(r => r && r.length >= 2);
+      const effectiveTb = ATOMIC_TABLE_OVERRIDES[tableKey] || tb;
+      const headers = effectiveTb.headers || [];
+      const rows = (effectiveTb.rows || []).filter(r => r && r.length >= 2);
       if (rows.length < 2) return;
 
       if (COMPARE_TABLES.has(tableKey)) {
@@ -271,6 +306,9 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
           const isPast = isPastExamRow(topic.num, tIdx, item.rawCol0);
           const distractors = uniqueTerms.filter(t => cleanText(t) !== cleanText(item.term));
           if (!distractors.length) return;
+          const maskedClues = tableKey === '29:1'
+            ? item.pairs
+            : item.pairs.map(p => ({ label: p.label, value: maskDirectLeak(p.value, item.term) }));
           items.push({
             id,
             isPast,
@@ -280,7 +318,7 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
             chapterDetail: topic.chapterDetail,
             tableCaption: tb.caption || '',
             questionText: `다음 설명에 해당하는 [${col0Name}]은?`,
-            clueLines: item.pairs,
+            clueLines: maskedClues,
             answer: item.term,
             distractorPool: distractors,
             maxChoices: Math.min(4, distractors.length + 1),
@@ -310,10 +348,14 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
 
         const groupList = [...grouped.values()];
         groupList.forEach(g => {
-          const answerText = g.descs.join('\n');
+          const rawAnswerText = g.descs.join('\n');
+          const answerText = tableKey === '29:1' ? rawAnswerText : maskDirectLeak(rawAnswerText, g.term);
           const distractors = groupList
             .filter(other => cleanText(other.term) !== cleanText(g.term))
-            .map(other => other.descs.join('\n'))
+            .map(other => {
+              const rawOther = other.descs.join('\n');
+              return tableKey === '29:1' ? rawOther : maskDirectLeak(rawOther, other.term);
+            })
             .filter(d => cleanText(d) !== cleanText(answerText));
           if (!distractors.length) return;
           const id = `${topic.num}-t${tIdx}-r${g.rIdx}-${direction}`;
@@ -330,7 +372,7 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
             answer: answerText,
             distractorPool: [...new Set(distractors)],
             maxChoices: Math.min(4, distractors.length + 1),
-            explanation: `${g.term}\n${answerText}`,
+            explanation: `${g.term}\n${rawAnswerText}`,
             notes: topic.notes || []
           });
         });
