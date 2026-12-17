@@ -394,8 +394,57 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       selected: {}, // id -> chosen string
       optionOrders: {}, // id -> string[]
       position: null,
-      attempts: 0
+      attempts: 0,
+      sessions: {} // `${scope}|${direction}` -> saved progress snapshot
     };
+  }
+
+  function sessionKey(scope = state.scope, direction = state.direction) {
+    return `${scope}|${direction}`;
+  }
+
+  function saveCurrentSession() {
+    if (!state.sessions || typeof state.sessions !== 'object') state.sessions = {};
+    state.sessions[sessionKey()] = {
+      set: state.set,
+      phase: state.phase,
+      round: state.round,
+      order: [...(state.order || [])],
+      retryIds: [...(state.retryIds || [])],
+      results: { ...(state.results || {}) },
+      selected: { ...(state.selected || {}) },
+      optionOrders: { ...(state.optionOrders || {}) },
+      position: state.position
+    };
+  }
+
+  function switchScopeOrDirection(nextScope, nextDirection) {
+    if (nextScope === state.scope && nextDirection === state.direction) {
+      render();
+      return;
+    }
+    saveCurrentSession();
+    state.scope = nextScope;
+    state.direction = nextDirection;
+    transitionMsg = '';
+    bannerInfo = null;
+    const saved = state.sessions && state.sessions[sessionKey(nextScope, nextDirection)];
+    if (saved && Array.isArray(saved.order) && saved.order.length) {
+      state.set = saved.set || 1;
+      state.phase = saved.phase || 'main';
+      state.round = saved.round || 1;
+      state.order = [...saved.order];
+      state.retryIds = [...(saved.retryIds || [])];
+      state.results = { ...(saved.results || {}) };
+      state.selected = { ...(saved.selected || {}) };
+      state.optionOrders = { ...(saved.optionOrders || {}) };
+      state.position = saved.position || state.order[0] || null;
+      persist();
+      render();
+    } else {
+      state.set = 1;
+      resetCurrentScope();
+    }
   }
 
   function loadState() {
@@ -409,6 +458,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
   }
 
   function persist() {
+    saveCurrentSession();
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     } catch {}
@@ -861,12 +911,10 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
   }
 
   $('scope').onchange = () => {
-    state.scope = $('scope').value;
-    resetCurrentScope();
+    switchScopeOrDirection($('scope').value, state.direction);
   };
   $('direction').onchange = () => {
-    state.direction = $('direction').value;
-    resetCurrentScope();
+    switchScopeOrDirection(state.scope, $('direction').value);
   };
   $('order').onchange = () => {
     state.orderMode = $('order').value;
@@ -953,8 +1001,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
 
   return {
     openTopic(topicNum) {
-      state.scope = `tp:${topicNum}`;
-      resetCurrentScope();
+      switchScopeOrDirection(`tp:${topicNum}`, state.direction);
       scrollToQuestion();
     }
   };
