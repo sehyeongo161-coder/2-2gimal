@@ -1,4 +1,5 @@
-import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-4';
+import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-5';
+import { mountPediatricsMatching } from './pediatrics-matching.js?v=20261217-5';
 
 const root = document.querySelector('#pediatrics-area');
 if (root) {
@@ -125,6 +126,12 @@ if (root) {
   #pediatrics-area .ped-table th,#pediatrics-area .ped-table td{padding:8px 10px}
 }
 </style>
+<nav class="sanghan-mode-nav" aria-label="소아과학 학습 탭">
+  <button type="button" data-ped-tab="quiz" aria-pressed="true" aria-controls="ped-quiz-panel">문제</button>
+  <button type="button" data-ped-tab="table" aria-pressed="false" aria-controls="ped-table-panel">표</button>
+</nav>
+<section id="ped-quiz-panel"></section>
+<section id="ped-table-panel" hidden>
 <div class="summary-card">
   <div class="summary-title">
     <strong>${esc(PEDIATRICS_META.title)}</strong>
@@ -154,6 +161,7 @@ if (root) {
   <nav id="ped-number-strip" class="bj-number-strip ped-strip" aria-label="소아과 암기표 주제 번호 바로가기"></nav>
 </div>
 <div id="ped-cards" class="ped-cards"></div>
+</section>
 <dialog class="ped-zoom" aria-label="소아과 참고 그림 확대">
   <div class="ped-zoom-bar">
     <button type="button" class="ped-zoom-out">축소</button>
@@ -164,6 +172,9 @@ if (root) {
 </dialog>`;
 
   const $ = s => root.querySelector(s);
+  const quizPanel = $('#ped-quiz-panel');
+  const tablePanel = $('#ped-table-panel');
+  const tabBtns = [...root.querySelectorAll('[data-ped-tab]')];
   const metricsEl = $('#ped-metrics');
   const chapterSel = $('#ped-chapter-filter');
   const searchInput = $('#ped-search');
@@ -373,6 +384,32 @@ if (root) {
     hideCol0Btn.textContent = hideCol0 ? '첫 열 모두 보기' : '첫 열(연령·항목) 가리기';
     renderCards();
   };
+
+  function setActiveTab(tab) {
+    const isQuiz = tab === 'quiz';
+    quizPanel.hidden = !isQuiz;
+    tablePanel.hidden = isQuiz;
+    tabBtns.forEach(btn => btn.setAttribute('aria-pressed', String(btn.dataset.pedTab === tab)));
+  }
+
+  tabBtns.forEach(btn => {
+    btn.onclick = () => setActiveTab(btn.dataset.pedTab);
+  });
+
+  mountPediatricsMatching(quizPanel, PEDIATRICS_TOPICS, {
+    onJumpToTable(topicNum) {
+      activeChapter = 'all';
+      chapterSel.value = 'all';
+      searchQuery = '';
+      searchInput.value = '';
+      renderCards();
+      setActiveTab('table');
+      requestAnimationFrame(() => {
+        const target = root.querySelector(`#ped-topic-${topicNum}`);
+        if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    }
+  });
 
   renderCards();
 }

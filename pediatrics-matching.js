@@ -1,0 +1,749 @@
+// 소아과학 암기표 항목 매칭 객관식 연습 모듈 (01~29쪽)
+
+const STORAGE_KEY = 'final-2026-pediatrics-matching-v1';
+
+// 비교표(열 헤더를 고르는 표) 지정: `${topic.num}:${tableIdx}`
+const COMPARE_TABLES = new Set([
+  '03:0', // REM 수면 vs NREM 수면
+  '04:0', // 여아 vs 남아
+  '11:0', // 구루병 vs 괴혈병
+  '12:1', // Marasmus vs Kwashiorkor
+  '16:0', // 보법 vs 사법 vs 조법
+  '24:0'  // Apgar 0점 vs 1점 vs 2점
+]);
+
+// 중복/매칭 부적합 표 제외
+const SKIP_TABLES = new Set([
+  '07:2', // 영아 필수 아미노산 2행 단순 목록
+  '10:0', // 표 5-2 비타민 A 하위 분절행(10:1에서 A/D/E/K 깔끔히 다룸)
+  '13:0', // 초유/모유 2행(13:1에서 5행 비교)
+  '29:0'  // 5번 보기 전부 '포함'
+]);
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function nl2br(s) {
+  return esc(s).replace(/\n/g, '<br>');
+}
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function cleanText(s) {
+  return String(s ?? '').replace(/\s+/g, ' ').trim();
+}
+
+function formatApgarHeader(h) {
+  return /^[012]$/.test(String(h).trim()) ? `${h}점` : String(h);
+}
+
+/**
+ * PEDIATRICS_TOPICS에서 매칭 문제 풀을 생성한다.
+ * direction: 'desc2term' (설명 → 항목) | 'term2desc' (항목 → 설명)
+ */
+export function buildMatchingPool(topics, direction = 'desc2term') {
+  const items = [];
+
+  for (const topic of topics) {
+    (topic.tables || []).forEach((tb, tIdx) => {
+      const tableKey = `${topic.num}:${tIdx}`;
+      if (SKIP_TABLES.has(tableKey)) return;
+
+      const headers = tb.headers || [];
+      const rows = (tb.rows || []).filter(r => r && r.length >= 2);
+      if (rows.length < 2) return;
+
+      if (COMPARE_TABLES.has(tableKey)) {
+        const colHeaders = headers.slice(1).map(formatApgarHeader);
+        if (colHeaders.length < 2) return;
+
+        rows.forEach((row, rIdx) => {
+          const aspect = cleanText(row[0]);
+          if (!aspect) return;
+
+          for (let c = 1; c < headers.length; c++) {
+            const val = String(row[c] ?? '').trim();
+            if (!val) continue;
+            // 같은 행의 다른 열과 완전히 같은 값이면 모호하므로 건너뜀
+            const siblingVals = headers.slice(1).map((_, idx) => cleanText(row[idx + 1]));
+            const sameCount = siblingVals.filter(v => v === cleanText(val)).length;
+            if (sameCount > 1) continue;
+
+            const colLabel = colHeaders[c - 1];
+            const id = `${topic.num}-t${tIdx}-r${rIdx}-c${c}-${direction}`;
+
+            if (direction === 'desc2term') {
+              // 설명(비교 항목 + 내용)을 보고 어느 열(예: 구루병 vs 괴혈병)인지 고르기
+              items.push({
+                id,
+                topicNum: topic.num,
+                topicTitle: topic.title,
+                chapter: topic.chapter,
+                chapterDetail: topic.chapterDetail,
+                tableCaption: tb.caption || '',
+                questionText: `다음 [${aspect}] 설명에 해당하는 것은?`,
+                clueLines: [{ label: aspect, value: val }],
+                answer: colLabel,
+                distractorPool: colHeaders.filter(h => h !== colLabel),
+                maxChoices: colHeaders.length,
+                explanation: `[${colLabel}] ${aspect}: ${val}`,
+                notes: topic.notes || []
+              });
+            } else {
+              // 항목(예: 구루병 · 염주)을 보고 해당하는 내용 고르기
+              const sameRowOthers = [];
+              const otherRowVals = [];
+              rows.forEach((orow, orIdx) => {
+                for (let oc = 1; oc < headers.length; oc++) {
+                  const ov = String(orow[oc] ?? '').trim();
+                  if (!ov || cleanText(ov) === cleanText(val)) continue;
+                  if (orIdx === rIdx) sameRowOthers.push(ov);
+                  else otherRowVals.push(ov);
+                }
+              });
+              const pool = [...new Set([...sameRowOthers, ...otherRowVals])];
+              if (pool.length < 1) continue;
+
+              items.push({
+                id,
+                topicNum: topic.num,
+                topicTitle: topic.title,
+                chapter: topic.chapter,
+                chapterDetail: topic.chapterDetail,
+                tableCaption: tb.caption || '',
+                questionText: `[${colLabel}]의 '${aspect}'에 해당하는 내용은?`,
+                clueLines: [
+                  { label: headers[0] || '항목', value: aspect },
+                  { label: '대상', value: colLabel }
+                ],
+                answer: val,
+                distractorPool: pool,
+                priorityDistractors: sameRowOthers,
+                maxChoices: Math.min(4, pool.length + 1),
+                explanation: `[${colLabel}] ${aspect}: ${val}`,
+                notes: topic.notes || []
+              });
+            }
+          }
+        });
+        return;
+      }
+
+      // 일반 표: 첫 열(col0) ↔ 나머지 열(col1..N) 매칭
+      const validRows = rows
+        .map((row, rIdx) => {
+          const term = String(row[0] ?? '').trim();
+          const pairs = [];
+          for (let c = 1; c < headers.length; c++) {
+            const v = String(row[c] ?? '').trim();
+            if (v) pairs.push({ label: headers[c], value: v });
+          }
+          const combined = pairs
+            .map(p => (headers.length > 2 ? `${p.label}: ${p.value}` : p.value))
+            .join('\n');
+          return { rIdx, term, pairs, combined };
+        })
+        .filter(item => {
+          if (!item.term || !item.pairs.length) return false;
+          if (topic.num === '29' && item.term === '17') return false; // 미복원 문항 제외
+          return true;
+        });
+
+      const uniqueTerms = [...new Set(validRows.map(r => r.term))];
+      const uniqueDescs = [...new Set(validRows.map(r => r.combined))];
+      if (uniqueTerms.length < 2 || uniqueDescs.length < 2) return;
+
+      const col0Name = headers[0] || '항목';
+
+      validRows.forEach(item => {
+        const id = `${topic.num}-t${tIdx}-r${item.rIdx}-${direction}`;
+
+        if (direction === 'desc2term') {
+          const distractors = uniqueTerms.filter(t => cleanText(t) !== cleanText(item.term));
+          if (!distractors.length) return;
+          items.push({
+            id,
+            topicNum: topic.num,
+            topicTitle: topic.title,
+            chapter: topic.chapter,
+            chapterDetail: topic.chapterDetail,
+            tableCaption: tb.caption || '',
+            questionText: `다음 설명에 해당하는 [${col0Name}]은?`,
+            clueLines: item.pairs,
+            answer: item.term,
+            distractorPool: distractors,
+            maxChoices: Math.min(4, distractors.length + 1),
+            explanation: `${item.term}\n${item.combined}`,
+            notes: topic.notes || []
+          });
+        } else {
+          const distractors = uniqueDescs.filter(d => cleanText(d) !== cleanText(item.combined));
+          if (!distractors.length) return;
+          items.push({
+            id,
+            topicNum: topic.num,
+            topicTitle: topic.title,
+            chapter: topic.chapter,
+            chapterDetail: topic.chapterDetail,
+            tableCaption: tb.caption || '',
+            questionText: `다음 [${col0Name}]에 해당하는 설명은?`,
+            clueLines: [{ label: col0Name, value: item.term }],
+            answer: item.combined,
+            distractorPool: distractors,
+            maxChoices: Math.min(4, distractors.length + 1),
+            explanation: `${item.term}\n${item.combined}`,
+            notes: topic.notes || []
+          });
+        }
+      });
+    });
+  }
+
+  return items;
+}
+
+function pickChoices(item) {
+  const need = Math.max(1, (item.maxChoices || 4) - 1);
+  const chosen = [];
+  const used = new Set([cleanText(item.answer)]);
+
+  const priority = shuffle(item.priorityDistractors || []);
+  for (const d of priority) {
+    if (chosen.length >= need) break;
+    const key = cleanText(d);
+    if (!used.has(key)) {
+      used.add(key);
+      chosen.push(d);
+    }
+  }
+
+  const rest = shuffle(item.distractorPool || []);
+  for (const d of rest) {
+    if (chosen.length >= need) break;
+    const key = cleanText(d);
+    if (!used.has(key)) {
+      used.add(key);
+      chosen.push(d);
+    }
+  }
+
+  return shuffle([item.answer, ...chosen]);
+}
+
+export function mountPediatricsMatching(container, topics, { onJumpToTable } = {}) {
+  const pools = {
+    desc2term: buildMatchingPool(topics, 'desc2term'),
+    term2desc: buildMatchingPool(topics, 'term2desc')
+  };
+
+  const chapters = [...new Set(topics.map(t => t.chapter).filter(Boolean))]
+    .sort((a, b) => a.localeCompare(b, 'ko', { numeric: true }));
+
+  let state = loadState();
+
+  function defaultState() {
+    return {
+      scope: 'all',
+      direction: 'desc2term',
+      orderMode: 'ordered',
+      set: 1,
+      phase: 'main', // 'main' | 'retry'
+      round: 1,
+      order: [],
+      retryIds: [],
+      results: {}, // id -> boolean
+      selected: {}, // id -> chosen string
+      optionOrders: {}, // id -> string[]
+      position: null,
+      attempts: 0
+    };
+  }
+
+  function loadState() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (raw && typeof raw === 'object') {
+        return { ...defaultState(), ...raw };
+      }
+    } catch {}
+    return defaultState();
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch {}
+  }
+
+  function scopedItems() {
+    const all = pools[state.direction] || pools.desc2term;
+    if (state.scope === 'all') return all;
+    if (state.scope.startsWith('ch:')) {
+      const ch = state.scope.slice(3);
+      return all.filter(x => x.chapter === ch);
+    }
+    if (state.scope.startsWith('tp:')) {
+      const num = state.scope.slice(3);
+      return all.filter(x => x.topicNum === num);
+    }
+    return all;
+  }
+
+  function ensureRoundOrder() {
+    const items = scopedItems();
+    const byId = new Map(items.map(x => [x.id, x]));
+    const baseIds = state.phase === 'retry'
+      ? state.retryIds.filter(id => byId.has(id))
+      : items.map(x => x.id);
+
+    if (!baseIds.length) {
+      state.phase = 'main';
+      state.retryIds = [];
+      const fallbackIds = items.map(x => x.id);
+      state.order = state.orderMode === 'random' ? shuffle(fallbackIds) : fallbackIds;
+      state.results = {};
+      state.selected = {};
+      state.optionOrders = {};
+      state.position = state.order[0] || null;
+      return;
+    }
+
+    const baseSet = new Set(baseIds);
+    const existing = (state.order || []).filter(id => baseSet.has(id));
+    if (existing.length !== baseIds.length) {
+      state.order = state.orderMode === 'random' ? shuffle(baseIds) : [...baseIds];
+    }
+    if (!state.position || !baseSet.has(state.position)) {
+      state.position = state.order.find(id => !Object.hasOwn(state.results, id)) || state.order[0];
+    }
+  }
+
+  container.innerHTML = `
+<style>
+.ped-quiz-card{padding:24px 26px}
+.ped-quiz-qtitle{font-size:19px;margin:16px 0 12px;color:#1b314d;letter-spacing:-.4px;line-height:1.45}
+.ped-quiz-clue{padding:16px 18px;border:1px solid #dce6f2;border-radius:12px;background:#f8fbff;margin-bottom:18px;display:grid;gap:8px}
+.ped-quiz-clue-row{font-size:15.5px;line-height:1.72;color:#20324a;word-break:keep-all;overflow-wrap:anywhere}
+.ped-quiz-clue-label{display:inline-block;margin-right:8px;padding:1px 7px;border-radius:6px;background:#e6f0fb;color:#244d83;font-size:12px;font-weight:760;vertical-align:1px}
+.ped-quiz-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ped-quiz-choices.is-long{grid-template-columns:1fr}
+.ped-quiz-choice{display:flex;align-items:flex-start;gap:11px;width:100%;min-width:0;min-height:56px;padding:13px 14px;text-align:left;font-size:15px;line-height:1.65;word-break:keep-all;overflow-wrap:anywhere;border:1px solid #d7e2ef;border-radius:11px;background:#fff;color:#202e42;transition:background .12s,border-color .12s}
+.ped-quiz-choice:hover:not(:disabled){background:#f2f7fd;border-color:#9cb9dc}
+.ped-quiz-choice-num{display:grid;place-items:center;width:26px;height:26px;flex:none;background:#edf2f8;border-radius:7px;color:#577396;font-size:13px;font-weight:780;margin-top:1px}
+.ped-quiz-choice:disabled{opacity:1;color:#6c7b8f;background:#fafbfd;cursor:default}
+.ped-quiz-choice.is-correct,.ped-quiz-choice.is-correct:disabled{background:#e8f5ec;color:#205f3e;border-color:#6fb488;font-weight:650}
+.ped-quiz-choice.is-correct .ped-quiz-choice-num{background:#2d8553;color:#fff}
+.ped-quiz-choice.is-wrong,.ped-quiz-choice.is-wrong:disabled{background:#fff0ed;color:#a53c34;border-color:#d47870}
+.ped-quiz-choice.is-wrong .ped-quiz-choice-num{background:#c54b41;color:#fff}
+.ped-quiz-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:22px;margin-top:14px;font-size:13px;color:#4d6684;flex-wrap:wrap}
+.ped-quiz-exp{white-space:pre-line}
+.ped-quiz-note{margin-top:10px;padding:10px 13px;border-radius:9px;background:#f1f6fd;border-left:3px solid #3c70b2;color:#214f8a;font-size:13px;line-height:1.7}
+@media(max-width:650px){
+  .ped-quiz-card{padding:18px 14px}
+  .ped-quiz-choices{grid-template-columns:1fr}
+  .ped-quiz-choice{font-size:14.5px;padding:11px 12px;min-height:50px}
+  .ped-quiz-qtitle{font-size:17px}
+}
+</style>
+<div class="summary-card">
+  <div class="summary-title">
+    <strong>소아과학 · 표 항목 매칭 객관식</strong>
+    <div class="summary-metrics">
+      <span data-pq="stage"></span>
+      <span data-pq="progress"></span>
+      <span data-pq="attempts"></span>
+    </div>
+  </div>
+  <div class="track"><div class="track-fill" data-pq="bar"></div></div>
+</div>
+<section class="content-card ped-quiz-card">
+  <div class="study-head">
+    <div>
+      <h2>표 항목 매칭 연습</h2>
+      <p class="muted" style="font-size:13px">01~29쪽 암기표 항목을 객관식으로 빠르게 대조합니다 · 단축키 1~4, Enter</p>
+    </div>
+  </div>
+  <div class="controls">
+    <select data-pq="scope" aria-label="출제 범위">
+      <option value="all">전체 범위 (01~29쪽)</option>
+      <optgroup label="장별 선택">
+        ${chapters.map(ch => `<option value="ch:${esc(ch)}">${esc(ch)}</option>`).join('')}
+      </optgroup>
+      <optgroup label="주제별 선택">
+        ${topics.map(t => `<option value="tp:${esc(t.num)}">${esc(t.num)}. ${esc(t.title)}</option>`).join('')}
+      </optgroup>
+    </select>
+    <select data-pq="direction" aria-label="출제 방향">
+      <option value="desc2term">설명 → 항목</option>
+      <option value="term2desc">항목 → 설명</option>
+    </select>
+    <select data-pq="order" aria-label="출제 순서">
+      <option value="ordered">순서대로</option>
+      <option value="random">무작위</option>
+    </select>
+    <button class="summary-action" type="button" data-pq="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button>
+    <button class="summary-action" type="button" data-pq="options" title="현재 문항의 오답 선지를 다시 뽑기">↺ 선지 변경</button>
+    <button class="summary-action" type="button" data-pq="reset" title="현재 범위 처음부터 다시 시작">새로고침</button>
+  </div>
+  <div data-pq="body">
+    <nav class="bj-number-strip" data-pq="numbers" aria-label="소아과 매칭 문제 번호 바로가기"></nav>
+    <div class="question-head">
+      <span class="question-count" data-pq="count"></span>
+      <div class="question-navigation">
+        <button type="button" data-pq="prior">← 이전</button>
+        <button type="button" data-pq="forward">다음 →</button>
+      </div>
+    </div>
+    <h3 class="question-number" data-pq="number"></h3>
+    <div class="question-meta" data-pq="meta"></div>
+    <h3 class="ped-quiz-qtitle" data-pq="question"></h3>
+    <div class="ped-quiz-clue" data-pq="clue"></div>
+    <div class="ped-quiz-choices" data-pq="choices"></div>
+    <div class="answer-actions">
+      <button type="button" data-pq="reveal">정답 보기</button>
+      <button type="button" data-pq="open-table">해당 표 보기</button>
+      <button class="primary" type="button" data-pq="next" hidden>다음 문제 →</button>
+    </div>
+    <div class="answer-feedback" data-pq="feedback" aria-live="polite" hidden>
+      <h3 data-pq="verdict"></h3>
+      <div class="translation ped-quiz-exp" data-pq="explanation"></div>
+      <div class="ped-quiz-note" data-pq="note" hidden></div>
+    </div>
+  </div>
+  <div class="ped-quiz-footer">
+    <span data-pq="transition" role="status" aria-live="polite"></span>
+    <span data-pq="stats" class="question-count"></span>
+  </div>
+</section>`;
+
+  const $ = name => container.querySelector(`[data-pq="${name}"]`);
+  let currentItem = null;
+  let currentChoices = [];
+  let graded = false;
+  let transitionMsg = '';
+
+  function advanceIfFinished() {
+    const ids = state.order;
+    const allDone = ids.length > 0 && ids.every(id => Object.hasOwn(state.results, id));
+    if (!allDone) return false;
+
+    const wrong = ids.filter(id => state.results[id] === false);
+    if (wrong.length) {
+      state.phase = 'retry';
+      state.round = (state.round || 1) + 1;
+      state.retryIds = wrong;
+      state.order = state.orderMode === 'random' ? shuffle(wrong) : [...wrong];
+      state.results = {};
+      state.selected = {};
+      state.optionOrders = {};
+      state.position = state.order[0];
+      transitionMsg = `오답 ${wrong.length}문항 다시 학습 (${state.round}회차)`;
+    } else {
+      state.set = (state.set || 1) + 1;
+      state.phase = 'main';
+      state.round = 1;
+      state.retryIds = [];
+      const items = scopedItems();
+      state.order = state.orderMode === 'random' ? shuffle(items.map(x => x.id)) : items.map(x => x.id);
+      state.results = {};
+      state.selected = {};
+      state.optionOrders = {};
+      state.position = state.order[0] || null;
+      transitionMsg = `모두 정답! ${state.set}세트를 시작합니다.`;
+    }
+    persist();
+    return true;
+  }
+
+  function renderNumberStrip(items) {
+    const strip = $('numbers');
+    strip.replaceChildren();
+    const activeSet = new Set(state.order);
+    const visible = state.phase === 'retry'
+      ? items.filter(x => activeSet.has(x.id))
+      : items;
+
+    visible.forEach((item, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      const done = Object.hasOwn(state.results, item.id);
+      const selected = currentItem && item.id === currentItem.id;
+      btn.className = 'bj-number'
+        + (done ? (state.results[item.id] ? ' is-correct' : ' is-wrong') : '')
+        + (selected ? ' is-current' : '');
+      btn.textContent = String(idx + 1);
+      btn.disabled = !activeSet.has(item.id);
+      btn.title = `${idx + 1}번 · ${item.topicNum} ${item.topicTitle}`;
+      if (selected) btn.setAttribute('aria-current', 'step');
+      btn.onclick = () => {
+        transitionMsg = '';
+        state.position = item.id;
+        persist();
+        render();
+      };
+      strip.append(btn);
+    });
+
+    const cur = strip.querySelector('[aria-current="step"]');
+    if (cur) {
+      strip.scrollTo({
+        left: Math.max(0, cur.offsetLeft - (strip.clientWidth - cur.offsetWidth) / 2),
+        behavior: 'instant'
+      });
+    }
+  }
+
+  function showResult() {
+    if (!currentItem) return;
+    const isCorrect = state.results[currentItem.id];
+    const picked = state.selected[currentItem.id];
+    [...$('choices').children].forEach((btn, idx) => {
+      btn.disabled = true;
+      const val = currentChoices[idx];
+      if (cleanText(val) === cleanText(currentItem.answer)) btn.classList.add('is-correct');
+      else if (picked !== undefined && cleanText(val) === cleanText(picked)) btn.classList.add('is-wrong');
+    });
+
+    $('reveal').hidden = true;
+    $('next').hidden = false;
+    $('feedback').hidden = false;
+    $('verdict').className = isCorrect ? 'feedback-good' : 'feedback-bad';
+    $('verdict').textContent = isCorrect
+      ? 'O · 정답입니다'
+      : (picked === '__reveal__' ? '정답 확인' : 'X · 오답입니다');
+    $('explanation').textContent = currentItem.explanation;
+
+    const noteEl = $('note');
+    if (currentItem.notes && currentItem.notes.length) {
+      noteEl.hidden = false;
+      noteEl.innerHTML = currentItem.notes.map(n => `<div>${esc(n)}</div>`).join('');
+    } else {
+      noteEl.hidden = true;
+      noteEl.innerHTML = '';
+    }
+    $('options').disabled = true;
+  }
+
+  function grade(choiceText) {
+    if (graded || !currentItem) return;
+    const isCorrect = choiceText !== '__reveal__' && cleanText(choiceText) === cleanText(currentItem.answer);
+    state.results[currentItem.id] = isCorrect;
+    state.selected[currentItem.id] = choiceText;
+    state.attempts = (state.attempts || 0) + 1;
+    graded = true;
+    persist();
+    updateMetrics();
+    renderNumberStrip(scopedItems());
+    showResult();
+  }
+
+  function updateMetrics() {
+    const ids = state.order;
+    const done = ids.filter(id => Object.hasOwn(state.results, id)).length;
+    const correctCount = ids.filter(id => state.results[id] === true).length;
+    $('scope').value = state.scope;
+    $('direction').value = state.direction;
+    $('order').value = state.orderMode;
+    $('stage').textContent = `${state.set}세트` + (state.phase === 'retry' ? ` · 오답 ${state.round}회차` : '');
+    $('progress').textContent = `완료 ${done} / ${ids.length}문항`;
+    $('attempts').textContent = `누적 ${state.attempts || 0}회`;
+    $('bar').style.width = ids.length ? `${(done / ids.length) * 100}%` : '0%';
+    $('stats').textContent = done ? `현재 회차 정답률 ${Math.round((correctCount / done) * 100)}% (${correctCount}/${done})` : '';
+  }
+
+  function render() {
+    ensureRoundOrder();
+    const items = scopedItems();
+    const byId = new Map(items.map(x => [x.id, x]));
+
+    if (!state.order.length) {
+      $('body').hidden = true;
+      $('transition').textContent = '선택한 범위에 매칭 문항이 없습니다.';
+      updateMetrics();
+      return;
+    }
+
+    $('body').hidden = false;
+    currentItem = byId.get(state.position) || byId.get(state.order[0]);
+    state.position = currentItem.id;
+    graded = Object.hasOwn(state.results, currentItem.id);
+
+    const cached = state.optionOrders[currentItem.id];
+    if (Array.isArray(cached) && cached.length >= 2 && cached.some(c => cleanText(c) === cleanText(currentItem.answer))) {
+      currentChoices = cached;
+    } else {
+      currentChoices = pickChoices(currentItem);
+      state.optionOrders[currentItem.id] = currentChoices;
+    }
+
+    updateMetrics();
+    renderNumberStrip(items);
+
+    const posIdx = state.order.indexOf(currentItem.id);
+    $('count').textContent = `${posIdx + 1} / ${state.order.length}`;
+    $('prior').disabled = posIdx <= 0;
+    $('forward').disabled = posIdx >= state.order.length - 1;
+    $('number').textContent = `${posIdx + 1}번`;
+    $('meta').textContent = `${currentItem.topicNum}. ${currentItem.topicTitle} · ${currentItem.chapterDetail}`
+      + (currentItem.tableCaption ? ` · ${currentItem.tableCaption}` : '');
+    $('question').textContent = currentItem.questionText;
+
+    $('clue').innerHTML = currentItem.clueLines
+      .map(cl => `<div class="ped-quiz-clue-row"><span class="ped-quiz-clue-label">${esc(cl.label)}</span>${nl2br(cl.value)}</div>`)
+      .join('');
+
+    const choicesEl = $('choices');
+    const isLong = currentChoices.some(c => c.length > 26 || c.includes('\n'));
+    choicesEl.className = 'ped-quiz-choices' + (isLong ? ' is-long' : '');
+    choicesEl.replaceChildren();
+
+    currentChoices.forEach((choiceText, idx) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'ped-quiz-choice';
+      btn.innerHTML = `<span class="ped-quiz-choice-num">${idx + 1}</span><span>${nl2br(choiceText)}</span>`;
+      btn.onclick = () => grade(choiceText);
+      choicesEl.append(btn);
+    });
+
+    $('feedback').hidden = true;
+    $('next').hidden = true;
+    $('reveal').hidden = false;
+    $('options').disabled = graded;
+    $('transition').textContent = transitionMsg;
+
+    if (graded) showResult();
+  }
+
+  function goNext() {
+    transitionMsg = '';
+    if (advanceIfFinished()) {
+      render();
+      return;
+    }
+    const idx = state.order.indexOf(currentItem.id);
+    const nextUnanswered = state.order.slice(idx + 1).find(id => !Object.hasOwn(state.results, id))
+      || state.order.find(id => !Object.hasOwn(state.results, id));
+    if (nextUnanswered) {
+      state.position = nextUnanswered;
+    } else if (idx < state.order.length - 1) {
+      state.position = state.order[idx + 1];
+    }
+    persist();
+    render();
+  }
+
+  function resetCurrentScope() {
+    transitionMsg = '';
+    state.phase = 'main';
+    state.round = 1;
+    state.retryIds = [];
+    state.results = {};
+    state.selected = {};
+    state.optionOrders = {};
+    const items = scopedItems();
+    state.order = state.orderMode === 'random' ? shuffle(items.map(x => x.id)) : items.map(x => x.id);
+    state.position = state.order[0] || null;
+    persist();
+    render();
+  }
+
+  $('scope').onchange = () => {
+    state.scope = $('scope').value;
+    resetCurrentScope();
+  };
+  $('direction').onchange = () => {
+    state.direction = $('direction').value;
+    resetCurrentScope();
+  };
+  $('order').onchange = () => {
+    state.orderMode = $('order').value;
+    const doneIds = state.order.filter(id => Object.hasOwn(state.results, id));
+    const remainIds = state.order.filter(id => !Object.hasOwn(state.results, id));
+    const allIds = scopedItems().map(x => x.id);
+    const sortedRemain = allIds.filter(id => remainIds.includes(id));
+    state.order = [...doneIds, ...(state.orderMode === 'random' ? shuffle(remainIds) : sortedRemain)];
+    if (!Object.hasOwn(state.results, state.position) && remainIds.length) {
+      state.position = state.order[doneIds.length];
+    }
+    persist();
+    render();
+  };
+  $('shuffle').onclick = () => {
+    const doneIds = state.order.filter(id => Object.hasOwn(state.results, id));
+    const remainIds = state.order.filter(id => !Object.hasOwn(state.results, id));
+    if (remainIds.length > 1) {
+      state.order = [...doneIds, ...shuffle(remainIds)];
+      state.position = state.order[doneIds.length];
+      persist();
+      render();
+    }
+  };
+  $('options').onclick = () => {
+    if (graded || !currentItem) return;
+    state.optionOrders[currentItem.id] = pickChoices(currentItem);
+    persist();
+    render();
+  };
+  $('reset').onclick = () => {
+    state.set = 1;
+    resetCurrentScope();
+  };
+  $('prior').onclick = () => {
+    const idx = state.order.indexOf(currentItem.id);
+    if (idx > 0) {
+      transitionMsg = '';
+      state.position = state.order[idx - 1];
+      persist();
+      render();
+    }
+  };
+  $('forward').onclick = () => {
+    const idx = state.order.indexOf(currentItem.id);
+    if (idx < state.order.length - 1) {
+      transitionMsg = '';
+      state.position = state.order[idx + 1];
+      persist();
+      render();
+    }
+  };
+  $('reveal').onclick = () => grade('__reveal__');
+  $('next').onclick = () => goNext();
+  $('open-table').onclick = () => {
+    if (currentItem && typeof onJumpToTable === 'function') {
+      onJumpToTable(currentItem.topicNum);
+    }
+  };
+
+  // 키보드 단축키 (소아과 문제 탭이 활성화되어 보일 때만 동작)
+  document.addEventListener('keydown', e => {
+    if (container.hidden || !container.offsetParent) return;
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+    if (!graded && /^[1-4]$/.test(e.key)) {
+      const idx = Number(e.key) - 1;
+      if (idx < currentChoices.length) {
+        e.preventDefault();
+        grade(currentChoices[idx]);
+      }
+    } else if (graded && (e.key === 'Enter' || e.key === ' ')) {
+      e.preventDefault();
+      goNext();
+    }
+  });
+
+  render();
+}
