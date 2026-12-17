@@ -863,4 +863,12 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
   });
 
   render();
+
+  return {
+    openTopic(topicNum) {
+      state.scope = `tp:${topicNum}`;
+      resetCurrentScope();
+      scrollToQuestion();
+    }
+  };
 }

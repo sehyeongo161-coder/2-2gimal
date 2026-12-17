@@ -1,5 +1,5 @@
-import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-10';
-import { mountPediatricsMatching, isPastExamRow } from './pediatrics-matching.js?v=20261217-9';
+import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-11';
+import { mountPediatricsMatching, isPastExamRow } from './pediatrics-matching.js?v=20261217-11';
 
 const root = document.querySelector('#pediatrics-area');
 if (root) {
@@ -71,6 +71,8 @@ if (root) {
 #pediatrics-area .ped-meta{margin:6px 0 0;font-size:13px;color:#245694;font-weight:600}
 #pediatrics-area .ped-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 #pediatrics-area .ped-badge{display:inline-flex;align-items:center;padding:4px 9px;border-radius:7px;font-size:12px;font-weight:760;background:#eef4fb;color:#285082}
+#pediatrics-area .ped-solve-btn{display:inline-flex;align-items:center;gap:4px;min-height:30px;padding:4px 11px;border-radius:8px;border:1px solid #244d83;background:#244d83;color:#fff;font-size:12px;font-weight:760;white-space:nowrap}
+#pediatrics-area .ped-solve-btn:hover{background:#3469a8;border-color:#3469a8}
 #pediatrics-area .ped-badge.is-supp{background:#f4effb;color:#613e8d}
 #pediatrics-area .ped-badge.is-check{background:#fff5e3;color:#9a5810;border:1px solid #f0d4a4}
 #pediatrics-area .ped-table-block{margin:0 0 16px}
@@ -292,7 +294,7 @@ if (root) {
       </div>
       <p class="ped-meta">${esc(t.pastRefs)} / ${esc(t.chapterDetail)}</p>
     </div>
-    <div class="ped-badges"><span class="ped-badge">${esc(t.chapter)}</span></div>
+    <div class="ped-badges"><button type="button" class="ped-solve-btn" data-ped-solve="${esc(t.num)}">문제 풀기 →</button><span class="ped-badge">${esc(t.chapter)}</span></div>
   </header>
   ${renderFigures(figuresBefore)}
   ${(t.tables || []).map((tb, idx) => renderTable(tb, t.num, idx)).join('')}
@@ -329,6 +331,12 @@ if (root) {
   });
 
   cardsEl.addEventListener('click', e => {
+    const solveBtn = e.target.closest('[data-ped-solve]');
+    if (solveBtn) {
+      setActiveTab('quiz');
+      matching.openTopic(solveBtn.dataset.pedSolve);
+      return;
+    }
     const zoomBtn = e.target.closest('[data-ped-zoom]');
     if (zoomBtn) {
       dlgImg.src = zoomBtn.dataset.pedZoom;
@@ -404,7 +412,7 @@ if (root) {
     btn.onclick = () => setActiveTab(btn.dataset.pedTab);
   });
 
-  mountPediatricsMatching(quizPanel, PEDIATRICS_TOPICS, {
+  const matching = mountPediatricsMatching(quizPanel, PEDIATRICS_TOPICS, {
     onJumpToTable(topicNum) {
       activeChapter = 'all';
       chapterSel.value = 'all';
