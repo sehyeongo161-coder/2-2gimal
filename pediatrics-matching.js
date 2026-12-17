@@ -2,14 +2,37 @@
 
 const STORAGE_KEY = 'final-2026-pediatrics-matching-v1';
 
-// 21·22학번 기출 빈도·변형도 기준 주제별 중요도 (★★★ / ★★ / ★)
+// 21·22학번 기출 빈도·변형도 기준 주제별 중요도 (★★★ / ★★ / ★) 및 출제 문항 수
 const TOPIC_STARS = {
-  '01': '★★',  '02': '★★★', '03': '★',   '04': '★★',  '05': '★★',
-  '06': '★',   '07': '★★',  '08': '★★',  '09': '★★★', '10': '★★',
-  '11': '★★',  '12': '★★★', '13': '★',   '14': '★★★', '15': '★★★',
-  '16': '★',   '17': '★',   '18': '★',   '19': '★★',  '20': '★',
-  '21': '★★★', '22': '★',   '23': '★★',  '24': '★★★', '25': '★',
-  '26': '★★★', '27': '★★',  '28': '★',   '29': '★★'
+  '01': { stars: '★★',  count: 2 },
+  '02': { stars: '★★★', count: 5 },
+  '03': { stars: '★',   count: 2 },
+  '04': { stars: '★★',  count: 2 },
+  '05': { stars: '★★',  count: 3 },
+  '06': { stars: '★',   count: 1 },
+  '07': { stars: '★★',  count: 2 },
+  '08': { stars: '★★',  count: 2 },
+  '09': { stars: '★★★', count: 2 },
+  '10': { stars: '★★',  count: 2 },
+  '11': { stars: '★★',  count: 2 },
+  '12': { stars: '★★★', count: 4 },
+  '13': { stars: '★',   count: 1 },
+  '14': { stars: '★★★', count: 3 },
+  '15': { stars: '★★★', count: 2 },
+  '16': { stars: '★',   count: 1 },
+  '17': { stars: '★',   count: 1 },
+  '18': { stars: '★',   count: 1 },
+  '19': { stars: '★★',  count: 2 },
+  '20': { stars: '★',   count: 1 },
+  '21': { stars: '★★★', count: 3 },
+  '22': { stars: '★',   count: 1 },
+  '23': { stars: '★★',  count: 2 },
+  '24': { stars: '★★★', count: 2 },
+  '25': { stars: '★',   count: 1 },
+  '26': { stars: '★★★', count: 2 },
+  '27': { stars: '★★',  count: 2 },
+  '28': { stars: '★',   count: 1 },
+  '29': { stars: '★★',  count: 7 }
 };
 
 // 21·22학번 기출에 직접 출제·변형된 표 행 매핑 (`${topicNum}:${tableIdx}` -> 첫 열 텍스트 Set)
@@ -457,7 +480,10 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
         ${chapters.map(ch => `<option value="ch:${esc(ch)}">${esc(ch)}</option>`).join('')}
       </optgroup>
       <optgroup label="주제별 선택">
-        ${topics.map(t => `<option value="tp:${esc(t.num)}">${esc(t.num)}. ${esc(t.title)} ${TOPIC_STARS[t.num] || '★'}</option>`).join('')}
+        ${topics.map(t => {
+          const info = TOPIC_STARS[t.num] || { stars: '★', count: 1 };
+          return `<option value="tp:${esc(t.num)}">${esc(t.num)}. ${esc(t.title)} ${info.stars} (${info.count}문제)</option>`;
+        }).join('')}
       </optgroup>
     </select>
     <select data-pq="direction" aria-label="출제 방향">
