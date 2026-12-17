@@ -333,6 +333,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
   container.innerHTML = `
 <style>
 .ped-quiz-card{padding:24px 26px}
+.ped-quiz-btn-group{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}
 .ped-quiz-qtitle{font-size:19px;margin:16px 0 12px;color:#1b314d;letter-spacing:-.4px;line-height:1.45}
 .ped-quiz-clue{padding:16px 18px;border:1px solid #dce6f2;border-radius:12px;background:#f8fbff;margin-bottom:18px;display:grid;gap:8px}
 .ped-quiz-clue-row{font-size:15.5px;line-height:1.72;color:#20324a;word-break:keep-all;overflow-wrap:anywhere}
@@ -393,9 +394,10 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       <option value="ordered">순서대로</option>
       <option value="random">무작위</option>
     </select>
-    <button class="summary-action" type="button" data-pq="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button>
-    <button class="summary-action" type="button" data-pq="options" title="현재 문항의 오답 선지를 다시 뽑기">↺ 선지 변경</button>
-    <button class="summary-action" type="button" data-pq="reset" title="현재 범위 처음부터 다시 시작">새로고침</button>
+    <div class="ped-quiz-btn-group">
+      <button class="summary-action" type="button" data-pq="shuffle" title="진도는 유지하고 남은 문제 순서만 변경">⇄ 셔플</button>
+      <button class="summary-action" type="button" data-pq="reset" title="현재 범위 처음부터 다시 시작">↺ 새로고침</button>
+    </div>
   </div>
   <div data-pq="body">
     <nav class="bj-number-strip" data-pq="numbers" aria-label="소아과 매칭 문제 번호 바로가기"></nav>
@@ -533,7 +535,6 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       noteEl.hidden = true;
       noteEl.innerHTML = '';
     }
-    $('options').disabled = true;
   }
 
   function grade(choiceText) {
@@ -621,7 +622,6 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
     $('feedback').hidden = true;
     $('next').hidden = true;
     $('reveal').hidden = false;
-    $('options').disabled = graded;
     $('transition').textContent = transitionMsg;
 
     if (graded) showResult();
@@ -690,12 +690,6 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       persist();
       render();
     }
-  };
-  $('options').onclick = () => {
-    if (graded || !currentItem) return;
-    state.optionOrders[currentItem.id] = pickChoices(currentItem);
-    persist();
-    render();
   };
   $('reset').onclick = () => {
     state.set = 1;
