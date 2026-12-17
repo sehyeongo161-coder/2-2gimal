@@ -193,10 +193,12 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
               });
             } else {
               // 항목(예: 구루병 · 염주)을 보고 해당하는 내용 고르기
+              // 같은 대상(열)의 다른 행 값이 오답 선지로 섞여 모호해지지 않도록 반드시 다른 열(oc !== c)에서만 오답 추출
               const sameRowOthers = [];
               const otherRowVals = [];
               rows.forEach((orow, orIdx) => {
                 for (let oc = 1; oc < headers.length; oc++) {
+                  if (oc === c) continue;
                   const ov = String(orow[oc] ?? '').trim();
                   if (!ov || cleanText(ov) === cleanText(val)) continue;
                   if (orIdx === rIdx) sameRowOthers.push(ov);
@@ -732,7 +734,8 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
     graded = Object.hasOwn(state.results, currentItem.id);
 
     const cached = state.optionOrders[currentItem.id];
-    if (Array.isArray(cached) && cached.length >= 2 && cached.some(c => cleanText(c) === cleanText(currentItem.answer))) {
+    const allowedSet = new Set([cleanText(currentItem.answer), ...(currentItem.distractorPool || []).map(cleanText)]);
+    if (Array.isArray(cached) && cached.length >= 2 && cached.some(c => cleanText(c) === cleanText(currentItem.answer)) && cached.every(c => allowedSet.has(cleanText(c)))) {
       currentChoices = cached;
     } else {
       currentChoices = pickChoices(currentItem);
