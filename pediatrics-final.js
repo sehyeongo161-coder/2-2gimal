@@ -1,5 +1,5 @@
-import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-5';
-import { mountPediatricsMatching } from './pediatrics-matching.js?v=20261217-6';
+import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-7';
+import { mountPediatricsMatching, isPastExamRow } from './pediatrics-matching.js?v=20261217-7';
 
 const root = document.querySelector('#pediatrics-area');
 if (root) {
@@ -87,6 +87,11 @@ if (root) {
 #pediatrics-area .ped-table.is-textbook th{background:#f3f5f8;color:#334155}
 #pediatrics-area .ped-table.is-textbook td:first-child{color:#1f3552;font-weight:720;background:#fafbfd;min-width:76px;max-width:190px;word-break:keep-all}
 #pediatrics-area .ped-table.is-textbook td:not(:first-child){color:#2b3b4e}
+#pediatrics-area .ped-table tr.is-past-row td{background:#fff6f6}
+#pediatrics-area .ped-table tr.is-past-row td:first-child{background:#ffeded;color:#b82828;box-shadow:inset 3px 0 0 #d64545}
+#pediatrics-area .ped-table tr.is-past-row td:not(:first-child){color:#8f2424}
+#pediatrics-area .ped-past-tag{display:inline-flex;align-items:center;margin-left:6px;padding:1px 6px;border-radius:5px;background:#d64545;color:#fff;font-size:10.5px;font-weight:800;vertical-align:1px}
+#pediatrics-area .ped-cell-mask.is-hidden-col0 .ped-past-tag{visibility:hidden}
 #pediatrics-area .ped-cell-mask{cursor:pointer;position:relative;transition:background .15s}
 #pediatrics-area .ped-cell-mask.is-hidden{color:transparent!important;background:#fff4e6!important;user-select:none;border-radius:4px}
 #pediatrics-area .ped-cell-mask.is-hidden::after{content:'클릭하여 확인';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b86b2a;font-size:12px;font-weight:720;padding:4px}
@@ -140,6 +145,7 @@ if (root) {
   ${PEDIATRICS_META.subtitle ? `<p class="ped-subtitle">${esc(PEDIATRICS_META.subtitle)}</p>` : ''}
   <div class="ped-legend" aria-label="색상 규칙 안내">
     ${PEDIATRICS_META.legend.map(l => `<span class="ped-legend-chip is-${l.key}"><span class="ped-legend-dot" aria-hidden="true"></span>${esc(l.label)}: ${esc(l.desc)}</span>`).join('')}
+    <span class="ped-legend-chip is-red"><span class="ped-legend-dot" aria-hidden="true"></span>족보 행: 21·22학번 기출 출제 항목</span>
   </div>
 </div>
 <div class="ped-toolbar">
@@ -213,13 +219,14 @@ if (root) {
     });
   }
 
-  function renderTable(tb) {
+  function renderTable(tb, topicNum, tableIdx) {
     const isTextbook = tb.style === 'textbook';
     const colCount = (tb.headers || []).length;
     const widthCls = colCount >= 5 ? ' is-xwide' : colCount === 4 ? ' is-wide' : '';
     const cls = (isTextbook ? 'ped-table is-textbook' : 'ped-table is-lecture') + widthCls;
     const thead = `<thead><tr>${tb.headers.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>`;
     const tbody = tb.rows.map(row => {
+      const isPast = isPastExamRow(topicNum, tableIdx, row[0]);
       const tds = row.map((cell, colIdx) => {
         const hasVal = String(cell ?? '').trim().length > 0;
         const canHideCol0 = colIdx === 0 && hasVal;
@@ -233,9 +240,10 @@ if (root) {
           tdClass = 'ped-cell-mask is-hidden';
           attrs = ' tabindex="0" role="button" data-ped-mask="cell" aria-label="강의 내용 가려짐, 클릭하여 확인"';
         }
-        return `<td${tdClass ? ` class="${tdClass}"` : ''}${attrs}>${nl2br(cell)}</td>`;
+        const badge = (colIdx === 0 && isPast) ? '<span class="ped-past-tag">족보</span>' : '';
+        return `<td${tdClass ? ` class="${tdClass}"` : ''}${attrs}>${nl2br(cell)}${badge}</td>`;
       }).join('');
-      return `<tr>${tds}</tr>`;
+      return `<tr${isPast ? ' class="is-past-row"' : ''}>${tds}</tr>`;
     }).join('');
     return `
 <div class="ped-table-block">
@@ -287,7 +295,7 @@ if (root) {
     <div class="ped-badges"><span class="ped-badge">${esc(t.chapter)}</span></div>
   </header>
   ${renderFigures(figuresBefore)}
-  ${(t.tables || []).map(renderTable).join('')}
+  ${(t.tables || []).map((tb, idx) => renderTable(tb, t.num, idx)).join('')}
   ${renderFigures(figuresAfter)}
   ${extraLectureHtml}
   ${qaHtml}

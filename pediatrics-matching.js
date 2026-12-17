@@ -2,6 +2,61 @@
 
 const STORAGE_KEY = 'final-2026-pediatrics-matching-v1';
 
+// 21·22학번 기출에 직접 출제·변형된 표 행 매핑 (`${topicNum}:${tableIdx}` -> 첫 열 텍스트 Set)
+const PAST_EXAM_ROWS = {
+  '01:0': ['10개월'],
+  '02:0': ['12개월', '18개월'],
+  '03:0': ['관련 현상'],
+  '03:2': ['6개월', '8개월'],
+  '04:0': ['Tanner 평가', '신장 급증', 'PHV', '생식 기능'],
+  '05:0': ['클라인펠터', '터너', '누난', '취약 X'],
+  '06:1': ['Galactosemia', 'Maple syrup urine disease', 'Phenylketonuria', 'Congenital adrenal hyperplasia'],
+  '07:0': ['체중 변화'],
+  '07:2': ['22 기말 복기 선지'],
+  '08:0': ['철', '칼슘', '아연'],
+  '08:1': ['종류별 흡수율', '동물성 식품 구성'],
+  '09:0': ['Vitamin B3 (Niacin)', 'Vitamin B6 (Pyridoxine)', 'Vitamin B12 (Cyanocobalamine)', 'Vitamin C (Ascorbic acid)'],
+  '09:1': ['B3', 'B6', 'B12', 'C'],
+  '10:1': ['A', 'D', 'E', 'K'],
+  '11:0': ['결핍', '염주', 'X선 모양', '검사·자세'],
+  '12:0': ['호흡기질환', '호흡곤란증후군', '만성질환', '심한 영양실조', '장기 스테로이드'],
+  '12:1': ['부족', '외형', '복부'],
+  '13:0': ['초유'],
+  '13:1': ['초유에 더 많음', '숙유에 더 많음', '초유의 특징'],
+  '14:0': ['초기', '중기', '후기', '완료기'],
+  '14:1': ['시작', '첫 재료', '새 재료'],
+  '15:0': ['체중', '체표면적'],
+  '15:1': ['滋補藥·驅蟲藥·瀉下藥', '胸膈 이상 / 心腹 이하', '四肢 / 骨髓'],
+  '16:0': ['강도', '속도', '회전', '직추'],
+  '16:1': ['부위 순서', '좌우', '수법 순서'],
+  '17:0': ['脾虛瀉 비허사', '傷食瀉 상식사', '濕熱瀉 습열사'],
+  '18:1': ['埋藏療法 매장'],
+  '19:0': ['독성홍반', '몽고반점', '연어반'],
+  '19:1': ['말단청색증', '중앙청색증'],
+  '20:0': ['산류', '두혈종', '모상건막하출혈'],
+  '21:0': ['방향', '종괴군', '검사·경과', '수술 고려 기준'],
+  '21:1': ['미하강고환', '음낭수종'],
+  '22:0': ['제대정맥', '정맥관', '난원공', '동맥관', '제대동맥'],
+  '23:0': ['태변', '이행변', '전체 위장관 통과'],
+  '23:1': ['프로트롬빈 시간'],
+  '24:0': ['심박수', '호흡', '비강 자극에 대한 반응', '근긴장도(Muscle Tone)', '피부의 색깔'],
+  '24:1': ['생후 1분·5분', '5분 점수 7점 미만', '0~3점'],
+  '25:0': ['발뒤꿈치 혈액', '산소포화도'],
+  '26:0': ['극조산아', '중증 조산아', '중등도 조산아', '후기 조산아', '만삭아', '과숙아'],
+  '26:1': ['사망률이 높은 군', '사망률 최저 구간', '부당경량아 SGA', '부당중량아 LGA'],
+  '27:0': ['체열 생성', '열손실', '피하지방'],
+  '27:1': ['PVL'],
+  '28:0': ['엡스타인 진주'],
+  '29:1': ['1', '7', '13', '16', '18']
+};
+
+export function isPastExamRow(topicNum, tableIdx, col0Text) {
+  const list = PAST_EXAM_ROWS[`${topicNum}:${tableIdx}`];
+  if (!list) return false;
+  const normVal = String(col0Text ?? '').replace(/\s+/g, ' ').trim();
+  return list.includes(normVal);
+}
+
 // 비교표(열 헤더를 고르는 표) 지정: `${topic.num}:${tableIdx}`
 const COMPARE_TABLES = new Set([
   '03:0', // REM 수면 vs NREM 수면
@@ -83,11 +138,13 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
 
             const colLabel = colHeaders[c - 1];
             const id = `${topic.num}-t${tIdx}-r${rIdx}-c${c}-${direction}`;
+            const isPast = isPastExamRow(topic.num, tIdx, row[0]);
 
             if (direction === 'desc2term') {
               // 설명(비교 항목 + 내용)을 보고 어느 열(예: 구루병 vs 괴혈병)인지 고르기
               items.push({
                 id,
+                isPast,
                 topicNum: topic.num,
                 topicTitle: topic.title,
                 chapter: topic.chapter,
@@ -118,6 +175,7 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
 
               items.push({
                 id,
+                isPast,
                 topicNum: topic.num,
                 topicTitle: topic.title,
                 chapter: topic.chapter,
@@ -169,12 +227,14 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
 
       validRows.forEach(item => {
         const id = `${topic.num}-t${tIdx}-r${item.rIdx}-${direction}`;
+        const isPast = isPastExamRow(topic.num, tIdx, item.term);
 
         if (direction === 'desc2term') {
           const distractors = uniqueTerms.filter(t => cleanText(t) !== cleanText(item.term));
           if (!distractors.length) return;
           items.push({
             id,
+            isPast,
             topicNum: topic.num,
             topicTitle: topic.title,
             chapter: topic.chapter,
@@ -193,6 +253,7 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
           if (!distractors.length) return;
           items.push({
             id,
+            isPast,
             topicNum: topic.num,
             topicTitle: topic.title,
             chapter: topic.chapter,
@@ -332,8 +393,11 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
 
   container.innerHTML = `
 <style>
-.ped-quiz-card{padding:24px 26px}
+.ped-quiz-card{padding:24px 26px;scroll-margin-top:18px}
 .ped-quiz-btn-group{display:inline-flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.ped-quiz-num-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.ped-quiz-num-row .question-number{margin:0}
+.ped-past-badge{display:inline-flex;align-items:center;padding:3px 8px;border-radius:7px;background:#fdecec;border:1px solid #f2b8b5;color:#c22d2d;font-size:12px;font-weight:820;letter-spacing:-.2px}
 .ped-quiz-qtitle{font-size:19px;margin:16px 0 12px;color:#1b314d;letter-spacing:-.4px;line-height:1.45}
 .ped-quiz-clue{padding:16px 18px;border:1px solid #dce6f2;border-radius:12px;background:#f8fbff;margin-bottom:18px;display:grid;gap:8px}
 .ped-quiz-clue-row{font-size:15.5px;line-height:1.72;color:#20324a;word-break:keep-all;overflow-wrap:anywhere}
@@ -408,7 +472,10 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
         <button type="button" data-pq="forward">다음 →</button>
       </div>
     </div>
-    <h3 class="question-number" data-pq="number"></h3>
+    <div class="ped-quiz-num-row">
+      <h3 class="question-number" data-pq="number"></h3>
+      <span class="ped-past-badge" data-pq="past-badge" hidden>족보</span>
+    </div>
     <div class="question-meta" data-pq="meta"></div>
     <h3 class="ped-quiz-qtitle" data-pq="question"></h3>
     <div class="ped-quiz-clue" data-pq="clue"></div>
@@ -537,6 +604,20 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
     }
   }
 
+  function scrollToQuestion() {
+    requestAnimationFrame(() => {
+      const card = container.querySelector('.ped-quiz-card');
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  function scrollToFeedback() {
+    requestAnimationFrame(() => {
+      const fb = $('feedback');
+      if (fb && !fb.hidden) fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+  }
+
   function grade(choiceText) {
     if (graded || !currentItem) return;
     const isCorrect = choiceText !== '__reveal__' && cleanText(choiceText) === cleanText(currentItem.answer);
@@ -548,6 +629,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
     updateMetrics();
     renderNumberStrip(scopedItems());
     showResult();
+    scrollToFeedback();
   }
 
   function updateMetrics() {
@@ -597,6 +679,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
     $('prior').disabled = posIdx <= 0;
     $('forward').disabled = posIdx >= state.order.length - 1;
     $('number').textContent = `${posIdx + 1}번`;
+    $('past-badge').hidden = !currentItem.isPast;
     $('meta').textContent = `${currentItem.topicNum}. ${currentItem.topicTitle} · ${currentItem.chapterDetail}`
       + (currentItem.tableCaption ? ` · ${currentItem.tableCaption}` : '');
     $('question').textContent = currentItem.questionText;
@@ -631,6 +714,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
     transitionMsg = '';
     if (advanceIfFinished()) {
       render();
+      scrollToQuestion();
       return;
     }
     const idx = state.order.indexOf(currentItem.id);
@@ -643,6 +727,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
     }
     persist();
     render();
+    scrollToQuestion();
   }
 
   function resetCurrentScope() {
@@ -702,6 +787,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       state.position = state.order[idx - 1];
       persist();
       render();
+      scrollToQuestion();
     }
   };
   $('forward').onclick = () => {
@@ -711,6 +797,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       state.position = state.order[idx + 1];
       persist();
       render();
+      scrollToQuestion();
     }
   };
   $('reveal').onclick = () => grade('__reveal__');
