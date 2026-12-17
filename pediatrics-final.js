@@ -1,4 +1,4 @@
-import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-3';
+import { PEDIATRICS_META, PEDIATRICS_TOPICS } from './pediatrics-final-data.js?v=20261217-4';
 
 const root = document.querySelector('#pediatrics-area');
 if (root) {
@@ -10,13 +10,6 @@ if (root) {
 
   const nl2br = s => esc(s).replace(/\n/g, '<br>');
   const norm = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/\s+/g, '');
-
-  const TAG_META = {
-    all: { label: '전체' },
-    core: { label: '핵심 기말' },
-    supplement: { label: '보충 (18~20)' },
-    check: { label: '진도 확인' }
-  };
 
   function topicSearchBlob(t) {
     const parts = [
@@ -41,7 +34,8 @@ if (root) {
   root.innerHTML = `
 <style>
 #pediatrics-area{min-width:0;overflow-wrap:anywhere;font-family:Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR','Noto Serif CJK KR','PingFang SC','Microsoft YaHei','Batang',sans-serif}
-#pediatrics-area .ped-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#pediatrics-area .ped-subtitle{margin:6px 0 0;font-size:13px;color:#5a6f8a;font-weight:560}
+#pediatrics-area .ped-legend{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 #pediatrics-area .ped-legend-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:8px;font-size:12px;font-weight:700;border:1px solid transparent}
 #pediatrics-area .ped-legend-chip.is-blue{background:#eef5fd;color:#214f8a;border-color:#cfe0f6}
 #pediatrics-area .ped-legend-chip.is-orange{background:#fff5eb;color:#a85012;border-color:#f3d7bd}
@@ -136,25 +130,23 @@ if (root) {
     <strong>${esc(PEDIATRICS_META.title)}</strong>
     <div class="summary-metrics" id="ped-metrics"></div>
   </div>
+  ${PEDIATRICS_META.subtitle ? `<p class="ped-subtitle">${esc(PEDIATRICS_META.subtitle)}</p>` : ''}
   <div class="ped-legend" aria-label="색상 규칙 안내">
     ${PEDIATRICS_META.legend.map(l => `<span class="ped-legend-chip is-${l.key}"><span class="ped-legend-dot" aria-hidden="true"></span>${esc(l.label)}: ${esc(l.desc)}</span>`).join('')}
   </div>
 </div>
 <div class="ped-toolbar">
   <div class="ped-toolbar-row">
-    <div class="ped-segmented" role="group" aria-label="범위 구분 필터" id="ped-tag-filter"></div>
-    <select id="ped-chapter-filter" class="ped-chapter" aria-label="장별 필터">
-      <option value="all">전체 장</option>
-      ${chapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('')}
-    </select>
-    <label class="checkbox"><input type="checkbox" id="ped-exclude-supp">보충 숨기기</label>
-    <label class="checkbox"><input type="checkbox" id="ped-exclude-check">진도 확인 숨기기</label>
-  </div>
-  <div class="ped-toolbar-row">
     <div class="ped-search-wrap">
       <input id="ped-search" class="ped-search" type="search" placeholder="질환명·비타민·월령·기출·표 내용 검색" aria-label="소아과 암기표 검색">
       <button type="button" id="ped-clear-search" class="ped-clear" hidden>초기화</button>
     </div>
+    <select id="ped-chapter-filter" class="ped-chapter" aria-label="장별 필터">
+      <option value="all">전체 장</option>
+      ${chapters.map(ch => `<option value="${esc(ch)}">${esc(ch)}</option>`).join('')}
+    </select>
+  </div>
+  <div class="ped-toolbar-row">
     <button type="button" id="ped-hide-answers" class="ped-toggle is-red" aria-pressed="false">정답 가리기</button>
     <button type="button" id="ped-hide-cells" class="ped-toggle is-orange" aria-pressed="false">강의 내용 가리기</button>
     <button type="button" id="ped-hide-col0" class="ped-toggle" aria-pressed="false">첫 열(연령·항목) 가리기</button>
@@ -173,28 +165,22 @@ if (root) {
 
   const $ = s => root.querySelector(s);
   const metricsEl = $('#ped-metrics');
-  const tagFilterEl = $('#ped-tag-filter');
   const chapterSel = $('#ped-chapter-filter');
   const searchInput = $('#ped-search');
   const clearSearchBtn = $('#ped-clear-search');
   const hideAnswersBtn = $('#ped-hide-answers');
   const hideCellsBtn = $('#ped-hide-cells');
   const hideCol0Btn = $('#ped-hide-col0');
-  const excludeSuppCb = $('#ped-exclude-supp');
-  const excludeCheckCb = $('#ped-exclude-check');
   const stripEl = $('#ped-number-strip');
   const cardsEl = $('#ped-cards');
   const dlg = $('dialog.ped-zoom');
   const dlgImg = $('dialog.ped-zoom img');
 
-  let activeTag = 'all';
   let activeChapter = 'all';
   let searchQuery = '';
   let hideAnswers = false;
   let hideCells = false;
   let hideCol0 = false;
-  let excludeSupp = false;
-  let excludeCheck = false;
 
   $('.ped-zoom-out').onclick = () => {
     const cur = parseInt(dlgImg.style.width || '100', 10);
@@ -207,32 +193,9 @@ if (root) {
   $('.ped-zoom-close').onclick = () => dlg.close();
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 
-  function renderTagButtons() {
-    const counts = {
-      all: indexedTopics.length,
-      core: indexedTopics.filter(t => t.tag === 'core').length,
-      supplement: indexedTopics.filter(t => t.tag === 'supplement').length,
-      check: indexedTopics.filter(t => t.tag === 'check').length
-    };
-    tagFilterEl.innerHTML = Object.entries(TAG_META).map(([key, meta]) => {
-      const disabled = key !== 'all' && counts[key] === 0;
-      return `<button type="button" data-ped-tag="${key}" aria-pressed="${activeTag === key}"${disabled ? ' disabled' : ''}>${esc(meta.label)} (${counts[key]})</button>`;
-    }).join('');
-    tagFilterEl.querySelectorAll('button').forEach(btn => {
-      btn.onclick = () => {
-        activeTag = btn.dataset.pedTag;
-        renderTagButtons();
-        renderCards();
-      };
-    });
-  }
-
   function filteredTopics() {
     const q = norm(searchQuery);
     return indexedTopics.filter(t => {
-      if (activeTag !== 'all' && t.tag !== activeTag) return false;
-      if (excludeSupp && t.tag === 'supplement') return false;
-      if (excludeCheck && t.tag === 'check') return false;
       if (activeChapter !== 'all' && t.chapter !== activeChapter) return false;
       if (q && !t._search.includes(q)) return false;
       return true;
@@ -271,15 +234,8 @@ if (root) {
   }
 
   function renderTopicCard(t) {
-    const tagBadge = t.tag === 'supplement'
-      ? '<span class="ped-badge is-supp">보충 · 18~20학번</span>'
-      : t.tag === 'check'
-        ? '<span class="ped-badge is-check">진도 확인 필요</span>'
-        : '<span class="ped-badge">핵심 기말</span>';
-
-    const cardExtraCls = t.tag === 'supplement' ? ' is-supp' : t.tag === 'check' ? ' is-check' : '';
-    const figuresBefore = ['04', '20', '22', '33', '34'].includes(t.num) ? (t.figures || []) : [];
-    const figuresAfter = ['04', '20', '22', '33', '34'].includes(t.num) ? [] : (t.figures || []);
+    const figuresBefore = ['04', '20', '22'].includes(t.num) ? (t.figures || []) : [];
+    const figuresAfter = ['04', '20', '22'].includes(t.num) ? [] : (t.figures || []);
 
     const renderFigures = list => list.map(f => `
 <figure class="ped-fig">
@@ -308,7 +264,7 @@ if (root) {
       : '';
 
     return `
-<article id="ped-topic-${esc(t.num)}" class="content-card ped-card${cardExtraCls}">
+<article id="ped-topic-${esc(t.num)}" class="content-card ped-card">
   <header class="ped-card-head">
     <div>
       <div class="ped-title-wrap">
@@ -317,7 +273,7 @@ if (root) {
       </div>
       <p class="ped-meta">${esc(t.pastRefs)} / ${esc(t.chapterDetail)}</p>
     </div>
-    <div class="ped-badges">${tagBadge}<span class="ped-badge">${esc(t.chapter)}</span></div>
+    <div class="ped-badges"><span class="ped-badge">${esc(t.chapter)}</span></div>
   </header>
   ${renderFigures(figuresBefore)}
   ${(t.tables || []).map(renderTable).join('')}
@@ -417,23 +373,6 @@ if (root) {
     hideCol0Btn.textContent = hideCol0 ? '첫 열 모두 보기' : '첫 열(연령·항목) 가리기';
     renderCards();
   };
-  excludeSuppCb.onchange = () => {
-    excludeSupp = excludeSuppCb.checked;
-    if (excludeSupp && activeTag === 'supplement') {
-      activeTag = 'all';
-      renderTagButtons();
-    }
-    renderCards();
-  };
-  excludeCheckCb.onchange = () => {
-    excludeCheck = excludeCheckCb.checked;
-    if (excludeCheck && activeTag === 'check') {
-      activeTag = 'all';
-      renderTagButtons();
-    }
-    renderCards();
-  };
 
-  renderTagButtons();
   renderCards();
 }
