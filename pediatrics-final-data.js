@@ -154,9 +154,14 @@ export const PEDIATRICS_TOPICS = [
     ],
     questions: [
       {
-        kind: '기출',
+        kind: '21 중간 17',
         prompt: '흘리면서 먹고, 단어 10개를 말하며, 한 손을 잡고 층계를 오르는 시기는?',
         answer: '18개월'
+      },
+      {
+        kind: '22 중간 18',
+        prompt: '컵으로 마시기·간단한 공놀이·장난감 건네기·‘엄마·아빠’ 외의 단어를 말하는 시기는?',
+        answer: '12개월 (표에는 ‘혼자 선다’로 표기)'
       }
     ],
     notes: [
