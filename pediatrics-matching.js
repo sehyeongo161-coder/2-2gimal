@@ -32,7 +32,10 @@ const TOPIC_STARS = {
   '26': { stars: '★★★', count: 2 },
   '27': { stars: '★★',  count: 2 },
   '28': { stars: '★',   count: 1 },
-  '29': { stars: '★★',  count: 7 }
+  '29': { stars: '★★',  count: 7 },
+  '30': { stars: '★★★', count: 3 },
+  '31': { stars: '★★',  count: 1 },
+  '32': { stars: '★',   count: 1 }
 };
 
 // 21·22학번 기출에 직접 출제·변형된 표 행 매핑 (`${topicNum}:${tableIdx}` -> 첫 열 텍스트 Set)
@@ -80,7 +83,12 @@ const PAST_EXAM_ROWS = {
   '27:0': ['체열 생성', '열손실', '피하지방'],
   '27:1': ['PVL'],
   '28:0': ['엡스타인 진주'],
-  '29:1': ['1', '7', '13', '16', '18']
+  '29:1': ['1', '7', '13', '16', '18'],
+  '30:0': ['胎敎新記'],
+  '30:1': ['권장', '금기'],
+  '30:2': ['①~③ 따뜻하게', '④~⑤ 서늘하게'],
+  '31:0': ['脾系', '肺系', '心系', '肝系', '腎系'],
+  '32:0': ['비뇨생식기 및 골격계 항목 (weakness of Shin or kidney system)']
 };
 
 export function isPastExamRow(topicNum, tableIdx, col0Text) {
@@ -903,12 +911,12 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
   <div class="study-head">
     <div>
       <h2>표 항목 매칭 연습</h2>
-      <p class="muted" style="font-size:13px">01~29쪽 암기표 항목을 객관식으로 빠르게 대조합니다 · 단축키 1~4, Enter</p>
+      <p class="muted" style="font-size:13px">01~32쪽 암기표 항목을 객관식으로 빠르게 대조합니다 · 단축키 1~4, Enter</p>
     </div>
   </div>
   <div class="controls">
     <select data-pq="scope" aria-label="출제 범위">
-      <option value="all">전체 범위 (01~29쪽)</option>
+      <option value="all">전체 범위 (01~32쪽)</option>
       <optgroup label="장별 선택">
         ${chapters.map(ch => `<option value="ch:${esc(ch)}">${esc(ch)}</option>`).join('')}
       </optgroup>
