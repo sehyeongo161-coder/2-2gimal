@@ -2,6 +2,16 @@
 
 const STORAGE_KEY = 'final-2026-pediatrics-matching-v1';
 
+// 21·22학번 기출 빈도·변형도 기준 주제별 중요도 (★★★ / ★★ / ★)
+const TOPIC_STARS = {
+  '01': '★★',  '02': '★★★', '03': '★',   '04': '★★',  '05': '★★',
+  '06': '★',   '07': '★★',  '08': '★★',  '09': '★★★', '10': '★★',
+  '11': '★★',  '12': '★★★', '13': '★',   '14': '★★★', '15': '★★★',
+  '16': '★',   '17': '★',   '18': '★',   '19': '★★',  '20': '★',
+  '21': '★★★', '22': '★',   '23': '★★',  '24': '★★★', '25': '★',
+  '26': '★★★', '27': '★★',  '28': '★',   '29': '★★'
+};
+
 // 21·22학번 기출에 직접 출제·변형된 표 행 매핑 (`${topicNum}:${tableIdx}` -> 첫 열 텍스트 Set)
 const PAST_EXAM_ROWS = {
   '01:0': ['10개월'],
@@ -447,7 +457,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
         ${chapters.map(ch => `<option value="ch:${esc(ch)}">${esc(ch)}</option>`).join('')}
       </optgroup>
       <optgroup label="주제별 선택">
-        ${topics.map(t => `<option value="tp:${esc(t.num)}">${esc(t.num)}. ${esc(t.title)}</option>`).join('')}
+        ${topics.map(t => `<option value="tp:${esc(t.num)}">${esc(t.num)}. ${esc(t.title)} ${TOPIC_STARS[t.num] || '★'}</option>`).join('')}
       </optgroup>
     </select>
     <select data-pq="direction" aria-label="출제 방향">
