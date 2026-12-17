@@ -134,11 +134,11 @@ if (root) {
 }
 </style>
 <nav class="sanghan-mode-nav" aria-label="소아과학 학습 탭">
-  <button type="button" data-ped-tab="quiz" aria-pressed="true" aria-controls="ped-quiz-panel">매칭 문제</button>
-  <button type="button" data-ped-tab="past" aria-pressed="false" aria-controls="ped-past-panel">족보 50</button>
-  <button type="button" data-ped-tab="table" aria-pressed="false" aria-controls="ped-table-panel">표</button>
+  <button type="button" data-ped-tab="past" aria-pressed="true" aria-controls="ped-past-panel">족보 50</button>
+  <button type="button" data-ped-tab="quiz" aria-pressed="false" aria-controls="ped-quiz-panel">매칭 문제</button>
+  <button type="button" data-ped-tab="table" aria-pressed="false" aria-controls="ped-table-panel">암기표</button>
 </nav>
-<section id="ped-past-panel" hidden></section><section id="ped-quiz-panel"></section>
+<section id="ped-past-panel"></section><section id="ped-quiz-panel" hidden></section>
 <section id="ped-table-panel" hidden>
 <div class="summary-card">
   <div class="summary-title">
@@ -414,6 +414,7 @@ if (root) {
     btn.onclick = () => setActiveTab(btn.dataset.pedTab);
   });
 
+  document.querySelector('[data-subject="pediatrics"]')?.addEventListener('click',()=>setActiveTab('past'));
   mountExam($('#ped-past-panel'));
   const matching = mountPediatricsMatching(quizPanel, PEDIATRICS_TOPICS, {
     onJumpToTable(topicNum) {
