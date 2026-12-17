@@ -235,22 +235,27 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
       }
 
       // 일반 표: 첫 열(col0) ↔ 나머지 열(col1..N) 매칭
+      // 단, 29:1(22기말 선지 점검)은 문항 번호 대신 '바꿔 낸 표현·단서'(col1) ↔ '대조 기준'(col2)으로 매칭
+      const keyCol = tableKey === '29:1' ? 1 : 0;
+      const valStartCol = tableKey === '29:1' ? 2 : 1;
+
       const validRows = rows
         .map((row, rIdx) => {
-          const term = String(row[0] ?? '').trim();
+          const rawCol0 = String(row[0] ?? '').trim();
+          const term = String(row[keyCol] ?? '').trim();
           const pairs = [];
-          for (let c = 1; c < headers.length; c++) {
+          for (let c = valStartCol; c < headers.length; c++) {
             const v = String(row[c] ?? '').trim();
             if (v) pairs.push({ label: headers[c], value: v });
           }
           const combined = pairs
-            .map(p => (headers.length > 2 ? `${p.label}: ${p.value}` : p.value))
+            .map(p => (headers.length - valStartCol > 1 ? `${p.label}: ${p.value}` : p.value))
             .join('\n');
-          return { rIdx, term, pairs, combined };
+          return { rIdx, rawCol0, term, pairs, combined };
         })
         .filter(item => {
           if (!item.term || !item.pairs.length) return false;
-          if (topic.num === '29' && item.term === '17') return false; // 미복원 문항 제외
+          if (topic.num === '29' && item.rawCol0 === '17') return false; // 미복원 문항 제외
           return true;
         });
 
@@ -258,13 +263,12 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
       const uniqueDescs = [...new Set(validRows.map(r => r.combined))];
       if (uniqueTerms.length < 2 || uniqueDescs.length < 2) return;
 
-      const col0Name = headers[0] || '항목';
+      const col0Name = headers[keyCol] || '항목';
 
-      validRows.forEach(item => {
-        const id = `${topic.num}-t${tIdx}-r${item.rIdx}-${direction}`;
-        const isPast = isPastExamRow(topic.num, tIdx, item.term);
-
-        if (direction === 'desc2term') {
+      if (direction === 'desc2term') {
+        validRows.forEach(item => {
+          const id = `${topic.num}-t${tIdx}-r${item.rIdx}-${direction}`;
+          const isPast = isPastExamRow(topic.num, tIdx, item.rawCol0);
           const distractors = uniqueTerms.filter(t => cleanText(t) !== cleanText(item.term));
           if (!distractors.length) return;
           items.push({
@@ -283,27 +287,54 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
             explanation: `${item.term}\n${item.combined}`,
             notes: topic.notes || []
           });
-        } else {
-          const distractors = uniqueDescs.filter(d => cleanText(d) !== cleanText(item.combined));
+        });
+      } else {
+        // 같은 term(예: 01번 표의 4개월 2행)은 하나로 묶어 동일 항목의 다른 설명이 오답 선지로 나오지 않게 방지
+        const grouped = new Map();
+        validRows.forEach(item => {
+          const k = cleanText(item.term);
+          if (!grouped.has(k)) {
+            grouped.set(k, {
+              rIdx: item.rIdx,
+              rawCol0: item.rawCol0,
+              term: item.term,
+              isPast: isPastExamRow(topic.num, tIdx, item.rawCol0),
+              descs: [item.combined]
+            });
+          } else {
+            const g = grouped.get(k);
+            if (!g.descs.includes(item.combined)) g.descs.push(item.combined);
+            if (isPastExamRow(topic.num, tIdx, item.rawCol0)) g.isPast = true;
+          }
+        });
+
+        const groupList = [...grouped.values()];
+        groupList.forEach(g => {
+          const answerText = g.descs.join('\n');
+          const distractors = groupList
+            .filter(other => cleanText(other.term) !== cleanText(g.term))
+            .map(other => other.descs.join('\n'))
+            .filter(d => cleanText(d) !== cleanText(answerText));
           if (!distractors.length) return;
+          const id = `${topic.num}-t${tIdx}-r${g.rIdx}-${direction}`;
           items.push({
             id,
-            isPast,
+            isPast: g.isPast,
             topicNum: topic.num,
             topicTitle: topic.title,
             chapter: topic.chapter,
             chapterDetail: topic.chapterDetail,
             tableCaption: tb.caption || '',
             questionText: `다음 [${col0Name}]에 해당하는 설명은?`,
-            clueLines: [{ label: col0Name, value: item.term }],
-            answer: item.combined,
-            distractorPool: distractors,
+            clueLines: [{ label: col0Name, value: g.term }],
+            answer: answerText,
+            distractorPool: [...new Set(distractors)],
             maxChoices: Math.min(4, distractors.length + 1),
-            explanation: `${item.term}\n${item.combined}`,
+            explanation: `${g.term}\n${answerText}`,
             notes: topic.notes || []
           });
-        }
-      });
+        });
+      }
     });
   }
 
