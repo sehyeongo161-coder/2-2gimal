@@ -174,6 +174,35 @@ textarea.apple-ime-answer:focus-visible{outline:3px solid #8cb7ed;outline-offset
 .sanghan-mode-nav{display:flex;gap:6px;background:#e9eff8;border:1px solid #dbe5f2;border-radius:13px;padding:5px;margin-bottom:18px}
 .sanghan-mode-nav button{flex:1;border:0;background:transparent;color:#667992;font-size:16px;font-weight:750;border-radius:9px;min-height:46px}
 .sanghan-mode-nav button[aria-pressed="true"]{background:#fff;color:#244d83;box-shadow:0 2px 7px #244d8310}
+.exam-remaining-box{margin:0 6px 12px;padding:10px 11px;border-radius:11px;background:#eef5ff;border:1px solid #cfe0f6}
+.exam-remaining-box.is-all-done{background:#f3f6fa;border-color:#dde5ef;color:#5f7086}
+.exam-rem-head{font-size:12px;font-weight:780;color:#244d83;margin-bottom:6px}
+.exam-remaining-box.is-all-done .exam-rem-head{margin-bottom:0;color:#5f7086}
+.exam-rem-list{display:grid;gap:5px}
+.exam-rem-item{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:0;padding:7px 9px;border-radius:8px;border:1px solid #c9ddf6;background:#fff;text-align:left}
+.exam-rem-item:hover{background:#f5f9ff}
+.exam-rem-name{font-size:13px;font-weight:800;color:#1b385d}
+.exam-rem-meta{font-size:11px;color:#546c8a;font-weight:600}
+.exam-rem-meta b{color:#1f57a8}
+.subject-button{flex-direction:column;align-items:stretch;gap:3px;padding:9px 11px}
+.subject-button .subj-top{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%}
+.subject-button .subj-name{font-size:14px;font-weight:720;white-space:nowrap}
+.subject-button .subj-bottom{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;min-width:0}
+.subject-button .subj-date{font-size:11px;font-weight:650;color:#627792;white-space:nowrap}
+.subject-button .subj-desc{font-size:10.5px;color:#97a4b5;font-weight:580;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subject-button .subj-status{flex:none;font-size:10.5px;font-weight:800;padding:2px 6px;border-radius:6px;line-height:1.25}
+.subject-button .subj-status.is-upcoming{background:#244d83;color:#fff}
+.subject-button .subj-status.is-live{background:#d97706;color:#fff}
+.subject-button .subj-status.is-done{background:#fde8e8;color:#c23b3b;border:1px solid #f4c2c2}
+.subject-button.is-exam-upcoming{border-left:3px solid #244d83;background:#f7fbff}
+.subject-button.is-exam-upcoming[aria-pressed=true]{background:#e6f1fe}
+.subject-button.is-exam-upcoming .subj-date{color:#214f8a}
+.subject-button.is-exam-done{background:#fff7f7;opacity:.76}
+.subject-button.is-exam-done:hover:not(:disabled){background:#ffefef;opacity:.92}
+.subject-button.is-exam-done .subj-name{color:#a83b3b;text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:#d94848}
+.subject-button.is-exam-done .subj-date{color:#b56b6b;text-decoration:line-through;text-decoration-color:#dc8a8a}
+.subject-button.is-exam-done[aria-pressed=true]{background:#ffeaea;opacity:1;box-shadow:inset 0 0 0 1.5px #e39a9a}
+@media(max-width:850px){.exam-remaining-box{display:none}.subject-button{min-width:128px;align-items:flex-start}.subject-button .subj-desc{display:none}}
 </style>
 <link rel="stylesheet" href="./neuro-matching.css?v=20261209-order-6">
 </head>
@@ -277,6 +306,7 @@ textarea.apple-ime-answer:focus-visible{outline:3px solid #8cb7ed;outline-offset
 <script type="module" src="./yangjin-review.js?v=20261214-ecg3"></script>
 <script type="module" src="./obgyn-final.js?v=20261216-3"></script>
 <script type="module" src="./pediatrics-final.js?v=20261217-5"></script>
+<script type="module" src="./exam-schedule.js?v=20261217-1"></script>
 </body>
 </html>
 
