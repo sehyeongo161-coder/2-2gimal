@@ -93,12 +93,120 @@ export function isPastExamRow(topicNum, tableIdx, col0Text) {
 // 비교표(열 헤더를 고르는 표) 지정: `${topic.num}:${tableIdx}`
 const COMPARE_TABLES = new Set([
   '03:0', // REM 수면 vs NREM 수면
-  '04:0', // 여아 vs 남아
   '11:0', // 구루병 vs 괴혈병
   '12:1', // Marasmus vs Kwashiorkor
   '16:0', // 보법 vs 사법 vs 조법
   '24:0'  // Apgar 0점 vs 1점 vs 2점
 ]);
+
+// 자동 생성 시 거저주기/어색한 문제가 되는 표는 실전 암기형 객관식 문항으로 직접 정의
+const CUSTOM_TABLE_QUESTIONS = {
+  '04:0': [
+    {
+      idSuffix: 'menarche',
+      isPast: true,
+      questionText: '여아에서 초경이 주로 나타나는 성 성숙도(SMR) 단계는?',
+      clueLines: [{ label: '여아 생식 기능', value: '초경 시기 (SMR 단계)' }],
+      answer: 'SMR 4',
+      distractorPool: ['SMR 1', 'SMR 2', 'SMR 3', 'SMR 5'],
+      explanation: '여아의 초경은 주로 SMR 4에서 나타납니다. (남아 사정은 SMR 3)'
+    },
+    {
+      idSuffix: 'ejaculation',
+      isPast: true,
+      questionText: '남아에서 사정이 시작되는 성 성숙도(SMR) 단계는?',
+      clueLines: [{ label: '남아 생식 기능', value: '사정 시기 (SMR 단계)' }],
+      answer: 'SMR 3',
+      distractorPool: ['SMR 1', 'SMR 2', 'SMR 4', 'SMR 5'],
+      explanation: '남아의 사정은 SMR 3에서 나타납니다. (여아 초경은 주로 SMR 4)'
+    },
+    {
+      idSuffix: 'female-phv',
+      isPast: true,
+      questionText: '여아의 최대 신장 성장속도(PHV)가 시작되는 시기는?',
+      clueLines: [{ label: '여아 PHV', value: '최대 신장 성장속도 시작 시점' }],
+      answer: 'SMR 2가 끝난 후 시작',
+      distractorPool: ['SMR 1 시작 직후', 'SMR 3가 끝난 후 시작', 'SMR 4', 'SMR 5'],
+      explanation: '여아 PHV는 SMR 2가 끝난 후 시작합니다. (남아 PHV는 SMR 4)'
+    },
+    {
+      idSuffix: 'male-phv',
+      isPast: true,
+      questionText: '남아의 최대 신장 성장속도(PHV)에 해당하는 성 성숙도 단계는?',
+      clueLines: [{ label: '남아 PHV', value: '최대 신장 성장속도 시기' }],
+      answer: 'SMR 4',
+      distractorPool: ['SMR 1', 'SMR 2', 'SMR 3', 'SMR 5'],
+      explanation: '남아 PHV는 SMR 4입니다. (여아 PHV는 SMR 2가 끝난 후 시작)'
+    },
+    {
+      idSuffix: 'female-spurt',
+      isPast: true,
+      questionText: '여아의 신장 급증 시기와 평균 연령은?',
+      clueLines: [{ label: '여아 신장 급증', value: '연령 구간 및 평균' }],
+      answer: '10~13세, 평균 12세',
+      distractorPool: ['12.5~15세, 평균 14세', '8~11세, 평균 10세', '11~14세, 평균 13세'],
+      explanation: '여아 신장 급증: 10~13세(평균 12세) / 남아: 12.5~15세(평균 14세)'
+    },
+    {
+      idSuffix: 'male-spurt',
+      isPast: true,
+      questionText: '남아의 신장 급증 시기와 평균 연령은?',
+      clueLines: [{ label: '남아 신장 급증', value: '연령 구간 및 평균' }],
+      answer: '12.5~15세, 평균 14세',
+      distractorPool: ['10~13세, 평균 12세', '11~13.5세, 평균 12.5세', '14~17세, 평균 15.5세'],
+      explanation: '남아 신장 급증: 12.5~15세(평균 14세) / 여아: 10~13세(평균 12세)'
+    },
+    {
+      idSuffix: 'female-vel',
+      isPast: false,
+      questionText: '여아의 청소년기 연간 최대 신장 성장 속도는?',
+      clueLines: [{ label: '여아 성장 속도', value: '연간 최대 성장 속도' }],
+      answer: '평균 9 cm',
+      distractorPool: ['평균 7 cm', '평균 8 cm', '평균 10 cm', '평균 12 cm'],
+      explanation: '연간 최대 신장 성장 속도: 여아 평균 9 cm / 남아 평균 10 cm'
+    },
+    {
+      idSuffix: 'male-vel',
+      isPast: false,
+      questionText: '남아의 청소년기 연간 최대 신장 성장 속도는?',
+      clueLines: [{ label: '남아 성장 속도', value: '연간 최대 성장 속도' }],
+      answer: '평균 10 cm',
+      distractorPool: ['평균 8 cm', '평균 9 cm', '평균 11 cm', '평균 12 cm'],
+      explanation: '연간 최대 신장 성장 속도: 남아 평균 10 cm / 여아 평균 9 cm'
+    },
+    {
+      idSuffix: 'female-tanner',
+      isPast: true,
+      questionText: '여아의 Tanner 성 성숙도 평가 기준은?',
+      clueLines: [{ label: '여아 Tanner 평가', value: '성 성숙도 평가 항목' }],
+      answer: '유방 발달과 음모',
+      distractorPool: ['성기 변화와 음모', '유방 발달과 초경', '음모와 액모'],
+      explanation: 'Tanner 평가: 여아는 유방 발달과 음모, 남아는 성기 변화와 음모(음모는 남녀 공통)'
+    },
+    {
+      idSuffix: 'male-tanner',
+      isPast: true,
+      questionText: '남아의 Tanner 성 성숙도 평가 기준은?',
+      clueLines: [{ label: '남아 Tanner 평가', value: '성 성숙도 평가 항목' }],
+      answer: '성기 변화와 음모',
+      distractorPool: ['유방 발달과 음모', '고환 용적과 사정', '음모와 변성기'],
+      explanation: 'Tanner 평가: 남아는 성기 변화와 음모, 여아는 유방 발달과 음모(음모는 남녀 공통)'
+    },
+    {
+      idSuffix: 'spurt-order',
+      isPast: false,
+      questionText: '청소년기 신체 부위별 성장 급증 순서로 옳은 것은?',
+      clueLines: [{ label: '성장 급증 순서', value: '원위부 → 근위부 순' }],
+      answer: '손발 → 팔·다리 → 몸통·가슴',
+      distractorPool: [
+        '몸통·가슴 → 팔·다리 → 손발',
+        '팔·다리 → 손발 → 몸통·가슴',
+        '손발 → 몸통·가슴 → 팔·다리'
+      ],
+      explanation: '성장 급증 순서: 손발 → 팔·다리 → 몸통·가슴 (SMR 1은 사춘기 전, SMR 5는 성인 단계)'
+    }
+  ]
+};
 
 // 중복/매칭 부적합 표 제외
 const SKIP_TABLES = new Set([
@@ -182,6 +290,28 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
     (topic.tables || []).forEach((tb, tIdx) => {
       const tableKey = `${topic.num}:${tIdx}`;
       if (SKIP_TABLES.has(tableKey)) return;
+
+      if (CUSTOM_TABLE_QUESTIONS[tableKey]) {
+        CUSTOM_TABLE_QUESTIONS[tableKey].forEach(cq => {
+          items.push({
+            id: `${topic.num}-t${tIdx}-${cq.idSuffix}-${direction}`,
+            isPast: cq.isPast,
+            topicNum: topic.num,
+            topicTitle: topic.title,
+            chapter: topic.chapter,
+            chapterDetail: topic.chapterDetail,
+            tableCaption: tb.caption || '',
+            questionText: cq.questionText,
+            clueLines: cq.clueLines,
+            answer: cq.answer,
+            distractorPool: cq.distractorPool,
+            maxChoices: Math.min(4, cq.distractorPool.length + 1),
+            explanation: cq.explanation,
+            notes: topic.notes || []
+          });
+        });
+        return;
+      }
 
       const effectiveTb = ATOMIC_TABLE_OVERRIDES[tableKey] || tb;
       const headers = effectiveTb.headers || [];
