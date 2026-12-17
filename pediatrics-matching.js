@@ -448,6 +448,10 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
 .ped-quiz-footer{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:22px;margin-top:14px;font-size:13px;color:#4d6684;flex-wrap:wrap}
 .ped-quiz-exp{white-space:pre-line}
 .ped-quiz-note{margin-top:10px;padding:10px 13px;border-radius:9px;background:#f1f6fd;border-left:3px solid #3c70b2;color:#214f8a;font-size:13px;line-height:1.7}
+.ped-quiz-banner{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 6px;padding:13px 16px;border-radius:12px;border:1px solid #96d1ab;background:#eaf7ee;color:#1d5e39;font-size:14px;font-weight:750;line-height:1.55}
+.ped-quiz-banner.is-retry{border-color:#f0c38e;background:#fff6ea;color:#934d0d}
+.ped-quiz-banner-actions{display:flex;align-items:center;gap:6px;flex:none}
+.ped-quiz-banner-actions button{min-height:32px;padding:4px 10px;font-size:12px;font-weight:750;border-radius:8px}
 @media(max-width:650px){
   .ped-quiz-card{padding:18px 14px}
   .ped-quiz-choices{grid-template-columns:1fr}
@@ -499,6 +503,13 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       <button class="summary-action" type="button" data-pq="reset" title="현재 범위 처음부터 다시 시작">↺ 새로고침</button>
     </div>
   </div>
+  <div class="ped-quiz-banner" data-pq="banner" role="status" aria-live="polite" hidden>
+    <span data-pq="banner-text"></span>
+    <div class="ped-quiz-banner-actions">
+      <button type="button" data-pq="banner-full-reset" hidden>전체 처음부터</button>
+      <button type="button" data-pq="banner-close">닫기</button>
+    </div>
+  </div>
   <div data-pq="body">
     <nav class="bj-number-strip" data-pq="numbers" aria-label="소아과 매칭 문제 번호 바로가기"></nav>
     <div class="question-head">
@@ -538,13 +549,21 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
   let currentChoices = [];
   let graded = false;
   let transitionMsg = '';
+  let bannerInfo = null; // { text: string, isRetry: boolean }
 
   function advanceIfFinished() {
     const ids = state.order;
     const allDone = ids.length > 0 && ids.every(id => Object.hasOwn(state.results, id));
     if (!allDone) return false;
 
+    const total = ids.length;
+    const correctCount = ids.filter(id => state.results[id] === true).length;
+    const pct = Math.round((correctCount / total) * 100);
     const wrong = ids.filter(id => state.results[id] === false);
+    const finishedLabel = state.phase === 'retry'
+      ? `${state.set}세트 오답 ${state.round}회차`
+      : `${state.set}세트`;
+
     if (wrong.length) {
       state.phase = 'retry';
       state.round = (state.round || 1) + 1;
@@ -554,7 +573,11 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       state.selected = {};
       state.optionOrders = {};
       state.position = state.order[0];
-      transitionMsg = `오답 ${wrong.length}문항 다시 학습 (${state.round}회차)`;
+      transitionMsg = `${finishedLabel} 완료 (${correctCount}/${total}, ${pct}%) · 오답 ${wrong.length}문항 다시 학습`;
+      bannerInfo = {
+        text: `${finishedLabel}가 끝났습니다! (정답 ${correctCount}/${total} · ${pct}%) — 틀린 ${wrong.length}문항을 초기화해 다시 시작합니다.`,
+        isRetry: true
+      };
     } else {
       state.set = (state.set || 1) + 1;
       state.phase = 'main';
@@ -566,7 +589,11 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       state.selected = {};
       state.optionOrders = {};
       state.position = state.order[0] || null;
-      transitionMsg = `모두 정답! ${state.set}세트를 시작합니다.`;
+      transitionMsg = `${finishedLabel} 모두 정답! (${total}/${total}) · ${state.set}세트로 초기화됨`;
+      bannerInfo = {
+        text: `🎉 ${finishedLabel} 완료! (${total}/${total} 모두 정답) — 문제를 초기화하고 ${state.set}세트를 시작합니다.`,
+        isRetry: false
+      };
     }
     persist();
     return true;
@@ -621,8 +648,13 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
       else if (picked !== undefined && cleanText(val) === cleanText(picked)) btn.classList.add('is-wrong');
     });
 
+    const allDoneNow = state.order.length > 0 && state.order.every(id => Object.hasOwn(state.results, id));
+    const hasWrongNow = state.order.some(id => state.results[id] === false);
     $('reveal').hidden = true;
     $('next').hidden = false;
+    $('next').textContent = allDoneNow
+      ? (hasWrongNow ? '세트 완료 · 오답 다시 풀기 →' : '세트 완료 · 초기화 →')
+      : '다음 문제 →';
     $('feedback').hidden = false;
     $('verdict').className = isCorrect ? 'feedback-good' : 'feedback-bad';
     $('verdict').textContent = isCorrect
@@ -740,14 +772,26 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
 
     $('feedback').hidden = true;
     $('next').hidden = true;
+    $('next').textContent = '다음 문제 →';
     $('reveal').hidden = false;
     $('transition').textContent = transitionMsg;
+
+    const bannerEl = $('banner');
+    if (bannerInfo) {
+      bannerEl.hidden = false;
+      bannerEl.className = 'ped-quiz-banner' + (bannerInfo.isRetry ? ' is-retry' : '');
+      $('banner-text').textContent = bannerInfo.text;
+      $('banner-full-reset').hidden = !bannerInfo.isRetry;
+    } else {
+      bannerEl.hidden = true;
+    }
 
     if (graded) showResult();
   }
 
   function goNext() {
     transitionMsg = '';
+    bannerInfo = null;
     if (advanceIfFinished()) {
       render();
       scrollToQuestion();
@@ -768,6 +812,7 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
 
   function resetCurrentScope() {
     transitionMsg = '';
+    bannerInfo = null;
     state.phase = 'main';
     state.round = 1;
     state.retryIds = [];
@@ -838,6 +883,14 @@ export function mountPediatricsMatching(container, topics, { onJumpToTable } = {
   };
   $('reveal').onclick = () => grade('__reveal__');
   $('next').onclick = () => goNext();
+  $('banner-close').onclick = () => {
+    bannerInfo = null;
+    $('banner').hidden = true;
+  };
+  $('banner-full-reset').onclick = () => {
+    state.set = (state.set || 1) + 1;
+    resetCurrentScope();
+  };
   $('open-table').onclick = () => {
     if (currentItem && typeof onJumpToTable === 'function') {
       onJumpToTable(currentItem.topicNum);
