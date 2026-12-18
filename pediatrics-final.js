@@ -134,7 +134,7 @@ if (root) {
 }
 </style>
 <nav class="sanghan-mode-nav" aria-label="소아과학 학습 탭">
-  <button type="button" data-ped-tab="past" aria-pressed="true" aria-controls="ped-past-panel">족보 50</button>
+  <button type="button" data-ped-tab="past" aria-pressed="true" aria-controls="ped-past-panel">족보 58</button>
   <button type="button" data-ped-tab="quiz" aria-pressed="false" aria-controls="ped-quiz-panel">매칭 문제</button>
   <button type="button" data-ped-tab="table" aria-pressed="false" aria-controls="ped-table-panel">암기표</button>
 </nav>
@@ -454,7 +454,8 @@ const D=[
    2
   ],
   "ch": 3,
-  "note": "서답형 객관식 전환 · 소근육 순서표 기준"
+  "note": "서답형 객관식 전환 · 소근육 순서표 기준",
+  "ref": "모의고사 39번"
  },
  {
   "i": 1,
@@ -479,7 +480,8 @@ const D=[
    3
   ],
   "ch": 3,
-  "note": "서답형 객관식 전환"
+  "note": "서답형 객관식 전환",
+  "ref": "모의고사 40번"
  },
  {
   "i": 2,
@@ -499,7 +501,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 3
+  "ch": 3,
+  "ref": "모의고사 8번"
  },
  {
   "i": 3,
@@ -519,7 +522,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 3
+  "ch": 3,
+  "ref": "모의고사 9번"
  },
  {
   "i": 4,
@@ -539,7 +543,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 3
+  "ch": 3,
+  "ref": "모의고사 4번"
  },
  {
   "i": 5,
@@ -559,7 +564,8 @@ const D=[
   "key": [
    4
   ],
-  "ch": 3
+  "ch": 3,
+  "ref": "모의고사 3·38번"
  },
  {
   "i": 6,
@@ -579,7 +585,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 3
+  "ch": 3,
+  "ref": "모의고사 37번"
  },
  {
   "i": 7,
@@ -599,7 +606,8 @@ const D=[
    0
   ],
   "ch": 3,
-  "note": "복기 기반 · 음모 관련 선지 명확화"
+  "note": "복기 기반 · 음모 관련 선지 명확화",
+  "ref": "모의고사 5번"
  },
  {
   "i": 8,
@@ -619,7 +627,8 @@ const D=[
    2
   ],
   "ch": 4,
-  "note": "서답형 객관식 전환"
+  "note": "서답형 객관식 전환",
+  "ref": "모의고사 52번"
  },
  {
   "i": 9,
@@ -639,7 +648,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 11번"
  },
  {
   "i": 10,
@@ -661,7 +671,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 15번"
  },
  {
   "i": 11,
@@ -681,7 +692,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 41번"
  },
  {
   "i": 12,
@@ -701,7 +713,8 @@ const D=[
    2
   ],
   "ch": 5,
-  "note": "복기 발문 · 보기 보충"
+  "note": "복기 발문 · 보기 보충",
+  "ref": "모의고사 19번"
  },
  {
   "i": 13,
@@ -721,7 +734,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 44번"
  },
  {
   "i": 14,
@@ -741,7 +755,8 @@ const D=[
   "key": [
    3
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 23번"
  },
  {
   "i": 15,
@@ -761,7 +776,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 17번"
  },
  {
   "i": 16,
@@ -781,7 +797,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 12번"
  },
  {
   "i": 17,
@@ -801,7 +818,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 18번"
  },
  {
   "i": 18,
@@ -821,7 +839,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 45번"
  },
  {
   "i": 19,
@@ -841,7 +860,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 16번"
  },
  {
   "i": 20,
@@ -861,7 +881,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 13번"
  },
  {
   "i": 21,
@@ -881,7 +902,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 14번"
  },
  {
   "i": 22,
@@ -901,7 +923,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 42번"
  },
  {
   "i": 23,
@@ -921,7 +944,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 43번"
  },
  {
   "i": 24,
@@ -941,7 +965,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 20번"
  },
  {
   "i": 25,
@@ -961,7 +986,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 5
+  "ch": 5,
+  "ref": "모의고사 21번"
  },
  {
   "i": 26,
@@ -981,7 +1007,8 @@ const D=[
    1
   ],
   "ch": 6,
-  "note": "서답형 객관식 전환"
+  "note": "서답형 객관식 전환",
+  "ref": "소아 양생 강의 보충"
  },
  {
   "i": 27,
@@ -1001,7 +1028,8 @@ const D=[
    3
   ],
   "ch": 6,
-  "note": "서답형 객관식 전환"
+  "note": "서답형 객관식 전환",
+  "ref": "소아 양생 강의 보충"
  },
  {
   "i": 28,
@@ -1024,7 +1052,8 @@ const D=[
    3,
    4
   ],
-  "ch": 6
+  "ch": 6,
+  "ref": "소아 양생 강의 보충"
  },
  {
   "i": 29,
@@ -1047,7 +1076,8 @@ const D=[
    2,
    3
   ],
-  "ch": 6
+  "ch": 6,
+  "ref": "소아 양생 강의 보충"
  },
  {
   "i": 30,
@@ -1067,7 +1097,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 7
+  "ch": 7,
+  "ref": "모의고사 54번"
  },
  {
   "i": 31,
@@ -1092,7 +1123,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 7
+  "ch": 7,
+  "ref": "모의고사 24번"
  },
  {
   "i": 32,
@@ -1112,7 +1144,8 @@ const D=[
    0
   ],
   "ch": 7,
-  "note": "서답형 객관식 전환"
+  "note": "서답형 객관식 전환",
+  "ref": "모의고사 53번"
  },
  {
   "i": 33,
@@ -1132,7 +1165,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 7
+  "ch": 7,
+  "ref": "모의고사 22번"
  },
  {
   "i": 34,
@@ -1152,7 +1186,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 7
+  "ch": 7,
+  "ref": "모의고사 25번"
  },
  {
   "i": 35,
@@ -1172,7 +1207,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 26번"
  },
  {
   "i": 36,
@@ -1192,7 +1228,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 28번"
  },
  {
   "i": 37,
@@ -1212,7 +1249,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 33번"
  },
  {
   "i": 38,
@@ -1232,7 +1270,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 55번"
  },
  {
   "i": 39,
@@ -1252,7 +1291,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 51번"
  },
  {
   "i": 40,
@@ -1272,7 +1312,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 30번"
  },
  {
   "i": 41,
@@ -1292,7 +1333,8 @@ const D=[
   "key": [
    2
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 29번"
  },
  {
   "i": 42,
@@ -1312,7 +1354,8 @@ const D=[
    1
   ],
   "ch": 8,
-  "note": "복기 기반 · 조건과 선지 명확화"
+  "note": "복기 기반 · 조건과 선지 명확화",
+  "ref": "모의고사 31번"
  },
  {
   "i": 43,
@@ -1332,7 +1375,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 46번"
  },
  {
   "i": 44,
@@ -1352,7 +1396,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 49번"
  },
  {
   "i": 45,
@@ -1372,7 +1417,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 32번"
  },
  {
   "i": 46,
@@ -1392,7 +1438,8 @@ const D=[
   "key": [
    4
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 27번"
  },
  {
   "i": 47,
@@ -1412,7 +1459,8 @@ const D=[
   "key": [
    1
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 34번"
  },
  {
   "i": 48,
@@ -1432,7 +1480,8 @@ const D=[
   "key": [
    0
   ],
-  "ch": 8
+  "ch": 8,
+  "ref": "모의고사 48번"
  },
  {
   "i": 49,
@@ -1452,11 +1501,194 @@ const D=[
    0
   ],
   "ch": 8,
-  "note": "서답형 객관식 전환 · 복기 답 기준"
+  "note": "서답형 객관식 전환 · 복기 답 기준",
+  "ref": "모의고사 56번"
+ },
+ {
+  "i": 50,
+  "name": "22학번 중간 13번 · 21학번 중간 14번",
+  "ch": 8,
+  "stem": "이번 써머리 기준으로 신생아의 태변과 이행변에 대한 설명 중 옳지 않은 것은?",
+  "options": [
+   "태변은 출생 후 처음 보는 대변이다.",
+   "만삭아의 90% 이상은 첫 24시간 안에 태변을 본다.",
+   "태변은 암녹색이며 끈적인다.",
+   "출생 후 48시간이 지나야 비로소 태변 미배출에 따른 장폐색을 의심한다.",
+   "태변은 보통 생후 3~4일까지 보이고 이후 7일까지 녹갈색 이행변이 관찰된다."
+  ],
+  "key": [
+   3
+  ],
+  "ans": "출생 후 48시간이 지나야 비로소 태변 미배출에 따른 장폐색을 의심한다.",
+  "rest": [],
+  "why": "합본 241쪽은 태변을 24~36시간 내에 보지 않으면 장폐색을 의심한다고 설명합니다. 원복기의 다른 시기 표현은 이번 수업 기준에 맞췄습니다.",
+  "note": "두 학번 공통 · 시기 보기 보정",
+  "partial": false,
+  "ref": "모의고사 1·36번"
+ },
+ {
+  "i": 51,
+  "name": "22학번 중간 16번",
+  "ch": 3,
+  "stem": "소아의 수면에 관한 설명 중 옳은 것은?",
+  "options": [
+   "신생아의 하루 수면은 평균 8~10시간이다.",
+   "영아는 하루 6~8시간 정도 잔다.",
+   "REM 수면에서는 빠른 안구운동이 없고 근긴장이 증가한다.",
+   "악몽은 주로 NREM 수면과 관련된다.",
+   "야경증과 몽유병은 NREM 수면과 관련된다."
+  ],
+  "key": [
+   4
+  ],
+  "ans": "야경증과 몽유병은 NREM 수면과 관련된다.",
+  "rest": [],
+  "why": "제3장 6쪽 기준으로 신생아는 15~20시간, 영아는 14~16시간 잡니다. 악몽은 REM, 야경증·몽유병은 NREM입니다.",
+  "note": "출제 주제만 복원 · 강의 기반 재구성",
+  "partial": false,
+  "ref": "모의고사 2번"
+ },
+ {
+  "i": 52,
+  "name": "22학번 중간 21번",
+  "ch": 4,
+  "stem": "저신장과 익상경, 폐동맥판막협착이 관찰되는 남아의 핵형은 정상이다. 남녀 모두에게 나타나며 상염색체 우성으로 유전되는 이 질환은?",
+  "options": [
+   "터너증후군",
+   "다운증후군",
+   "누난증후군",
+   "클라인펠터증후군",
+   "취약 X 증후군"
+  ],
+  "key": [
+   2
+  ],
+  "ans": "누난증후군",
+  "rest": [],
+  "why": "제4장 41~42쪽에서 누난증후군은 정상 핵형, 저신장, 익상경, 선천 심장질환이 단서입니다. 터너증후군의 대표 핵형은 45,X입니다.",
+  "note": "복기 병명 기반 · 증례와 선지 재구성",
+  "partial": false,
+  "ref": "모의고사 6번"
+ },
+ {
+  "i": 53,
+  "name": "22학번 중간 22번",
+  "ch": 4,
+  "stem": "이번 강의자료를 기준으로 클라인펠터증후군에 대한 설명 중 옳지 않은 것은?",
+  "options": [
+   "대표적인 핵형은 47,XXY이다.",
+   "지적장애가 환자의 대부분에서 나타난다.",
+   "고환이 작은 경우가 있다.",
+   "여성형 유방이 나타날 수 있다.",
+   "이차 성징의 발달이 부족할 수 있다."
+  ],
+  "key": [
+   1
+  ],
+  "ans": "지적장애가 환자의 대부분에서 나타난다.",
+  "rest": [],
+  "why": "제4장 33쪽에서는 지적장애가 소수(약 10%)에서 나타난다고 설명합니다. 복기에는 ‘흔하다’라는 선지만 남아 있어 틀린 설명을 찾는 문제로 구성했습니다.",
+  "note": "원문 정오 방향 미상 · 강의 기준 재구성",
+  "partial": false,
+  "ref": "모의고사 7번"
+ },
+ {
+  "i": 54,
+  "name": "22학번 중간 주관식 · 발달 월령",
+  "ch": 3,
+  "stem": "연령별 발달표에서 다음 행동을 보이는 시기는 언제인가?",
+  "options": [
+   "28주",
+   "40주",
+   "12개월",
+   "15개월",
+   "18개월"
+  ],
+  "key": [
+   1
+  ],
+  "ans": "40주",
+  "rest": [
+   "혼자 앉고 기어 다니며 붙잡고 일어선다.",
+   "숨겨 놓은 장난감을 찾는다.",
+   "이름이나 별명을 부르면 반응한다."
+  ],
+  "why": "표 3-14의 40주에 해당합니다. 붙잡고 일어서기는 40주, 혼자 서기는 12개월입니다. 실제 시험의 월령은 복원되지 않았습니다.",
+  "note": "월령 미복원 · 표 3-14 변형 연습",
+  "partial": false,
+  "ref": "모의고사 10번"
+ },
+ {
+  "i": 55,
+  "name": "22학번 기말 29번",
+  "ch": 8,
+  "stem": "어깨 난산을 겪은 부당중량아에서 상완신경총 손상 외에 동반될 수 있는 손상과 그 결과를 수업자료에서 옳게 연결한 것은?",
+  "options": [
+   "횡격막신경 손상 — 횡격막 과긴장",
+   "횡격막신경 손상 — 횡격막 마비",
+   "상완신경총 손상 — 횡격막의 직접 마비",
+   "횡격막신경 손상 — 파악반사 소실",
+   "쇄골 골절 — 호르너증후군이 반드시 발생"
+  ],
+  "key": [
+   1
+  ],
+  "ans": "횡격막신경 손상 — 횡격막 마비",
+  "rest": [],
+  "why": "합본 292쪽에는 횡격막 마비를 동반한 횡격막신경 손상이 나옵니다. 원래 증례의 자세·반사가 불확실해 원문 정답은 보류하고 수업에 나온 손상으로 재구성했습니다.",
+  "note": "원문 정답 불명 · 수업 내 연관 문제",
+  "partial": true,
+  "ref": "모의고사 35번"
+ },
+ {
+  "i": 56,
+  "name": "21학번 기말 7번",
+  "ch": 8,
+  "stem": "신생아의 생리에 관한 설명 중 21학번 족보에서 정답으로 기록된 것은?",
+  "options": [
+   "면역혈청은 생후 4~6개월에 최소치가 된다.",
+   "무뇌아에게는 척수 반사도 없다.",
+   "프로트롬빈 시간은 생후 2~3일에 단축된다.",
+   "출생 후 혈당은 변동이 없다.",
+   "출생 시 연장된 프로트롬빈 시간은 생후 2~3일에 정상화된다."
+  ],
+  "key": [
+   0
+  ],
+  "ans": "면역혈청은 생후 4~6개월에 최소치가 된다.",
+  "rest": [],
+  "why": "면역혈청 4~6개월은 족보에 적힌 답이며 이번 강의에서 같은 문구는 확인되지 않았습니다. 합본 254쪽의 프로트롬빈 시간은 출생 시 정상 → 2~3일 연장 → 6~7일 정상입니다.",
+  "note": "족보 답 기준 · 보기 보충",
+  "partial": true,
+  "ref": "모의고사 47번"
+ },
+ {
+  "i": 57,
+  "name": "21학번 기말 12번",
+  "ch": 8,
+  "stem": "양수대량흡인증후군 문제에서 21학번 복기 답으로 기록된 태아의 입 안 또는 인두 소견은?",
+  "options": [
+   "우유 찌꺼기 모양의 백색 막",
+   "태지로 덮인 단단한 종괴",
+   "태변에 오염된 양수",
+   "잇몸의 작은 백색 낭종",
+   "비강 자극에 따른 일시적인 홍조"
+  ],
+  "key": [
+   2
+  ],
+  "ans": "태변에 오염된 양수",
+  "rest": [],
+  "why": "복기 답은 입 안이나 인두에 태변에 오염된 양수가 있다는 것입니다. 합본 289쪽에서는 태변 흡인을 언급합니다. 이 소견만으로 진단을 확정하는 문제는 아닙니다.",
+  "note": "족보 답 기준 · 선지 재구성",
+  "partial": true,
+  "ref": "모의고사 50번"
  }
-],root=host.attachShadow({mode:'open'}),$=s=>root.querySelector(s),key='ped-finals-2122-mc-v2',fresh=()=>({a:'',b:'',c:'',d:'',order:D.map(x=>x.i),idx:0,marks:{},draft:{},retry:null,done:false})
+],root=host.attachShadow({mode:'open'}),$=s=>root.querySelector(s),key='ped-finals-2122-mc-v2',fresh=()=>({a:'',b:'',c:'',d:'',scope:'',order:D.map(x=>x.i),idx:0,marks:{},draft:{},retry:null,done:false})
 let s=fresh(),volatile=false
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)||'{}'))}catch{}
+const missing=D.map(q=>q.i).filter(i=>!s.order.includes(i))
+if(missing.length){s.order.push(...missing);if(s.done&&!s.retry){s.done=false;s.idx=0}}
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{volatile=true}}
 const shuffle=arr=>{let a=arr.slice();for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const esc=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -1471,15 +1703,15 @@ h1{font-size:23px;letter-spacing:-.7px;margin:3px 0 14px}small,.note{font-size:1
 h2{font-size:clamp(18px,2.6vw,22px);margin:14px 0 16px;letter-spacing:-.4px;line-height:1.5}.choice{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:13px;margin:8px 0;font-size:15px;font-weight:500}.choice span{flex:none;background:#eff4fa;border-radius:6px;min-width:28px;text-align:center;padding:3px;font-weight:700}.choice:disabled{opacity:1}.sel{background:#edf5ff;border-color:#376bb1}.yes{background:#e5f7f1;border-color:#6fbbaa;color:#006858}.no{background:#fff0ed;color:#ae3027;border-color:#f3a89e}.primary{background:var(--ink);color:white;border-color:var(--ink)}.soft{background:#f3f7fb;padding:14px 16px;border-radius:10px;margin:12px 0;line-height:1.9}textarea{width:100%;resize:vertical;min-height:85px;margin-top:12px}.answer{background:#f5f9fd;padding:16px;margin:16px 0;border-radius:12px;border-left:4px solid #477ac1;scroll-margin:80px}.answer strong{display:block;color:#af2f26;font-size:17px;margin:5px 0}.answer p{margin:5px 0 12px}.foot{margin-top:20px}.foot button{min-height:44px}.count{font-weight:700;font-size:14px}details{margin:10px 0}summary{cursor:pointer;color:var(--ink)}#tools{margin-bottom:14px}#tools button{font-size:13px;padding:7px 11px}#result{font-size:32px;font-weight:800;color:var(--teal)}
 @media(max-width:540px){.group select{min-width:42%;padding:9px 6px}.wrap{padding-top:6px}h1{font-size:21px}.choice{padding:10px;gap:7px}.row{gap:6px}.foot button{padding:9px 11px}.card{border-radius:14px}}
 </style><div class="wrap"><div class="row spread"><span class="tag">본2-2　 /　소아과학</span><small id="mem">이 기기에 자동 저장</small></div><h1>21·22학번 족보 · 5지선다</h1>
-<div class="group">${[['학번','전체 학번','21학번','22학번'],['시험','중간 + 기말','중간','기말'],['단원','전체 단원','3장 발달','4장 유전','5장 영양','6장 소아 양생','7장 치료법','8장 신생아'],['유형','전체 유형','단일 선택','복수 선택']].map(([l,...o],i)=>'<select aria-label="'+l+'" id="'+('abcd'[i])+'">'+o.map((t,j)=>'<option value="'+(j?t:'')+'">'+t+'</option>').join('')+'</select>').join('')}</div>
+<div class="group"><select id="scope" aria-label="출제 범위"><option value="">전체 58문항</option><option value="new">추가 8문항</option><option value="main">일부 범위 3개 제외</option><option value="partial">일부 범위 3문항</option></select>${[['학번','전체 학번','21학번','22학번'],['시험','중간 + 기말','중간','기말'],['단원','전체 단원','3장 발달','4장 유전','5장 영양','6장 소아 양생','7장 치료법','8장 신생아'],['유형','전체 유형','단일 선택','복수 선택']].map(([l,...o],i)=>'<select aria-label="'+l+'" id="'+('abcd'[i])+'">'+o.map((t,j)=>'<option value="'+(j?t:'')+'">'+t+'</option>').join('')+'</select>').join('')}</div>
 <div class="row" id="tools"><button id="mix">⇄ 무작위</button><button id="seq">순서대로</button><button id="wrong">오답만 풀기</button><button id="clear">↻ 기록 초기화</button></div>
 <div class="row spread count" id="stats"></div><div class="track"><div id="bar"></div></div><nav id="nav" aria-label="문항 바로가기"></nav><section class="card" id="card"></section><div class="note foot">번호는 문항 모음 순서입니다. 원래 시험 번호는 문제 위에 표시됩니다. 복기에서 빠진 발문과 보기는 수업자료로 재구성했습니다. 복수 선택은 정답을 모두 골라야 맞습니다.</div></div>`
-const base=()=>s.order.filter(i=>{let q=D[i];return q.name.includes(s.a)&&q.name.includes(s.b)&&(!s.c||s.c[0]==q.ch)&&(!s.d||(s.d==='복수 선택')===(q.key.length>1))})
+const base=()=>s.order.filter(i=>{let q=D[i];return (!s.scope||(s.scope==='new'?i>=50:s.scope==='partial'?q.partial:!q.partial))&&q.name.includes(s.a)&&q.name.includes(s.b)&&(!s.c||s.c[0]==q.ch)&&(!s.d||(s.d==='복수 선택')===(q.key.length>1))})
 let list,q,dr
 const get=i=>s.draft[i]||(s.draft[i]={txt:'',choices:[],show:false,order:shuffle(D[i].options.map((_,j)=>j))})
 function draw(scroll=false){
 save();$('#mem').textContent=volatile?'현재 탭에서만 저장':'이 기기에 자동 저장'
-for(let k of 'abcd')$('#'+k).value=s[k]
+for(let k of ['a','b','c','d','scope'])$('#'+k).value=s[k]
 list=s.retry||base();let n=list.length,yes=list.filter(i=>s.marks[i]===1).length,no=list.filter(i=>s.marks[i]===-1).length,total=yes+no
 $('#wrong').textContent=s.retry?'전체로 돌아가기':'오답만 풀기 ('+no+')';$('#wrong').disabled=!s.retry&&!no
 $('#stats').innerHTML='<span>'+(s.retry?'오답 복습　':'')+total+' / '+n+' 채점</span><span>정답 '+yes+'　오답 '+no+'　남음 '+(n-total)+'</span>'
@@ -1487,11 +1719,11 @@ $('#bar').style.width=(n?100*total/n:0)+'%'
 $('#nav').innerHTML=list.map((i,j)=>'<button data-j="'+j+'" aria-current="'+(j===s.idx&&!s.done)+'" class="'+(s.marks[i]===1?'yes':s.marks[i]?'no':'')+'">'+(i+1)+'</button>').join('')
 const cur=$('[aria-current=true]');if(cur)$('#nav').scrollLeft=cur.offsetLeft-$('#nav').offsetLeft-$('#nav').clientWidth/2
 let c=$('#card');q=null
-if(!n){c.innerHTML='<h2>조건에 맞는 문제가 없습니다.</h2><button data-do="all">전체 50문항 보기</button>';return}
+if(!n){c.innerHTML='<h2>조건에 맞는 문제가 없습니다.</h2><button data-do="all">전체 58문항 보기</button>';return}
 if(s.done){c.innerHTML='<span class="tag">풀이 결과</span><div id="result">'+yes+' / '+n+'</div><p>정답 '+yes+'개 · 오답 '+no+'개 · 미채점 '+(n-total)+'개</p><div class="row">'+(no?'<button data-do="retry" class="primary">오답 '+no+'개 다시 풀기</button>':'')+'<button data-do="again">이 세트 다시 풀기</button><button data-do="back">문항 보기</button></div>';return}
 q=D[list[s.idx]];dr=get(q.i);const m=s.marks[q.i],multi=q.key.length>1
 c.innerHTML=`<div class="row spread"><span class="tag">${q.name}</span><small>${s.idx+1} / ${n}　·　${multi?'복수 선택':'단일 선택'}</small></div>
-${q.note?'<div class="note">'+q.note+'</div>':''}<h2>${q.stem}</h2>
+<div class="note">${q.partial?'<b style="color:#a34a0b">일부 범위 · </b>':''}${q.ref}</div>${q.note?'<div class="note">'+q.note+'</div>':''}<h2>${q.stem}</h2>
 ${q.rest.length?'<div class="soft">'+q.rest.join('<br>')+'</div>':''}
 ${dr.order.map((v,j)=>'<button class="choice '+(dr.show?q.key.includes(v)?'yes':dr.choices.includes(v)?'no':'':dr.choices.includes(v)?'sel':'')+'" data-v="'+v+'" aria-pressed="'+dr.choices.includes(v)+'" '+(dr.show?'disabled':'')+'><span>'+(j+1)+'</span>'+q.options[v]+(dr.show&&q.key.includes(v)?'　✓':'')+'</button>').join('')}
 ${dr.show?`<div class="answer" aria-live="polite"><b>${m===1?'정답입니다':'오답입니다'}</b><strong>정답 ${dr.order.map((v,i)=>q.key.includes(v)?'①②③④⑤'[i]:'').join(' ')}　${q.ans}</strong><p>${q.why}</p></div>`:''}
@@ -1502,7 +1734,7 @@ save()
 function go(j){s.idx=j;s.done=false;draw(true)}
 function reset(i){delete s.marks[i];delete s.draft[i]}
 function retry(){let ids=list.filter(i=>s.marks[i]===-1);if(!ids.length)return;s.retry=ids;ids.forEach(reset);go(0)}
-for(let k of 'abcd')$('#'+k).onchange=e=>{s[k]=e.target.value;s.retry=null;s.done=false;s.idx=0;draw()}
+for(let k of ['a','b','c','d','scope'])$('#'+k).onchange=e=>{s[k]=e.target.value;s.retry=null;s.done=false;s.idx=0;draw()}
 $('#mix').onclick=()=>{if(s.retry)s.retry=shuffle(s.retry);else s.order=shuffle(s.order);go(0)}
 $('#seq').onclick=()=>{if(s.retry)s.retry.sort((a,b)=>a-b);else s.order=D.map(x=>x.i);go(0)}
 $('#wrong').onclick=()=>{if(s.retry){s.retry=null;go(0)}else retry()}
@@ -1513,7 +1745,7 @@ let b=e.target.closest('button');if(!b||b.disabled)return;let {j,v,do:act}=b.dat
 if(j!=null)return go(+j)
 if(v!=null){v=+v;dr.choices=q.key.length===1?[v]:dr.choices.includes(v)?dr.choices.filter(x=>x!==v):[...dr.choices,v];draw();return}
 if(!act)return
-if(act==='all'){Object.assign(s,{a:'',b:'',c:'',d:'',retry:null});return go(0)}
+if(act==='all'){Object.assign(s,{a:'',b:'',c:'',d:'',scope:'',retry:null});return go(0)}
 if(act==='retry')return retry()
 if(act==='again'){list.forEach(reset);return go(0)}
 if(act==='back')return go(0)
