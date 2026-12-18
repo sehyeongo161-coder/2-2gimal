@@ -473,6 +473,129 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
       const tableKey = `${topic.num}:${tIdx}`;
       if (SKIP_TABLES.has(tableKey)) return;
 
+      // 09:1 수용성 비타민 요약표: (1) 성분명↔비타민 번호, (2) 결핍증·단서↔비타민 번호, (3) 결핍증·단서↔성분명 으로 분리 출제
+      if (tableKey === '09:1') {
+        const vitRows = (tb.rows || []).filter(r => r && r.length >= 3);
+        const allNums = vitRows.map(r => String(r[0]).trim());
+        const allNames = vitRows.map(r => String(r[1]).trim());
+        const allDefs = vitRows.map(r => String(r[2]).trim());
+
+        vitRows.forEach((r, rIdx) => {
+          const num = String(r[0]).trim();
+          const name = String(r[1]).trim();
+          const def = String(r[2]).trim();
+          const isPast = isPastExamRow(topic.num, tIdx, num);
+          const exp = `비타민 ${num} (${name}) · 결핍증: ${def}`;
+
+          if (direction === 'desc2term') {
+            // 1) 성분명 → 비타민 번호
+            items.push({
+              id: `09-t1-r${rIdx}-name2num-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '성분명 ↔ 비타민 번호',
+              questionText: '다음 성분명에 해당하는 비타민 번호는?',
+              clueLines: [{ label: '성분명', value: name }],
+              answer: num,
+              distractorPool: allNums.filter(x => x !== num),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            // 2) 결핍증·단서 → 비타민 번호
+            items.push({
+              id: `09-t1-r${rIdx}-def2num-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '결핍증·단서 → 비타민 번호',
+              questionText: '다음 결핍증·단서에 해당하는 비타민 번호는?',
+              clueLines: [{ label: '결핍증·단서', value: def }],
+              answer: num,
+              distractorPool: allNums.filter(x => x !== num),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            // 3) 결핍증·단서 → 성분명
+            items.push({
+              id: `09-t1-r${rIdx}-def2name-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '결핍증·단서 → 성분명',
+              questionText: '다음 결핍증·단서에 해당하는 비타민 성분명은?',
+              clueLines: [{ label: '결핍증·단서', value: def }],
+              answer: name,
+              distractorPool: allNames.filter(x => x !== name),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+          } else {
+            // 1) 비타민 번호 → 성분명
+            items.push({
+              id: `09-t1-r${rIdx}-num2name-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '비타민 번호 ↔ 성분명',
+              questionText: '다음 비타민 번호에 해당하는 성분명은?',
+              clueLines: [{ label: '비타민 번호', value: num }],
+              answer: name,
+              distractorPool: allNames.filter(x => x !== name),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            // 2) 비타민 번호 → 결핍증·단서
+            items.push({
+              id: `09-t1-r${rIdx}-num2def-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '비타민 번호 → 결핍증·단서',
+              questionText: '다음 비타민 번호의 결핍증·단서는?',
+              clueLines: [{ label: '비타민 번호', value: num }],
+              answer: def,
+              distractorPool: allDefs.filter(x => x !== def),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            // 3) 성분명 → 결핍증·단서
+            items.push({
+              id: `09-t1-r${rIdx}-name2def-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '성분명 → 결핍증·단서',
+              questionText: '다음 비타민 성분명의 결핍증·단서는?',
+              clueLines: [{ label: '성분명', value: name }],
+              answer: def,
+              distractorPool: allDefs.filter(x => x !== def),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+          }
+        });
+        return;
+      }
+
       if (CUSTOM_TABLE_QUESTIONS[tableKey]) {
         CUSTOM_TABLE_QUESTIONS[tableKey].forEach(cq => {
           items.push({
