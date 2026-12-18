@@ -596,6 +596,252 @@ export function buildMatchingPool(topics, direction = 'desc2term') {
         return;
       }
 
+      // 19:0 신생아 피부 병변: (1) 영어↔한글, (2) 감별 단서↔한글, (3) 감별 단서↔영어 로 분리 출제
+      if (tableKey === '19:0') {
+        const skinRows = (tb.rows || []).filter(r => r && r.length >= 3);
+        const allKo = skinRows.map(r => String(r[0]).trim());
+        const allEn = skinRows.map(r => String(r[1]).trim());
+        const allDesc = skinRows.map(r => String(r[2]).trim());
+
+        skinRows.forEach((r, rIdx) => {
+          const ko = String(r[0]).trim();
+          const en = String(r[1]).trim();
+          const desc = String(r[2]).trim();
+          const isPast = isPastExamRow(topic.num, tIdx, ko);
+          const exp = `${ko} (${en})\n${desc}`;
+
+          if (direction === 'desc2term') {
+            items.push({
+              id: `19-t0-r${rIdx}-en2ko-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '영어 선지 ↔ 한글 병변명',
+              questionText: '다음 영어 병변명에 해당하는 한글 명칭은?',
+              clueLines: [{ label: '영어 선지', value: en }],
+              answer: ko,
+              distractorPool: allKo.filter(x => x !== ko),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            items.push({
+              id: `19-t0-r${rIdx}-desc2ko-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '감별 단서 → 한글 병변명',
+              questionText: '다음 감별 단서에 해당하는 신생아 피부 병변은?',
+              clueLines: [{ label: '감별 단서', value: desc }],
+              answer: ko,
+              distractorPool: allKo.filter(x => x !== ko),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            items.push({
+              id: `19-t0-r${rIdx}-desc2en-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '감별 단서 → 영어 선지',
+              questionText: '다음 감별 단서에 해당하는 영어 병변명은?',
+              clueLines: [{ label: '감별 단서', value: desc }],
+              answer: en,
+              distractorPool: allEn.filter(x => x !== en),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+          } else {
+            items.push({
+              id: `19-t0-r${rIdx}-ko2en-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '한글 병변명 ↔ 영어 선지',
+              questionText: '다음 신생아 피부 병변의 영어 명칭은?',
+              clueLines: [{ label: '병변', value: ko }],
+              answer: en,
+              distractorPool: allEn.filter(x => x !== en),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            items.push({
+              id: `19-t0-r${rIdx}-ko2desc-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '한글 병변명 → 감별 단서',
+              questionText: '다음 신생아 피부 병변의 감별 단서는?',
+              clueLines: [{ label: '병변', value: ko }],
+              answer: desc,
+              distractorPool: allDesc.filter(x => x !== desc),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            items.push({
+              id: `19-t0-r${rIdx}-en2desc-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '영어 선지 → 감별 단서',
+              questionText: '다음 영어 병변명의 감별 단서는?',
+              clueLines: [{ label: '영어 선지', value: en }],
+              answer: desc,
+              distractorPool: allDesc.filter(x => x !== desc),
+              maxChoices: 4,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+          }
+        });
+        return;
+      }
+
+      // 20:0 신생아 두피 병변: 영어 명칭 포함 (1) 영어↔한글, (2) 감별 단서↔한글, (3) 감별 단서↔영어
+      if (tableKey === '20:0') {
+        const SCALP_EN = {
+          '산류': 'Caput succedaneum',
+          '두혈종': 'Cephalhematoma',
+          '모상건막하출혈': 'Subgaleal hemorrhage'
+        };
+        const scalpRows = (tb.rows || []).filter(r => r && r.length >= 3).map(r => {
+          const ko = String(r[0]).trim();
+          const en = SCALP_EN[ko] || ko;
+          const pos = String(r[1]).trim();
+          const clue = String(r[2]).trim();
+          return { ko, en, pos, clue, combined: `위치·봉합선: ${pos}\n발견 시점과 단서: ${clue}` };
+        });
+        const allKo = scalpRows.map(r => r.ko);
+        const allEn = scalpRows.map(r => r.en);
+        const allDesc = scalpRows.map(r => r.combined);
+
+        scalpRows.forEach((r, rIdx) => {
+          const isPast = isPastExamRow(topic.num, tIdx, r.ko);
+          const exp = `${r.ko} (${r.en})\n${r.combined}`;
+          const descClues = [
+            { label: '위치·봉합선', value: r.pos },
+            { label: '발견 시점과 단서', value: r.clue }
+          ];
+
+          if (direction === 'desc2term') {
+            items.push({
+              id: `20-t0-r${rIdx}-en2ko-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '영어 명칭 ↔ 한글 병변명',
+              questionText: '다음 영어 두피 병변명에 해당하는 한글 명칭은?',
+              clueLines: [{ label: '영어 명칭', value: r.en }],
+              answer: r.ko,
+              distractorPool: allKo.filter(x => x !== r.ko),
+              maxChoices: 3,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            items.push({
+              id: `20-t0-r${rIdx}-desc2ko-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '감별 단서 → 한글 병변명',
+              questionText: '다음 소견에 해당하는 신생아 두피 병변은?',
+              clueLines: descClues,
+              answer: r.ko,
+              distractorPool: allKo.filter(x => x !== r.ko),
+              maxChoices: 3,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            items.push({
+              id: `20-t0-r${rIdx}-desc2en-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '감별 단서 → 영어 선지 (22 기말 26)',
+              questionText: '다음 소견에 해당하는 두피 병변의 영어 명칭은?',
+              clueLines: descClues,
+              answer: r.en,
+              distractorPool: allEn.filter(x => x !== r.en),
+              maxChoices: 3,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+          } else {
+            items.push({
+              id: `20-t0-r${rIdx}-ko2en-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '한글 병변명 ↔ 영어 명칭',
+              questionText: '다음 신생아 두피 병변의 영어 명칭은?',
+              clueLines: [{ label: '병변', value: r.ko }],
+              answer: r.en,
+              distractorPool: allEn.filter(x => x !== r.en),
+              maxChoices: 3,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            items.push({
+              id: `20-t0-r${rIdx}-ko2desc-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '한글 병변명 → 감별 단서',
+              questionText: '다음 신생아 두피 병변의 소견으로 옳은 것은?',
+              clueLines: [{ label: '병변', value: r.ko }],
+              answer: r.combined,
+              distractorPool: allDesc.filter(x => x !== r.combined),
+              maxChoices: 3,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+            items.push({
+              id: `20-t0-r${rIdx}-en2desc-${direction}`,
+              isPast,
+              topicNum: topic.num,
+              topicTitle: topic.title,
+              chapter: topic.chapter,
+              chapterDetail: topic.chapterDetail,
+              tableCaption: '영어 명칭 → 감별 단서 (22 기말 26)',
+              questionText: '다음 영어 두피 병변명의 소견으로 옳은 것은?',
+              clueLines: [{ label: '영어 명칭', value: r.en }],
+              answer: r.combined,
+              distractorPool: allDesc.filter(x => x !== r.combined),
+              maxChoices: 3,
+              explanation: exp,
+              notes: topic.notes || []
+            });
+          }
+        });
+        return;
+      }
+
       if (CUSTOM_TABLE_QUESTIONS[tableKey]) {
         CUSTOM_TABLE_QUESTIONS[tableKey].forEach(cq => {
           items.push({
